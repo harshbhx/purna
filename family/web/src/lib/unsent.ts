@@ -1,7 +1,7 @@
 // Rounds someone pressed Save on while Purna couldn't be reached. They wait on this device, for the page they were meant
 // for, and go out by themselves: when a page of Purna opens, when it's looked at again, when the internet is back. Pressing
 // Save is still the only thing that ever sends a round. Signing out, or deleting everything, takes them away.
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { api, ApiError, getKey, setKey } from "./api";
 import { heldInvite, holdInvite } from "./invite";
 import { isMade, makingOf } from "./making";
@@ -136,22 +136,24 @@ async function run(): Promise<void> {
       refused.add(id);
       left.add(id);
       // A key the server doesn't know can be the server's own mistake, so the round stays, until somebody forgets the page.
-      if (!(e instanceof ApiError && e.status === 401)) gone();  // anything else will never go
+      if (e instanceof ApiError && e.status === 401) window.dispatchEvent(new Event(TOLD)); else gone();       // anything else will never go
     }
   }
 }
 
-/** How many rounds wait on this device. While a page of Purna is open, they go out as soon as they can. */
+/** How many rounds wait on this device. While a page of Purna is open, they go out as soon as they can. Whoever asks is drawn again
+ *  whenever something about them is different: also when there are as many as before, and when another window sent them. */
 export function useUnsent(): number {
-  const [n, setN] = useState(() => readUnsent().length);
+  const [now, look] = useReducer(() => ({ n: readUnsent().length }), null, () => ({ n: readUnsent().length }));
   useEffect(() => {
-    const count = () => setN(readUnsent().length), go = () => { if (document.visibilityState === "visible" && readUnsent().length) void sendUnsent(); };
+    const go = () => { if (document.visibilityState === "visible" && readUnsent().length) void sendUnsent(); }, there = (e: StorageEvent) => { if (e.key === KEY || e.key === null) look(); };
     go();
     const id = window.setInterval(go, 60_000);
-    window.addEventListener(TOLD, count);
+    window.addEventListener(TOLD, look);
+    window.addEventListener("storage", there);
     window.addEventListener("online", go);
     document.addEventListener("visibilitychange", go);
-    return () => { window.clearInterval(id); window.removeEventListener(TOLD, count); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
+    return () => { window.clearInterval(id); window.removeEventListener(TOLD, look); window.removeEventListener("storage", there); window.removeEventListener("online", go); document.removeEventListener("visibilitychange", go); };
   }, []);
-  return n;
+  return now.n;
 }

@@ -20,7 +20,7 @@ import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
 import { forgetPlayed, markSaved } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
-import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
+import { addRound as addTo, isAway, isShut, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 import { cn } from "@/lib/utils";
 
 /** A switch on the yellow card. */
@@ -73,15 +73,18 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   }
   useEffect(() => { if (page.is === "asking") void look().catch(() => {}); /* offline: pressing Save tries again */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The rounds went out while this was still on the screen.
+  // The rounds went out while this was still on the screen. Or their page doesn't open any more, and they'd wait here for good: that's said
+  // now, while whoever played is still here and they can go on another one.
+  const gone = kept !== null && isShut(session.sessionId);
   useEffect(() => {
-    if (kept === null || whereIs(session.sessionId) === "here") return;
+    if (kept === null || (!gone && whereIs(session.sessionId) === "here")) return;
     setKept(null);
+    if (gone) { markSaved(all.map((s) => s.sessionId), false); setPage({ is: "shut", name: "" }); return; }
     if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); return; }
     if (went.current && !went.current.key) { went.current = { ...went.current, key: pageHere() }; onSaved?.(went.current); }   // their page has been made meanwhile
     if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
-  }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kept, waiting, gone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** They're on a page, or on their way there. The ones left out were somebody else's. */
   function settled() {
@@ -122,8 +125,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     // To the page this card speaks of, whatever is opened in another tab while they're on their way.
     const addRound = (s: SessionJson) => addTo(s, to);
     // Closed in front of "Saving…": nobody knows what has arrived, so they wait here and go out again. Twice does no harm.
-    let left = false;
-    const leaving = () => { left = !only && to !== HERE && (page.is !== "none" || !now) && keepUnsent(all, name, to); };
+    const leaving = () => { if (!only && to !== HERE && (page.is !== "none" || !now)) keepUnsent(all, name, to); };
     window.addEventListener("pagehide", leaving);
     try {
       if (coming) { await sendUnsent(); to = getKey(); }           // the page this one belongs on comes first
@@ -141,7 +143,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         await addRound(session);
       }
       for (const s of all.slice(1)) await addRound(s);
-      if (left) letGo(all);                      // it wasn't closed after all, only put aside
+      letGo(all);                                // it wasn't closed after all, only put aside; or they waited for a page that's gone
       settled();
       went.current = { key: to, name };
       setSaved(name);

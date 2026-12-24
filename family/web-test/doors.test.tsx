@@ -162,6 +162,26 @@ describe("a round whose answer is still open", () => {
   });
 });
 
+describe("a round that waits here for a page that has been deleted meanwhile", () => {
+  it("isn't said to be on its way: it can go on another page, and waits for the old one no more", async () => {
+    setKey("k".repeat(43));
+    pages.set(getKey()!, { name: "Asha", rounds: [], notes: [] });
+    render(<SaveCard session={round("a")} t={t} known="Asha" />);
+    lose = /import/;
+    await press(id("save-go")!);
+    await waitFor(() => expect(id("save-kept")!.textContent).toBe(t.kept("Asha")));
+    pages.clear();
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    await waitFor(() => expect(id("save-shut")!.textContent).toBe(t.shut));
+    expect(readUnsent()).toHaveLength(1);                                            // it can be our mistake, so it's still here
+    await press(id("save-new")!);
+    fireEvent.change(screen.getByLabelText(t.saveName), { target: { value: "Asha" } });
+    await press(id("save-go")!);
+    await waitFor(() => expect(id("save-done")!.textContent).toBe(t.saved("Asha")));
+    expect([all(), readUnsent()]).toEqual([[["Asha", 1]], []]);
+  });
+});
+
 describe("the only key there is", () => {
   it("stays in the open page when the browser has cleared all it keeps, and the page says how to save it", async () => {
     const key = "k".repeat(43);

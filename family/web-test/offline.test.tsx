@@ -211,13 +211,16 @@ describe("Save without the internet", () => {
     store.mockRestore();
     await press("Save it on Papa’s page");
     expect(screen.getByRole("status").textContent).toContain("Kept on this device");
-    answer = () => ({ status: 401, body: {} });
-    await back();
-    expect(screen.getByRole("status").textContent).toContain("Kept on this device");
-    askAgain();
     answer = () => ({ status: 400, body: {} });
     await back();
     expect(screen.getByRole("alert").textContent).toBe(t.saveFail);
+    up = false;
+    await press("Save it on Papa’s page");
+    expect(screen.getByRole("status").textContent).toContain("Kept on this device");
+    answer = () => ({ status: 401, body: {} });
+    await back();
+    expect(screen.getByRole("status").textContent).toBe(t.shut);                 // still here, but nobody is told that it will arrive
+    expect(readUnsent()).toHaveLength(1);
   });
 });
 
