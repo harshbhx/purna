@@ -1,6 +1,7 @@
 // An invite on its way in. The link has the key to a family's page, and this device may have a page already, often with the
 // only key to it. So the link's key waits here, for this tab alone, until its page has opened or somebody has said no.
 import { getKey, takeFragment } from "./api";
+import { takeHome } from "./home-app";
 
 const KEY = "purna.invite";
 /** For a browser that keeps nothing: it lasts while the page is open. */
@@ -17,9 +18,10 @@ export function dropInvite(): void {
   held = null;
   try { sessionStorage.removeItem(KEY); } catch { /* it was never there */ }
 }
-/** The invite in the address, or the one that was waiting. None when it's for the page this device has already. */
+/** The invite in the address, or the one that was waiting, or the page that this app on the home screen was made for. None when it's for
+ *  the page this device has already. */
 export function takeInvite(): string | null {
-  const k = takeFragment("k") ?? heldInvite();
+  const home = takeHome(), k = takeFragment("k") ?? heldInvite() ?? home;
   if (!k || k === getKey()) { dropInvite(); return null; }
   holdInvite(k);
   return k;
