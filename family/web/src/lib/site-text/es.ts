@@ -144,7 +144,7 @@ export const es: SiteText = {
   },
   families: {
     h: "No te está dejando de lado.",
-    lede: "Cuando alguien deja de notar un lado después de un ictus o derrame cerebral, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
+    lede: "Cuando alguien deja de notar un lado después de un ictus o derrame cerebral, quienes están más cerca lo ven primero, y nadie les dice cómo se llama. Se llama negligencia espacial, o heminegligencia. Aquí tienes lo que ayuda en casa desde hoy, y cómo practicar a su lado.",
     start: "Empezar una ronda a su lado", example: "Ver una página de ejemplo",
     helpH: "Lo que ayuda desde hoy", helpB: "De la guía para familias de Kessler Foundation, con nuestras palabras.", helpSource: "Leer la guía (en inglés)",
     help: [

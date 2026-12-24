@@ -7,22 +7,17 @@ import type { Plugin } from "vite";
 import { SITE } from "../web/src/lib/facts";
 import { words, type Page, type Shelf } from "../web/src/lib/reading";
 import { headOf, type Address } from "./head";
-import { library, markdown, PAGE, plain } from "./markdown";
-import { crumbs, ORG, type Page as Head } from "./pages";
+import { library, markdown, PAGE } from "./markdown";
+import { crumbs, HOME_CARD, ORG, type Page as Head } from "./pages";
 import { drawing, fontLinks, intoRoot } from "./site";
 
 const web = resolve(__dirname, "../web");
 const TEMPLATE: Record<Shelf, string> = { guides: "templates/guide.html", docs: "templates/help.html" };
 
-/** The questions and answers of a page, if it has a "Questions people ask" part. */
-export function questions(p: Page): { q: string; a: string }[] {
-  const from = p.blocks.findIndex((b) => b[0] === "h2" && words(b[2]) === "Questions people ask"), out: { q: string; a: string }[] = [];
-  if (from < 0) return out;
-  for (const b of p.blocks.slice(from + 1)) {
-    if (b[0] === "h2") break;
-    if (b[0] === "h3") out.push({ q: words(b[2]), a: "" });
-    else if (out.length) out[out.length - 1].a = `${out[out.length - 1].a} ${plain([b])}`.trim();
-  }
+/** The answer in a chat: the first sentence of the page, and the next ones as long as it all fits in two lines. */
+export function answer(p: Page): string {
+  let out = "";
+  for (const s of words(p.lede).split(/(?<=[.?!]) (?=[“A-Z])/)) { if (out && `${out} ${s}`.length > 90) break; out = `${out} ${s}`.trim(); }
   return out;
 }
 
@@ -30,14 +25,14 @@ const links = (list: unknown): string[] => (Array.isArray(list) ? (list[0] === "
 
 /** What a search engine and a shared link show for one page. */
 export function headFor(p: Page): Head {
-  const url = SITE + p.path, asked = questions(p), file = `${p.path.slice(1)}.html`;
+  const url = SITE + p.path, file = `${p.path.slice(1)}.html`, share: Head["share"] = [p.title, answer(p)];
   if (p.shelf === "docs") return {
-    file, path: p.path, title: `${p.menu} | Purna help`, description: p.description, card: "home", cardAlt: "Purna. Practice for the side they miss.",
+    file, path: p.path, title: `${p.menu} | Purna help`, description: p.description, share, card: "home", cardAlt: HOME_CARD,
     data: [crumbs("Help", "/docs", p.title, p.path), { "@type": "WebPage", "@id": url, name: p.title, description: p.description, inLanguage: "en", dateModified: p.reviewed, publisher: { "@id": ORG["@id"] } }],
   };
   const own = existsSync(join(web, `public/og/guides/${p.id}.jpg`)), card = own ? `guides/${p.id}` : "families";
   return {
-    file, path: p.path, title: `${p.tab ?? p.title} | Purna`, description: p.description, card, cardAlt: own ? p.title : "Purna for families.", article: { published: p.published, changed: p.reviewed },
+    file, path: p.path, title: `${p.tab ?? p.title} | Purna`, description: p.description, share, card, cardAlt: own ? p.title : "Purna for families.", article: { published: p.published, changed: p.reviewed },
     data: [
       ORG, crumbs("Guides", "/guides", p.title, p.path),
       {
@@ -47,7 +42,6 @@ export function headFor(p: Page): Head {
         about: { "@type": "MedicalCondition", name: "Spatial neglect", alternateName: ["Hemispatial neglect", "Unilateral neglect"] },
         citation: [...new Set(links(p.sources))].filter((x) => x.startsWith("https://")),
       },
-      ...(asked.length ? [{ "@type": "FAQPage", mainEntity: asked.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }] : []),
     ],
   };
 }

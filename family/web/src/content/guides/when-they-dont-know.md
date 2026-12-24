@@ -1,5 +1,5 @@
 ---
-tab: "When he doesn't know anything is wrong after a stroke"
+tab: "He says nothing is wrong after a stroke: anosognosia"
 menu: When they don't know
 group: understand
 order: 4

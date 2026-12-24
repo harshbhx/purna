@@ -7,6 +7,8 @@ import { Safe } from "@/components/site/safe";
 import { SiteProvider } from "@/components/site/site";
 import { GLOSSARY } from "@/data/glossary";
 import type { Page } from "@/lib/reading";
+import { gu } from "@/lib/site-text/gu";
+import { hi } from "@/lib/site-text/hi";
 import { About } from "@/pages/About";
 import { Along } from "@/pages/Along";
 import { Brand } from "@/pages/Brand";
@@ -45,3 +47,6 @@ export function drawReading(path: string): string {
   const page = READING[`./content${path}.md`];
   return html(page.shelf === "guides" ? <Guide page={page} /> : <DocPage page={page} glossary={page.id === "glossary" ? GLOSSARY : undefined} />);
 }
+/** A page families read, in a language that has its own address (scripts/languages.ts). */
+export const drawIn = (file: string, lang: "hi" | "gu"): string =>
+  renderToString(<StrictMode><SiteProvider first={{ lang, text: { hi, gu }[lang] }}><Safe>{PAGES[file]}</Safe></SiteProvider></StrictMode>);

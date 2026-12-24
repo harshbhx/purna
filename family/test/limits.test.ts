@@ -11,7 +11,9 @@ import { call, deviceId, paired, sameMinute, session } from "./helpers";
 
 beforeEach(() => sameMinute());
 
-const ip = () => `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
+/** A new one every time. Picked by chance, two were alike now and then, shared a limit, and a test failed that had nothing wrong with it. */
+let given = 0;
+const ip = () => `198.18.${given >> 8}.${given++ & 255}`;
 const door = (name: string) => env.ROOMS.getByName(name);
 /** Forgets the tries of the tests before. */
 const openAgain = async () => { for (const n of ["codes of four", "codes of six"]) await runInDurableObject(door(n), (_, s) => s.storage.deleteAll()); };
