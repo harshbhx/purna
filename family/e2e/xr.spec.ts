@@ -34,8 +34,9 @@ const onTable = (x: number, z: number, up = 1) => cm(x, -30 + up, -65 + z);
 /** A point on the shelf at its far edge: cm to the right of the middle, and up from its lower edge. */
 const onShelf = (x: number, up: number) => cm(x, -28.8 + up, -96.5 - up * 0.15);
 const MIDDLE = onShelf(0, 7.8), FINISH = onTable(44, 18.5, 3.2);
-/** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps. */
-const START = onShelf(0, 17), SIDE = onShelf(23, 17), GOT_IT = onShelf(0, 11.4);
+/** While choosing, the shelf hangs higher, clear of the chosen thing in front of it; and a little higher over the lesson's lamps.
+ *  Over their own table there's a second line of buttons, to move it, so the first stands higher still. */
+const START = onShelf(0, 32.7), SIDE = onShelf(20.8, 19), GO_ON = onShelf(0, 21.5), GOT_IT = onShelf(0, 11.4), EVENING_START = onShelf(0, 17);
 /** The rule is there to be tried: the whole one on the side they notice, and the broken one across from it. */
 const TRY = onTable(17, 0, 4), LEAVE = onTable(-17, 0, 4);
 /** One of the five things to choose from: 0 is the lamp in the middle, and 2 the apple, furthest toward the side they notice. */
@@ -67,6 +68,12 @@ const cost = async (page: Page) => (await page.locator("#xr-live").getAttribute(
 const says = (page: Page, words: string | RegExp) => expect(page.locator("#xr-caption")).toHaveText(words, { timeout: 20_000 });
 async function until(page: Page, words: string | RegExp, act: () => Promise<unknown>) {
   await expect(async () => { await act(); await expect(page.locator("#xr-caption")).toHaveText(words, { timeout: 2500 }); }).toPass({ timeout: 45_000 });
+}
+/** They look down at their table, because it's only set where one can be, press, and look up again. */
+async function setTable(page: Page, words: string, act: () => Promise<unknown>) {
+  await look(page, onTable(0, 0, 0));
+  await until(page, words, act);
+  await look(page, cm(0, 0, -100));
 }
 async function enter(page: Page, words: string) {
   await page.locator("#xr-start").click();
@@ -116,7 +123,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await emulateQuest3(page);
   await page.goto(`/xr?seed=${SEED}`);
   await enter(page, "Where’s your table?");
-  await until(page, "What’s on the table today?", () => pull(page));
+  await setTable(page, "What’s on the table today?", () => pull(page));
 
   // Lamps stand in the middle, chosen already, right under Start.
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START)); // the rule, before the first round only
@@ -153,7 +160,7 @@ test("a sitting of two rounds with a controller, never leaving the headset, then
   await page.evaluate(() => window.__iwer.updateVisibilityState("visible"));
   await frames(page, 6);
   await says(page, "Paused");
-  await until(page, "", () => point(page, MIDDLE));
+  await until(page, "", () => point(page, GO_ON));
   await until(page, "How did that feel?", () => point(page, FINISH));
   await until(page, whole.x < 0 ? /You found 1 of 4 on the left and 0/ : /0 of 4 on the left and 1 of 4 on the right/, () => point(page, onShelf(0, 12.6))); // Tired
 
@@ -190,7 +197,7 @@ test("a check: what it is, the rule again, forty lamps and no hint however long 
   await page.goto("/xr?check");
   await expect(page.getByRole("heading", { level: 1, name: "Time for a check." })).toBeVisible();
   await enter(page, "Where’s your table?");
-  await until(page, "Time for a check.", () => pull(page));
+  await setTable(page, "Time for a check.", () => pull(page));
   await expect(page.locator("#xr-detail")).toHaveText("This time no bell rings. Press Done when you think you’ve found them all.");
   await until(page, "Leave the broken ones. Find the whole ones.", () => point(page, START));
   await tried(page, () => point(page, TRY));
@@ -222,7 +229,8 @@ test("with hands: a pinch from afar chooses apples and the other side, and closi
   await page.goto(`/xr?seed=${SEED}`);
   await page.evaluate(() => { window.__iwer.primaryInputMode = "hand"; });
   await enter(page, "Where’s your table?");
-  await until(page, "What’s on the table today?", () => pinch(page));
+  await setTable(page, "What’s on the table today?", () => pinch(page));
+  await page.evaluate(() => { window.__iwer.hands.right.position.y += 0.06; });  // they lift it: a hand that only lies there presses nothing
   await expect(page.locator("#xr-side")).toHaveText("They miss: Left");
   await expect(async () => { await aim(page, SIDE, "hands"); await pinch(page); await expect(page.locator("#xr-side")).toHaveText("They miss: Right", { timeout: 1500 }); }).toPass({ timeout: 40_000 });
   // The page's own copy of a button does the same thing: on a phone it's the one people press.
@@ -257,7 +265,7 @@ test("in the evening room with the head alone: look and hold does everything, an
   const rest = onTable(0, -60);                     // somewhere with nothing to press
   await look(page, rest);
   await frames(page);
-  await look(page, START);
+  await look(page, EVENING_START);
   await says(page, "Find the whole lamps.");
   await expect(page.locator("#xr-detail")).toHaveText("Look at each one and hold still.");
   await look(page, rest);
@@ -287,7 +295,7 @@ test("the fullest table stays light enough for a headset: few draws, few triangl
   await keepSettings(page, { level: "dense" });
   await page.goto(`/xr?seed=${SEED}`);
   await enter(page, "Where’s your table?");
-  await until(page, "What’s on the table today?", () => pull(page));
+  await setTable(page, "What’s on the table today?", () => pull(page));
   await until(page, "Find the whole lamps.", () => point(page, START));
   await expect(page.locator("#xr-count")).toHaveText("0 of 20 found");
   await frames(page, 6);
