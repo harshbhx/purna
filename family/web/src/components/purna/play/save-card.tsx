@@ -32,7 +32,7 @@ export function OnPage({ says, waits = false, open, then }: { says: string; wait
   const Icon = waits ? Clock : Check;
   return (
     <div id="save" className="flex w-full flex-wrap items-center gap-x-5">
-      <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
+      <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 max-w-full items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none [overflow-wrap:anywhere]"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
       {!waits && <a href={wayIn()} className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
       {then && <p id="save-next" className="m-0 basis-full text-[17px] leading-snug text-night-muted">{then}</p>}
     </div>
@@ -193,7 +193,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
         {/* Right under the name, so that it's still in view above a phone's keyboard. */}
         <div className="flex flex-wrap gap-3">
           {failed === "part" ? <Anew size="lg" autoFocus /> : (
-            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
+            <Button id="save-go" type="submit" size="lg" className="max-sm:w-full [overflow-wrap:anywhere]" variant={tried ? "outline" : "default"} disabled={busy || page.is === "asking"}>
               {busy ? t.saving : coming ? t.saveTo(coming) : page.is === "known" ? t.saveTo(page.name) : page.is === "none" ? t.keep : page.is === "shut" ? t.retry : h}
             </Button>
           )}

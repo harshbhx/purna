@@ -1,6 +1,6 @@
 // What happens when things go wrong: a wrong address, a narrow screen, a server that is down, storage that is blocked.
 import { expect, test, type Page } from "./test";
-import { CUT_OFF, keepSettings, watchConsole } from "./helpers";
+import { CUT_OFF, familyTab, finishRound, keepSettings, pairFamily, watchConsole } from "./helpers";
 
 test("an unknown address gets a real 404 page with ways back", async ({ page, request }) => {
   expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
@@ -30,6 +30,30 @@ test("nothing spills sideways on a 320 px screen (400% zoom)", async ({ page }) 
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(spill, `${path} spills by ${spill}px`).toBeLessThanOrEqual(1);
   }
+});
+
+test("a name of forty letters in one word pushes nothing sideways, wherever it stands", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const name = "x".repeat(40), key = await pairFamily(request, name);
+  const share = await request.post("/api/v1/me/shares", { headers: { authorization: `Bearer ${key}` }, data: { days: 7 } });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const fits = (where: string) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: where }).toBeLessThanOrEqual(0);
+  await keepSettings(page, { view: "drawing" });
+  await page.goto(`/join#k=${key}`);
+  for (const tab of ["Rounds", "Therapist", "Family", "Today"] as const) { await familyTab(page, tab); await fits(tab); }
+  await page.goto("/play");
+  await expect(page.locator("#play-week")).toContainText(name);
+  await fits("the first screen of a round");
+  await page.locator("#play-start").click();
+  await finishRound(page);
+  await expect(page.locator("#save-go")).toContainText(name);
+  await fits("Save");
+  await page.locator("#save-go").click();
+  await expect(page.locator("#save-done")).toContainText(name);
+  await fits("saved");
+  await page.goto(`/doctor#t=${(await share.json()).token}`);
+  await expect(page.locator("#who")).toContainText(name);
+  await fits("the therapist's page");
 });
 
 test("a server that is down gives a plain message, never a raw error", async ({ page }) => {
