@@ -354,7 +354,7 @@ routes = [
 
 [assets]
 directory = "./public"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/hackathon/*"]                 # saved versions run in a box of their own (src/worker.ts)
 
 [[d1_databases]]
 binding = "DB"
@@ -624,6 +624,6 @@ Charts are drawn as SVG by React: left is always marigold's family and right vio
 - `.github/workflows/ci.yml`: every suite on push to `main` and on PRs, read-only permissions, coverage in the job summary, stale-artifact checks for the bench chart and demo data.
 - `family/e2e/offline.spec.ts` pulls the plug: the site is reached through a small relay that stops answering, because the browser's own offline switch doesn't reach a service worker. Every other browser test blocks the worker, so nothing stands between it and the server.
 - **CD is Cloudflare Workers Builds:** the Worker `purna-family` is connected to this repo (root `family/`, production branch `main`). Every push to `main` runs `npm run build`, which on Cloudflare starts with the types and every unit test (`scripts/tests-first.ts`): if one fails, the build ends and what was live stays live. A saved version put in front of everyone, or a commit whose first line ends with `[now]`, goes out without them. Every build says which commit it is at `/commit.txt` (`scripts/stamp.ts`). It runs on the Node of `family/.node-version`, like CI. Then a deploy command that writes the D1 id from the build variable `PURNA_D1_DATABASE_ID` into `wrangler.toml`, applies D1 migrations and runs `wrangler deploy`. No Cloudflare keys live in GitHub. `.github/workflows/live.yml` waits until the commit it stands for is live, and fails if that takes twenty minutes: then a build didn't go through. It checks the live site (health, every page, security headers) after each push and daily, and opens it in Chrome on a phone and a laptop: it plays a round to its flower, fails on any error in a page, stops anything that would write to the database, and keeps the pictures for a week (`family/e2e-live`, or `npm run look` by hand). The Lens has no CD: it ships from Lens Studio.
-- **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
+- **Saved versions:** `family/versions/hackathon` is the site as it was entered in the hackathon, built once and served at `/hackathon` with a bar back to today's site. It's old code at the address where families' keys are kept, so the Worker sends it out in a box of its own (a CSP `sandbox` without `allow-same-origin`): it can't read this browser's storage or ask the API for anything. `family/versions/live` holds one word, `today` or a saved version's name; the build turns anything but `today` into redirects from every page to that version. The "Switch the live version" workflow changes that word. How to open, switch and save: [`family/versions/README.md`](../family/versions/README.md).
 
 Details: `06-TESTING.md`.
