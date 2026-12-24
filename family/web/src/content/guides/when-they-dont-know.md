@@ -40,7 +40,7 @@ They sound like excuses. They're honest reports from where he sits.
 4. **Say it once.** If he shrugs, let it go. He'll have another chance tomorrow, and so will you.
 5. **Be glad when he finds something.** Being glad works at any age.
 
-There's a little evidence for showing over telling. In one small study, people who were shown where they had looked during a search became more aware of what they missed, and more so than with their usual therapy. It was small, so take it as a direction, not a promise.
+There's a little evidence for showing over telling. In one small study, a therapist showed 20 people a film of where their eyes had gone during a search. After five days they did better in everyday things than after five days of therapy alone. It was small, and some of it may have been healing by itself, so take it as a direction, not a promise.
 
 ## What to leave out
 
@@ -72,6 +72,6 @@ It can be lonely to be the only one who sees it. You're not imagining it, and yo
 ## Sources
 
 - [Kortte and Hillis](https://pmc.ncbi.nlm.nih.gov/articles/PMC3039433). Neglect and not knowing often go together, and make strategies harder to learn.
-- [A crossover study from Kobe University](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf). Showing people where they had looked.
+- [A crossover study from Kobe University](https://da.lib.kobe-u.ac.jp/da/kernel/D1008330/D1008330.pdf). Showing 20 people where they had looked.
 - [Kessler Foundation: a guide for families](https://kesslerfoundation.org/guide-spatial-neglect-stroke-survivors-and-family-caregivers). Looking after yourself, and asking for help.
 - What to say and what to leave out is our own plain advice, not a study.

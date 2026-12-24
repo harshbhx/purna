@@ -57,7 +57,7 @@ Neglect gets worse with tiredness, and about half of the people who've had a str
 
 - **Correcting every miss.** Choose the ones that matter: hot things, medicines, doors, traffic.
 - **The small print.** Offer to take over bills, forms and bank letters for now. Words and figures at the edge of a page are easy to miss, and those mistakes are expensive and embarrassing.
-- **Being the therapist.** In a large trial in India, families were trained to run the whole programme at home. Afterwards, just as many people needed help with daily life as without it. That isn't a verdict on families. It means the plan belongs to a therapist, and your part is being there.
+- **Being the therapist.** In a large trial in India, families were trained to run the whole programme at home. Six months later, just as many people had died or needed help with daily life as without it. That isn't a verdict on families. It means the plan belongs to a therapist, and your part is being there.
 
 > [!IMPORTANT]
 > **Look after yourself too**
