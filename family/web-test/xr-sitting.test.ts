@@ -73,6 +73,49 @@ describe("hands and controllers nobody announced", () => {
   });
 });
 
+describe("opened by one person and worn by another, who faces another way", () => {
+  /** How far what's in the room lies from where they look (degrees): the table's lamp in the middle, which stands under the words. */
+  const off = (s: Awaited<ReturnType<typeof sit>>) => s.h.aside();
+  const open = async () => { const s = await sit("immersive-vr", {}, 20); s.says(/today/); s.wait(1); expect(Math.abs(off(s))).toBeLessThan(5); return s; };
+  it("the table and the words come to where they look after a moment", async () => {
+    const s = await open();
+    s.h.face(-100, 10, [0.25, -0.1, 0.2]);
+    expect(Math.abs(off(s))).toBeGreaterThan(90);
+    s.wait(1.5);
+    expect(Math.abs(off(s))).toBeLessThan(5);
+  });
+  it("also when it's worn right where it was opened, after three seconds, but not for a look at the room", async () => {
+    const s = await open();
+    s.h.face(-100, 10); s.wait(2);
+    expect(Math.abs(off(s)), "they may only be looking out of the window").toBeGreaterThan(90);
+    s.h.face(0, 20); s.wait(1); s.h.face(-50, 10); s.wait(8);
+    expect(Math.abs(off(s)), "nor half of the way").toBeGreaterThan(45);
+    s.h.face(-100, 10); s.wait(3.5);
+    expect(Math.abs(off(s))).toBeLessThan(5);
+  });
+  it("and at once when the headset has only just gone on", async () => {
+    const s = await open();
+    s.h.session.visibilityState = "hidden"; s.h.session.say("visibilitychange"); s.wait(1);
+    s.h.session.visibilityState = "visible"; s.h.session.say("visibilitychange");
+    s.h.face(45, 10); s.wait(1.5);
+    expect(Math.abs(off(s))).toBeLessThan(5);
+  });
+  it("leaning over to the thing at the end of the table leaves everything where it is", async () => {
+    const s = await open();
+    s.h.face(-52, 35, [0.05, -0.08, -0.27]); s.wait(8);
+    expect(Math.abs(off(s))).toBeGreaterThan(40);
+  });
+  it("never in a round, nor in its pause", async () => {
+    const s = await round();
+    s.h.face(-100, 10); s.wait(6);
+    expect(Math.abs(off(s))).toBeGreaterThan(90);
+    s.h.session.visibilityState = "hidden"; s.h.session.say("visibilitychange"); s.wait(1);
+    s.h.session.visibilityState = "visible"; s.h.session.say("visibilitychange"); s.wait(8);
+    expect(s.now.screen).toBe("paused");
+    expect(Math.abs(off(s))).toBeGreaterThan(90);
+  });
+});
+
 describe("the graphics are taken away in the middle of a round", () => {
   const lose = (s: Awaited<ReturnType<typeof sit>>, what: "lost" | "restored") => s.h.domElement.dispatchEvent(new Event(`webglcontext${what}`, { cancelable: true }));
   it("the round waits: no hint comes, no time runs out, and nothing that's pressed counts", async () => {

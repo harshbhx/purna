@@ -705,6 +705,26 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (!seesRoom && !d.turnsOnly) test(one("opened by one person and worn by another, who faces another way"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } });
+    await step("the room turns with the table and the words, so they're in front of them", async () => {
+      await me.enter();
+      await me.says(SAYS.choose);
+      await me.run(1);
+      await page.evaluate(() => window.__xr.moveHead([0.25, 1.1, 0.2]));
+      await me.face([1.25, 1, 0.4]);
+      await me.run(2);
+      const all = [...(await me.shelf()).corners, await me.onTable(0, 0, 0)];
+      expect(await me.reaches(all), "how far out in the view the words and the table are").toBeLessThan(1);
+    });
+    await step("and they can play", async () => {
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (!seesRoom && !d.turnsOnly) test(one("opened standing up, and then they sit down"), async ({ page }, info) => {
     const { me, problems } = await visit(page, info, d, { seat: 1.65, settings: { practice: false } });
     await step("the table comes down with them, before the round at the latest", async () => {

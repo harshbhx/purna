@@ -78,6 +78,7 @@ export class Renderer {
     scene.updateMatrixWorld();
     if (this.into) { this.calls++; scene.traverseVisible((o) => { if ((o as Mesh).isMesh) this.names.push(nameOf(o as Mesh)); }); if (this.counting) this.passes.push(...fill(scene, this.into, nameOf)); return; }
     const eyes = this.cameras.length;
+    this.table ??= scene.getObjectByProperty("renderOrder", 7)?.parent ?? null;                // the glows lie on it
     scene.traverseVisible((o: Object3D) => {
       const m = o as Mesh & { isInstancedMesh?: boolean; count: number };
       if (!m.isMesh) return;
@@ -108,6 +109,9 @@ export class Renderer {
     this.cameras.forEach((c, i) => { c.quaternion.copy(this.head); c.position.set(this.cameras.length < 2 ? 0 : i ? APART : -APART, 0, 0).applyQuaternion(this.head).add(this.at); c.updateMatrixWorld(true); });
   }
   get session(): Session { return session!; }
+  /** How far to the left of where they look the table lies (degrees), as it was drawn last. */
+  aside(): number { const t = new Vector3().setFromMatrixPosition(this.table!.matrixWorld).sub(this.at).applyQuaternion(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -new Euler().setFromQuaternion(this.head, "YXZ").y)); return (Math.atan2(-t.x, -t.z) * 180) / Math.PI; }
+  private table: Object3D | null = null;
   /** three.js has heard of a hand or a controller, or that it's gone. */
   heard(source: unknown, here: boolean) { this.say(here ? "connected" : "disconnected", source); }
   private say(type: string, data?: unknown) { this.held.get("space0")!.dispatchEvent({ type, data } as never); }

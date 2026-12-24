@@ -114,7 +114,7 @@ The rest is real: Chrome, the built site, three.js and Purna. Meta's emulator (I
 | Their own table | Twenty seconds of reading with both hands in the lap set nothing, and neither does a press while they look at somebody beside them. It can be set down again before a round and from its pause. `web-test/xr-place.test.ts` has the rule by itself |
 | Nobody presses | Looking and holding still does all of it, and never presses what has only just come up |
 | Clear lenses | A lamp shows whole or not at all, so none looks broken because the view ends there |
-| Things that happen | The graphics taken away in the middle of a round, for a moment or for good; the menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
+| Things that happen | Opened by one person and worn by another, who faces another way (`web-test/xr-sitting.test.ts` has what must not turn the room); the graphics taken away in the middle of a round, for a moment or for good; the menu, a headset taken off, pictures that stop without a word, tracking lost, hands gone and back, the view brought back, the session closed |
 | Browsers that say no | No permission, no extras, layers that can't be made, hands and controllers that nobody announces, a Safari that says it can show the room and can't, files that come late or never |
 | A check, and the test of the headset itself | Forty lamps with no hint; the report says what was measured |
 

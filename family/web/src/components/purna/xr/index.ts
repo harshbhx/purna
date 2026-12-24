@@ -116,8 +116,9 @@ const HOLD_S = 2;
 const LOOK_S = 8;
 /** The evening table settles in front of the person during their first moment, then stays put (seconds). */
 const SETTLE_S = 0.9;
-/** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long (seconds). */
-const MOVED_S = 1;
+/** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long
+ *  (seconds); and once they've faced away from it this long, before a round. */
+const MOVED_S = 1, TURNED_S = 3;
 /** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
 const STOP_S = 9;
 /** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
@@ -239,13 +240,22 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     sayAgain();
   }
   /** Someone who opened the headset standing and then sat down has the evening table over their head. Between rounds, and in a
-   *  pause, it comes down to them. Nobody's search is moved about. */
+   *  pause, it comes down to them. Nobody's search is moved about.
+   *  And before a round it also turns, with its room and the words: often one person opens it and another one wears it, facing
+   *  another way, and then there's nothing in front of them but a wall. It waits until they've faced that way for a while, less
+   *  when the headset has just gone on (`worn`) or is somewhere else: people do look out of the window, and at the thing at the
+   *  end of the table, which is 33 degrees away. */
   const stayed = new Vector3();
-  let movedAt = -1;
+  let movedAt = -1, worn = false, facedAt = -1;
   function come(t: number) {
-    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done" || !leftBehind(placement, head, headQ, 0.25, 0.6)) movedAt = -1;
-    else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; stayed.copy(head); }        // still on the way down
-    else if (t - movedAt > MOVED_S) { movedAt = -1; bring(placeInFront(head, headQ)); }
+    if (own || !settled || !placement || screen === "round" || screen === "dizzy" || screen === "done") { movedAt = -1; return; }
+    const first = screen === "choose" || screen === "learn" || screen === "see", moved = leftBehind(placement, head, headQ, 0.25, 0.6), soon = worn || leftBehind(placement, head, headQ, 0.3, 0.3);
+    const off = first && leftBehind(placement, head, headQ, Infinity, Infinity, worn ? 40 : 60);
+    if (!moved && !off) {
+      movedAt = -1;
+      if (worn) { if (facedAt < 0) facedAt = t; else if (t - facedAt > TURNED_S) worn = false; }        // whoever wears it has seen the table
+    } else if (movedAt < 0 || stayed.distanceTo(head) > 0.05) { movedAt = t; facedAt = -1; stayed.copy(head); }        // still on the way down
+    else if (t - movedAt > (moved || soon ? MOVED_S : TURNED_S)) { movedAt = -1; bring(placeInFront(head, headQ)); }
   }
 
   // ---- how the headset sees, and how it keeps up ------------------------------------------------------------------
@@ -558,7 +568,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (dark) { pace.rest(); return; }
     // Not every headset says when it stops: Snap's menu, or one that was taken off, may simply ask for no more pictures. Nobody
     // was searching meanwhile, so the round waits from the last one there was.
-    if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); if (screen === "round") go("menu", before); }
+    if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); worn = true; facedAt = -1; if (screen === "round") go("menu", before); }
     renderer.info.reset();
     if (!shown) { pace.rest(); gaze.again(t); placing.again(); } else if (pace.frame(time)) ease();
     // Where the head is can be lost for a moment: a hand over the cameras, or the light going out. Everything waits where it is.
@@ -634,7 +644,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   }
 
   // ---- the session itself -----------------------------------------------------------------------------------------
-  const onVisibility = () => { if (session.visibilityState === "visible") wake(); else if (screen === "round") go("menu"); };
+  const onVisibility = () => { if (session.visibilityState === "visible") { wake(); worn = true; facedAt = -1; } else if (screen === "round") go("menu"); };
   session.addEventListener("visibilitychange", onVisibility);
   session.addEventListener("select", wake);
   // Tapping one of the page's buttons over the camera is not a pinch at whatever lies behind it.
