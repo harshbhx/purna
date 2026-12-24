@@ -32,7 +32,7 @@ export const SHELF: { why: string; things: Thing[] }[] = [
     { name: "Privacy", note: "What’s kept, for how long, and how it’s deleted", href: "/docs/privacy" },
   ] },
   { why: "To see it work", things: [
-    { name: "A round", note: "A few minutes, on any device", href: "/play" },
+    { name: "A round", note: "A couple of minutes, on any device", href: "/play" },
     { name: "The example clinic", note: "Four people, all simulated", href: "/doctor#demo" },
     { name: "The example family", note: "What they get after each round", href: "/family#example" },
   ] },
