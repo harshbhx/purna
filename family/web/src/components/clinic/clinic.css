@@ -146,10 +146,10 @@
 .cc-quiet { font-weight: 400; }
 .cc-cross { stroke: var(--foreground); stroke-opacity: .35; stroke-width: 1.5; }
 .cc-own { fill: var(--c); }
-.cc-hint { fill: color-mix(in srgb, var(--c) 38%, var(--background)); }
+.cc-hint { fill: var(--c); fill-opacity: .38; }
 .cc-never { fill: none; stroke: var(--input); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
 .cc-slider { height: 32px; margin-block: 2px 4px; }
-.cc-face { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 19px; overflow: hidden; border-radius: 6px; }
+.cc-face { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 19px; overflow: hidden; border-radius: 6px; background: var(--petal-bg); }
 .cc-face span { background: color-mix(in oklab, var(--left) var(--v), var(--petal-bg)); }
 .cc-half { border-left: 1.5px solid var(--foreground); }
 .cc-face-on { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); }

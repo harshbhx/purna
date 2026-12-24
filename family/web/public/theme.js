@@ -8,6 +8,9 @@
   if (/^www\./.test(at.hostname)) at.replace(at.href.replace(/^https?:\/\/www\./, "https://"));
   // Opened without the lock: go to the same page with it. (Not on a computer's own address, where a copy is worked on.)
   else if (at.protocol === "http:" && /\.[a-z]+$/.test(at.hostname) && !/\.(local|localhost|test)$/.test(at.hostname)) at.replace("https:" + at.href.slice(5));
+  // A browser from before the summer of 2022 would show these pages without their styles, or a round nobody can see. It gets a page
+  // every browser can show, which says what to open instead. (What's mended for the ones just after it: scripts/old-browsers.ts.)
+  else if (!window.CSSLayerBlockRule || !CSS.supports("translate", "0")) return at.replace("/old-browser");
 
   // What this tab keeps for itself (sessionStorage): a round nobody has saved yet, today's minutes, a therapist's link. A phone with little
   // memory closes the browser behind the next app, and Chrome on Android then brings the tab back with its history, but without that. So it
