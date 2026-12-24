@@ -2,10 +2,12 @@
 // a link that doesn't work changes nothing, and nothing the server says throws the key away: only the person does.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SaveCard } from "@/components/purna/play/save-card";
 import { getKey, setKey } from "@/lib/api";
 import { dropInvite, heldInvite } from "@/lib/invite";
 import { answer, startOwn } from "@/lib/on-device";
 import { HERE } from "@/lib/own";
+import { PLAY } from "@/lib/play-text";
 import type { Me } from "@/lib/types";
 import { keepUnsent, readUnsent } from "@/lib/unsent";
 import { Doctor } from "@/pages/Doctor";
@@ -384,6 +386,23 @@ describe("a page that was signed out of, or deleted, somewhere else", () => {
     sessionStorage.removeItem("purna.played");
     await back();
     expect(went.mock.calls).toEqual([["again"]]);
+  });
+});
+
+describe("a page made on a browser that keeps nothing", () => {
+  it("still opens in this tab, and says how to save the only key there is", async () => {
+    const MADE = "M".repeat(43), set = Storage.prototype.setItem;
+    pages[MADE] = meOf([rounds[0]], { patient: { name: "Dad" } });
+    serve({ "POST /sessions": () => json({ pairCode: "PETAL-7K3P" }, 201), "POST /pair": () => json({ familyKey: MADE, patient: { name: "Dad" } }) });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, k: string, v: string) { if (this === localStorage) throw new DOMException("full", "QuotaExceededError"); set.call(this, k, v); });
+    const card = render(<SaveCard session={rounds[0]} t={PLAY.en} />);
+    fireEvent.change(screen.getByLabelText(PLAY.en.saveName), { target: { value: "Dad" } });
+    await press(button(PLAY.en.save));
+    expect(await screen.findByText(PLAY.en.saved("Dad"))).toBeTruthy();
+    card.unmount();
+    render(<Family />);
+    await opened("Dad");
+    expect(document.getElementById("unkept")!.textContent).toMatch(/^This browser won’t remember this page\./);
   });
 });
 

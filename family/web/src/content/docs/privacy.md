@@ -74,6 +74,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | What | Until |
 |---|---|
 | The key to your family's page, links you made here, the steps and questions you ticked, and things you tapped that haven't been sent yet | You press **Sign out on this device** |
+| The key in an invite you've just opened, while Purna asks which page you want on this device | You've chosen, or the tab is closed |
 | A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
 | The rounds you've just played | The tab is closed, or you sign out or delete everything in it |

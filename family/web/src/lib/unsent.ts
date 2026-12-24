@@ -3,7 +3,7 @@
 // Save is still the only thing that ever sends a round. Signing out, or deleting everything, takes them away.
 import { useEffect, useState } from "react";
 import { api, ApiError, getKey, setKey } from "./api";
-import { heldInvite } from "./invite";
+import { heldInvite, holdInvite } from "./invite";
 import type { SessionJson } from "./types";
 
 const KEY = "purna.unsent", TOLD = "purna:unsent";
@@ -22,11 +22,12 @@ interface Unsent {
 }
 
 export const newDeviceId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-/** Makes a family page with this round on it; the key stays in this browser. */
+/** Makes a family page with this round on it; the key stays in this browser. When the browser won't keep it, this tab does: it's the
+ *  only one there is, and /family says how to save it. */
 export async function makePage(session: SessionJson, name: string): Promise<string> {
   const { pairCode } = await api<{ pairCode: string }>("/sessions", { method: "POST", body: { deviceId: newDeviceId(), session } });
   const made = await api<{ familyKey: string; patient: { name: string } }>("/pair", { method: "POST", body: { code: pairCode, name } });
-  setKey(made.familyKey);
+  if (!setKey(made.familyKey)) holdInvite(made.familyKey);
   return made.patient.name;
 }
 /** Adds a round to the page this key opens. Doing it twice is harmless: the page keeps the first. */
