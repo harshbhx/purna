@@ -217,14 +217,14 @@ export function Xr() {
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus, along,
         trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
-        onEnd: ({ cut, lost }) => {
+        onEnd: ({ cut, lost, done }) => {
           handle.current = null;
           roundOff();
           setStatus(null);
           if (model) return;
           const l = last.current;
           setGone(!!lost);
-          if (!l) { setStage("start"); setNote({ text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
+          if (!l) { setStage("start"); setNote(done ? null : { text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
           setSession(l.session);
           setComfort(l.comfort);
           // Asked inside already: straight to the flower. After "Dizzy" the page says what to do, before anything else.

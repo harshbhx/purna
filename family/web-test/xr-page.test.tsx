@@ -463,12 +463,18 @@ describe("the /xr page, when the headset comes off", () => {
       await seen(said);
     });
 
-    it("the headset didn't open: the same", async () => {
+    it("the headset didn't open, or they pressed Done in there: the same, and Done is nothing to warn about", async () => {
       const { said, again } = await twice();
       headset.fail = "no headset";
       again();
       await waitFor(() => expect(document.getElementById("xr-note")?.textContent).toContain("no headset"));
       expect(offered()).toContain("One round isn’t saved yet.");
+      headset.fail = null;
+      fireEvent.click(await start());
+      await waitFor(() => expect(headset.given).toBeTruthy());
+      act(() => headset.given!.onEnd({ rounds: 0, cut: false, done: true }));
+      await waitFor(() => expect(offered()).toContain("One round isn’t saved yet."));
+      expect(document.getElementById("xr-note")).toBeNull();
       await seen(said);
     });
 

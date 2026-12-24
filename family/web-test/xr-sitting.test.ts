@@ -31,7 +31,7 @@ const w = xrWords("en", { lamps: "Lamps", flowers: "Daisies", cups: "Cups", appl
 async function sit(mode: "immersive-ar" | "immersive-vr", more: Partial<XrSet> = {}, down = 24, finds?: () => unknown[]) {
   wear({ picture: { width: 1440, height: 1584 }, view: { left: 48, right: 48, up: 48, down: 48 }, down, finds });
   const set: XrSet = { theme: "lamps", side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: false, theirs: false, check: false, aloud: false, ...more };
-  const kept: SessionJson[] = [], over: { rounds: number; cut: boolean; lost?: boolean }[] = [];
+  const kept: SessionJson[] = [], over: { rounds: number; cut: boolean; lost?: boolean; done?: boolean }[] = [];
   let status: XrStatus | null = null, engine: PurnaEngine | null = null;
   const { startXr } = await import("@/components/purna/xr");
   handle = await startXr({
@@ -43,7 +43,7 @@ async function sit(mode: "immersive-ar" | "immersive-vr", more: Partial<XrSet> =
   const says = (re: RegExp) => { for (let i = 0; i < 400; i++) { if (re.test(status?.caption ?? "")) return; h.show(); } throw new Error(`never said ${re}, but ${status?.caption}`); };
   /** Lights a lamp by pressing it. */
   const light = (n: number) => { const it = engine!.items("near").filter((i) => i.kind === "whole")[n]; h.press(it.x / 100, (it.sizeCm * 0.2 - 30) / 100, (it.u - 65) / 100); wait(0.9); };
-  return { h, wait, says, light, kept, over, press: (id: string) => handle!.press(id), get now() { return status!; }, get engine() { return engine!; } };
+  return { h, wait, says, light, kept, over, set, press: (id: string) => handle!.press(id), get now() { return status!; }, get engine() { return engine!; } };
 }
 /** From the first picture in the evening room to a round with one lamp lit. */
 async function round(more: Partial<XrSet> = {}) {
@@ -227,7 +227,7 @@ describe("the graphics are taken away in the middle of a round", () => {
     vi.advanceTimersByTime(5900);
     expect(s.over).toEqual([]);
     vi.advanceTimersByTime(200);
-    expect(s.over).toEqual([{ rounds: 0, cut: false, lost: true }]);
+    expect(s.over).toEqual([{ rounds: 0, cut: false, lost: true, done: false }]);
     expect(s.kept).toEqual([]);
   });
   it("nor can somebody who watches along finish it in the dark", async () => {
@@ -250,7 +250,45 @@ describe("the graphics are taken away in the middle of a round", () => {
   it("closed in the light it's kept, as far as it got", async () => {
     const s = await round();
     handle!.end();
-    expect(s.over).toEqual([{ rounds: 1, cut: false, lost: false }]);
+    expect(s.over).toEqual([{ rounds: 1, cut: false, lost: false, done: false }]);
     expect(s.kept).toHaveLength(1);
+  });
+});
+
+describe("changing one's mind before the first round", () => {
+  const ways = (s: Awaited<ReturnType<typeof sit>>) => s.now.pills.filter((p) => p.id === "finish").map((p) => p.label);
+  it("Done lies where Finish will be, and leads out the way every sitting ends", async () => {
+    const s = await sit("immersive-vr");
+    s.says(/today/); s.wait(1);
+    expect(ways(s)).toEqual(["Done"]);
+    s.press("finish"); s.says(/^Stay sitting for two minutes/); s.wait(6);
+    expect(s.over).toEqual([{ rounds: 0, cut: false, lost: false, done: true }]);
+    expect(s.kept).toEqual([]);
+  });
+  it("in the lesson as well, which counts as learnt only when they went on to a round", async () => {
+    const s = await sit("immersive-vr", { learn: true });
+    s.says(/today/); s.wait(1); s.press("start"); s.says(/whole ones/); s.wait(1);
+    expect(ways(s)).toEqual(["Done"]);
+    s.press("finish"); s.says(/^Stay sitting/);
+    expect(s.set.learn).toBe(true);
+  });
+  it("once the round is on it's Finish, and it ends the round", async () => {
+    const s = await round();
+    expect(ways(s)).toEqual(["Finish"]);
+    s.press("finish"); s.says(/feel/);
+    expect(s.kept).toHaveLength(1);
+  });
+  it("isn't there before a check, whose words say to press Done once they've found them all", async () => {
+    const s = await sit("immersive-vr", { check: true, learn: true });
+    s.says(/check/); s.wait(1);
+    expect(s.now.detail).toContain("Press Done when you think you’ve found them all.");
+    expect(ways(s)).toEqual([]);
+    s.press("start"); s.says(/whole ones/); s.wait(1);
+    expect(ways(s)).toEqual([]);
+  });
+  it("isn't there for somebody who looks and holds: a look rests on a thing before they know what it is", async () => {
+    const s = await sit("immersive-vr", { dwell: true });
+    s.says(/today/); s.wait(1);
+    expect(ways(s)).toEqual([]);
   });
 });

@@ -16,8 +16,9 @@ import { moodFor, noticed, type Stage, type Touch, type XrSet } from "./stage";
 import { thing, type Thing } from "./table";
 
 const GLOWS = 24;
-/** Where Finish lies (cm from the table's middle, on the side they notice), and how big it is next to a pill on the shelf. */
-const FINISH = new Vector3(44, 3.2, 18.5), FINISH_SCALE = 0.8;
+/** Where Finish lies (cm from the table's middle, on the side they notice), and how big it is next to a pill on the shelf. Before a
+ *  round it's Done that lies there; and nearer to them while they choose, clear of the last of the five things. */
+const FINISH = new Vector3(44, 3.2, 18.5), CHOOSING = new Vector3(36, 3.2, 29), FINISH_SCALE = 0.8;
 
 export class Round {
   readonly things: Thing[];
@@ -106,7 +107,7 @@ export class Play {
   readonly finish: Pill;
   /** The pill's frame, in room centimetres. */
   readonly frame = new Matrix4();
-  private glows: Mark[]; private petals: { mark: Mark; at: number; x: number; z: number }[];
+  private lies = ""; private glows: Mark[]; private petals: { mark: Mark; at: number; x: number; z: number }[];
 
   constructor(readonly s: Stage) {
     this.finish = new Pill(s.slabs, s.over);
@@ -115,11 +116,13 @@ export class Play {
   }
   /** Lays Finish at the near corner on the side they notice, just off the practice area, tilted up to face them. `above`: a
    *  small sign on it, over the word. */
-  place(table: Matrix4, side: Side, label: string, above?: string) {
-    const { s } = this, at = FINISH.clone().setX(FINISH.x * noticed(side)).applyMatrix4(table);
+  place(table: Matrix4, side: Side, label: string, above?: string, choosing = false) {
+    const { s } = this, lies = choosing ? CHOOSING : FINISH, at = lies.clone().setX(lies.x * noticed(side)).applyMatrix4(table);
     const to = s.eye.clone().lerp(at, 0).sub(at), lean = new Vector3(to.x * 0.6, to.y, to.z).normalize();
     const x = new Vector3(lean.z, 0, -lean.x).normalize(), y = lean.clone().cross(x);
     this.frame.makeBasis(x.multiplyScalar(FINISH_SCALE), y.multiplyScalar(FINISH_SCALE), lean.multiplyScalar(FINISH_SCALE)).setPosition(at);
+    const now = `${side} ${label} ${choosing}`;
+    if (this.lies !== now) { this.lies = now; this.finish.seen = 0; }     // another word, or somewhere else: it comes there anew
     this.finish.set({ id: "finish", label, above }, { id: "finish", x: 0, y: 0, w: 19.5, h: above ? 9.8 : 8.4, r: above ? 4.9 : 4.2 }, s.sheet);
   }
   rise(x: number, z: number, t: number) { const p = this.petals.reduce((a, b) => (b.at < a.at ? b : a)); Object.assign(p, { at: t, x, z }); }

@@ -317,8 +317,10 @@ export function pretend(d: Told): void {
   }
 
   const named = () => {
-    // The page lists them by name, in the order the shelf draws them.
+    // The page lists them by name, in the order the shelf draws them. The one that lies on the table before a round comes last there,
+    // and is drawn first.
     const names = [...document.querySelectorAll<HTMLElement>("#xr-pills button")].map((b) => b.id.replace(/^xr-/, ""));
+    if (/^(choose|learn)$/.test(document.getElementById("xr-live")?.dataset.screen ?? "") && names.at(-1) === "finish") names.unshift(names.pop()!);
     return slabs(true).filter((all) => all.length === names.length).flatMap((all) => all.map((b, i) => ({ ...b, id: names[i] })));
   };
   /** Whether a place lies on a flat thing. */

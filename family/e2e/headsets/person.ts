@@ -71,6 +71,8 @@ export class Person {
   // ---- looking and pressing ----------------------------------------------------------------------------------------------
   face(to: V3, seconds = 0.4) { return this.page.evaluate(([p, s]) => window.__xr.face(p, s), [to, seconds] as const); }
   buttons(): Promise<Button[]> { return this.page.evaluate(() => window.__xr.buttons()); }
+  /** The ones on the shelf: in a round, and before one, Finish lies on the table. */
+  async onShelf(): Promise<Button[]> { const { screen } = await this.words(); return screen === "round" ? [] : (await this.buttons()).filter((b) => b.id !== "finish" || !/^(choose|learn)$/.test(screen)); }
   panes(): Promise<Button[]> { return this.page.evaluate(() => window.__xr.panes()); }
   lines(): Promise<Button[]> { return this.page.evaluate(() => window.__xr.lines()); }
   /** How light the next picture is round some places in the room. */
@@ -80,7 +82,7 @@ export class Person {
     for (let s = 0; s < most; s += 0.2) {
       const [pane] = await this.panes();
       if (pane) return pane;
-      const all = [...(await this.lines()), ...((await this.words()).screen === "round" ? [] : await this.buttons())].flatMap((b) => b.corners);              // Finish lies on the table in a round
+      const all = [...(await this.lines()), ...(await this.onShelf())].flatMap((b) => b.corners);
       if (all.length) return { id: "shelf", at: [0, 1, 2].map((i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2) as V3, wide: 0, high: 0, corners: all };
       await this.run(0.2);
     }
