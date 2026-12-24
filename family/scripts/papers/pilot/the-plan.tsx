@@ -128,7 +128,7 @@ const third = (
         ["At home, two weeks", "Ten sessions, on most days. A session is several rounds: about ten minutes of searching, 15 to 20 with the rests. Halfway, the check. Whoever sits with them ticks the card. The therapist phones once a week and asks about every session, falls, and whether both want to go on."],
         ["Last visit", "The same tests by the same assessor, before anything else. The last check. The last questions. A talk. The results come off the tablet, and it’s wiped for the next person."],
       ]} />
-      <p><b>Purna stays the same from the first person to the last.</b> All tablets are set up on one day and never go online, so nothing on them can change. The code of that day is marked, for anyone to read. If a fault has to be mended for safety, that’s a change to this protocol, and it goes to the committee first.</p>
+      <p><b>Purna stays the same from the first person to the last.</b> All tablets are set up on one day and never go online, so nothing on them can change. The code of that day is marked, for anyone to read. The warm-up, things to follow before a round, stays switched off: it would be a second thing tried at once. If a fault has to be mended for safety, that’s a change to this protocol, and it goes to the committee first.</p>
       <p><b>Leaving.</b> Anyone can leave at any time. Their therapy and medicines stay as they are, before, during and after. What they did until then counts, unless they want it deleted.</p>
     </Part>
     <Part n={7} h="What you could add, and what it costs">

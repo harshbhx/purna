@@ -15,8 +15,10 @@ export const SHELF: { why: string; things: Thing[] }[] = [
   ] },
   { why: "To plan a pilot", things: [
     { name: "The first pilot", note: "Who, how long, what’s measured, what stops it", href: "/pilot" },
-    { name: "The plan", note: "PDF, a draft to change", href: "/print/pilot-plan.pdf" },
-    { name: "All its papers in Word", note: "The plan, the information sheet, the consent form and more", href: "/print/pilot-papers.docx", save: true },
+    { name: "One page for the doctor", note: "PDF: the hours, the cost and what could go wrong", href: "/print/pilot-for-the-doctor.pdf" },
+    { name: "The protocol", note: "PDF, six pages, a draft to change", href: "/print/pilot-plan.pdf" },
+    { name: "One page for a student and a guide", note: "PDF, for a master’s dissertation", href: "/print/pilot-dissertation.pdf" },
+    { name: "All its papers in Word", note: "The protocol, the information sheet, the consent form and more", href: "/print/pilot-papers.docx", save: true },
     { name: "Briefing for clinicians", note: "Five minutes to read", href: "/docs/clinicians" },
   ] },
   { why: "To check the evidence", things: [
