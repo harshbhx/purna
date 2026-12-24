@@ -111,10 +111,32 @@ describe("from Another round on", () => {
     expect(id("play-table")!.dataset.lit).toBe("0");
     await press();
     expect(id("play-table")!.dataset.lit).toBe("1");
-    await through(1);
+    // Pause comes up under a finger that's on a lamp, when somebody who watches along pressed it, and the table under Go on.
+    await click("play-pause");
+    expect([still(id("play-resume")!), still(id("play-finish")!)]).toEqual([false, false]);
+    await wait(500);
+    expect(still(id("play-resume")!)).toBe(true);
+    await click("play-resume");
+    await press();
+    await act(async () => { fireEvent.keyDown(id("play-table")!, { key: "Enter" }); });
+    expect(id("play-table")!.dataset.lit).toBe("1");
+    await wait(500);
+    await press();
+    expect(id("play-table")!.dataset.lit).toBe("2");
+    await through(0);
     expect(still(id("comfort-fine")!)).toBe(false);
     await wait(500);
     expect([still(id("comfort-fine")!), still(id("feel-enough")!)]).toEqual([true, true]);
+    // What to do about feeling dizzy can't be pressed away by the press that said so, and Save isn't switched by "enough".
+    await click("comfort-dizzy");
+    expect([still(id("play-see")!), still(id("feel-slip")!)]).toEqual([false, false]);
+    await wait(500);
+    expect([still(id("play-see")!), still(id("feel-slip")!)]).toEqual([true, true]);
+    await click("feel-slip");
+    await click("feel-enough");
+    expect(still(id("play-again")!)).toBe(false);
+    await wait(500);
+    expect(still(id("play-again")!)).toBe(true);
   });
 
   it("says when the next table has more on it", async () => {

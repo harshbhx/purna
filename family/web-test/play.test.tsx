@@ -318,11 +318,33 @@ describe("a round in the browser", () => {
     expect(record().rest).toBeUndefined();
   });
 
-  it("doesn't take a slow start for somebody who left", async () => {
-    const { gone } = clock();
-    await round();
-    await gone(6);
-    expect(document.getElementById("paused")).toBeNull();
+  it("doesn't take a slow start for somebody who left, and not for time to look either", async () => {
+    for (const s of [6, 3600]) {                                                      // a slow phone; the lid closed right after Start
+      const { pass, gone } = clock();
+      await round();
+      await gone(s);
+      expect([stage(), document.getElementById("paused")]).toEqual(["task", null]);
+      await pass(3);
+      await finish();
+      expect(record()).toMatchObject({ durationS: 3, cues: { hint1: 0 }, near: { endedBy: "finish" } });
+      cleanup();
+    }
+  });
+
+  it("waits when they leave between the lesson and the table, as for a call, and counts nothing of it", async () => {
+    const { pass, gone } = clock();
+    render(<SiteProvider><Play /></SiteProvider>);
+    await click("play-start");
+    fireEvent.click(within(table()).getByRole("button", { name: "Whole" }));
+    await seen("hidden");
+    await act(async () => { vi.advanceTimersByTime(2000); });                          // the table comes, and nobody sees it
+    await seen("visible");
+    await gone(600);
+    expect([stage(), table().dataset.paused, document.activeElement?.id]).toEqual(["task", "true", "play-resume"]);
+    await click("play-resume");
+    await pass(3);
+    await finish();
+    expect(record()).toMatchObject({ durationS: 3, cues: { hint1: 0, hint2: 0 }, near: { endedBy: "finish" } });
   });
 
   it("asks at once when they finish it themselves: they know it's over", async () => {

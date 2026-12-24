@@ -84,6 +84,9 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
+/** Only in a round's first moment can it be that slow: it's still setting the table. A frame that comes this late then (s) isn't
+ *  time to look, and the round's clock goes on from where it was. The same when the lid was closed right after Start. */
+const SETTING_S = 1;
 /** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
 const QUIET_S = 8;
 /** How long the screen stays on at the question between two rounds (ms): a rest, but not a phone somebody has put down. */
@@ -245,6 +248,9 @@ export function Play() {
     setStage(stage);
   }
 
+  /** A table comes up under the finger that called for it: what that finger does next isn't a press yet (TWICE_MS). */
+  const unsteady = () => { setSteady(false); later(TWICE_MS, () => setSteady(true)); };
+
   function begin() {
     void unlock();
     window.scrollTo(0, 0);
@@ -280,11 +286,11 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
     clear(e.items("near"), "task");
-    setSteady(false);
-    later(TWICE_MS, () => setSteady(true));
+    unsteady();
     setSays(firstWords);
-    after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
+    // They learnt the rule and left before the table came: a call, another app. It's there now, and the round waits for them.
+    if (document.visibilityState === "hidden") { e.pause(0); away.current = true; setPaused(true); } else after(firstWords);
   }
 
   /** `told`: why it's over, when it wasn't them who ended it. */
@@ -424,10 +430,10 @@ export function Play() {
     let raf = 0;
     seen.current = now();
     const step = () => {
-      const t1 = now(), last = seen.current;
-      seen.current = t1;
-      // Not in a round's first moment, when a slow device may still be setting the table.
-      if (t1 - last > AWAY_S && last > 1) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
+      const last = seen.current;
+      if (last <= 1 && now() - last > SETTING_S) t0.current += (now() - last) * 1000;
+      const t1 = (seen.current = now());
+      if (t1 - last > AWAY_S) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -456,7 +462,7 @@ export function Play() {
     setTheirs(false);
     setCue("none");
     if (f.paused) sayPaused();
-    else { voice().hush(); table.current?.focus(); }
+    else { voice().hush(); unsteady(); table.current?.focus(); }
   }
   /** The page was left in the middle of a round: a call, another tab, the lid closed. Nobody was searching from `at` on, so the
    *  round waits from then, and nothing counts as missed. If the last one was found just before, it's over. */
@@ -511,7 +517,8 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
-    if (ev.repeat && (k === "Enter" || k === " ")) { done(); return; }                                // held down since the button before: not a press of its own
+    if (/^Arrow/.test(k)) setSteady(true);                                                             // whoever looks round first means what they press next
+    if ((ev.repeat || !steady) && (k === "Enter" || k === " ")) { done(); return; }                    // held down since the button before, or pressed twice by a hand that shakes
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
@@ -748,14 +755,14 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 zoomed:top-[72px] tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 zoomed:mx-0 zoomed:px-4 zoomed:py-1.5 zoomed:leading-tight tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] zoomed:text-[19px] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] zoomed:text-[17px] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             <p id="play-picked" aria-live="assertive" className="sr-only">{told}</p>
             {!paused && !over && (
               <>
                 {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
-                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0 zoomed:inset-x-4 zoomed:top-[72px]", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
@@ -769,7 +776,7 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                ) : stage === "task" && enough && <div className="pointer-events-none absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="pointer-events-auto max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (

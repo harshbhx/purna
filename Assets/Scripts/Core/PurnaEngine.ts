@@ -75,10 +75,14 @@ interface FieldState {
   lit: number[]; // ids of lit whole ones, in order
   touched: { [id: number]: boolean }; // broken ones already pinched
   again: number; // presses on ones already pressed, up to MAX_AGAIN
+  last: { id: number; t: number } | null; // the press before this one
   events: PinchEvent[];
   endedBy: EndedBy | null;
 }
 
+/** The same one pressed again this soon (s) is the same press: a hand that shakes, or somebody who double-clicks everything. Kept, it
+ *  would say that they went back to it, and that's a sign of something else. */
+export const SAME_PRESS_S = 0.8;
 /** Yaw samples are kept at most this often. */
 export const YAW_SAMPLE_S = 0.1;
 /** The most a record holds, so that Purna Family never turns a round away (family/src/lib/validate.ts). Searching gets nobody near
@@ -164,7 +168,7 @@ export class PurnaEngine {
   }
 
   private makeField(field: Field, items: Item[]): FieldState {
-    return { field, items, lit: [], touched: {}, again: 0, events: [], endedBy: null };
+    return { field, items, lit: [], touched: {}, again: 0, last: null, events: [], endedBy: null };
   }
 
   get phase(): Phase {
@@ -463,6 +467,9 @@ export class PurnaEngine {
     if (!item) return "ignored";
     const tt = t - this.taskStartT;
     const yaw = heading(yawDeg);
+    const twice = st.last !== null && st.last.id === item.id && tt - st.last.t < SAME_PRESS_S;
+    st.last = { id: item.id, t: tt };
+    if (twice) return "ignored";
     if (st.lit.indexOf(item.id) >= 0 || st.touched[item.id]) {
       if (st.again++ < MAX_AGAIN) st.events.push(withHand({ t: tt, id: item.id, r: "revisit", yaw }, hand));
       return "revisit";

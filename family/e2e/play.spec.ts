@@ -161,6 +161,29 @@ test("the live table answers a drag and a tap, on a phone and with a mouse", asy
   expect(problems).toEqual([]);
 });
 
+// What Chrome itself finds under a finger. Every whole one once had an unseen glow around it that took the presses meant for its neighbours.
+test("on the simple drawing a press comes to the one that's seen there, also when they're large", async ({ page }) => {
+  await keepSettings(page, { view: "drawing", level: "standard", large: true });
+  for (const seed of [7, 23, 101]) {
+    await page.goto(`/play?seed=${seed}`);
+    await page.locator("#play-start").click();
+    await expect(page.locator("[data-stage=task]")).toBeVisible();
+    const [right, wrong] = await page.evaluate(() => {
+      const count = [0, 0];
+      for (const one of document.querySelectorAll("#play-table [role=button]")) {
+        const b = one.querySelector(".nt-bowl")!.getBoundingClientRect();
+        for (const [x, y] of [[0.5, 0.5], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]]) {
+          const there = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y)?.closest("[role=button]");
+          if (there) count[there === one ? 0 : 1]++;                  // none: that part of the table isn't in view
+        }
+      }
+      return count;
+    });
+    expect(right).toBeGreaterThan(30);
+    expect(wrong).toBe(0);
+  }
+});
+
 test("for people who asked for less motion, the table is drawn only when something changes", async ({ page }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });

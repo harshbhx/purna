@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useSteady } from "@/hooks/use-steady";
 import { SITE } from "@/lib/facts";
 import { flowerOf } from "@/lib/flower";
 import { fmtDate, fmtWhen } from "@/lib/format";
@@ -65,7 +66,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   /** With Feel neglect on it was somebody trying what it's like, so there's nothing to keep, and nothing for a therapist to see. */
   trial?: boolean;
 }) {
-  const t = PLAY[lang], n = session.near, right = session.settings.side === "R";
+  const t = PLAY[lang], n = session.near, right = session.settings.side === "R", steady = useSteady();
   const simple = session.settings.feedback === "simple", petals = flowerOf(session), sentence = sentenceOf(t, session);
   // Nothing found has no flower to keep or send.
   const none = n.leftHits + n.rightHits === 0;
@@ -96,7 +97,7 @@ export function Result({ session, comfort, step, lang, known, saved, amount = am
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(name ?? null)}\n${SITE}/play`)) === "saved"); };
   return (
-    <div id="play-result" data-now={now} className="flex flex-col gap-16 md:gap-24">
+    <div id="play-result" data-now={now} className={cn("flex flex-col gap-16 md:gap-24", !steady && "pointer-events-none")}>
       <section aria-labelledby="result-h" className="grid items-center gap-x-16 gap-y-6 lg:grid-cols-[1.08fr_1fr] lg:gap-y-7">
         <div className="flex flex-col items-center gap-4 lg:gap-6">
         <RoundFlower petals={petals} left={[n.leftHits, n.leftTotal]} right={[n.rightHits, n.rightTotal]} label={sentence} blooms={!calm}
