@@ -1,0 +1,46 @@
+name: Several devices, one page
+
+on:
+  push:
+    branches: ["try/doors"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-doors
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Bench ${{ matrix.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [1, 2, 3, 4]
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: family/.node-version
+          cache: npm
+          cache-dependency-path: family/package-lock.json
+      - run: cd family && npm ci
+      - name: What it needs to send things back while it runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) if (process.env[k]) { if (k.endsWith("TOKEN")) core.setSecret(process.env[k]); core.exportVariable(k, process.env[k]); }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: start-${{ matrix.lane }}
+          path: .try/loop.sh
+          include-hidden-files: true
+          retention-days: 1
+      - name: Do what the branch says, one script after the other
+        run: bash .try/loop.sh
