@@ -21,10 +21,11 @@ export interface Env {
   /** 20 a minute per caller IP, for each of: trying a pairing code, which slows down guessing (all callers together have a limit
    *  too, countTry), and sending a round from glasses that belong to nobody yet. */
   PAIR_LIMIT: RateLimiter;
-  /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. */
+  /** 20 rounds a minute per glasses (deviceId), 20 questions about their next round, and 20 a minute added to one family's page. And 20
+   *  changes a minute to what one family noticed: every tap is one. */
   SESSION_LIMIT: RateLimiter;
-  /** 10 notes a minute per doctor link, on top of the 50-note cap per link, 10 rounds they choose and 10 amounts; and for one family, 10 changes a minute to what
-   *  they noticed, 10 new links for a therapist and 10 downloads of the whole page. */
+  /** 10 notes a minute per doctor link, on top of the 50-note cap per link, 10 rounds they choose and 10 amounts; and for one family, 10
+   *  new links for a therapist and 10 downloads of the whole page. */
   NOTE_LIMIT: RateLimiter;
   /** 10 changes a minute per caller IP to the "tell me when it's ready" list, and 10 reports about a headset. */
   NOTIFY_LIMIT: RateLimiter;
@@ -351,7 +352,7 @@ function byDay(rows: NoticedRow[]): { day: string; kinds: string[] }[] {
 /** Sets one day to exactly what was sent, in one transaction. Sending it again changes nothing; two people saving the same
  *  day at once leaves the later set, whole. What was already there keeps the time it was first said. */
 async function putNoticed(p: PatientRow, req: Request, env: Env): Promise<Response> {
-  await enforce(env.NOTE_LIMIT, `noticed:${p.id}`);
+  await enforce(env.SESSION_LIMIT, `noticed:${p.id}`);
   const now = Date.now();
   const { day, kinds } = cleanNoticed(await readJson(req), now), list = JSON.stringify(kinds);
   await env.DB.batch([
