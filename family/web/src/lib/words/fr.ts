@@ -136,7 +136,7 @@ export const family: Dict = {
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
       less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Parlez-en cette semaine à son médecin ou à son thérapeute, même si cela ressemble à de la fatigue. Si c’est venu d’un coup, ou s’il y a autre chose de nouveau, appelez tout de suite le numéro d’urgence de votre pays : cela peut être un AVC.`,
     },
-    mixed: "Seules les séances faites de la même façon sont comparées.", mixedAt: (level) => `Ici, celles du niveau ${level.toLowerCase()}.`,
+    mixed: "Seules les séances faites de la même façon sont comparées.", mixedAt: (level) => `Ici, celles du niveau ${level.toLowerCase()}.`, turned: "Ici, seules comptent les séances pour ce côté.",
     chart: "Trouvés à chaque séance", missed: (s) => `${side(s, "Gauche", "Droite")}, le côté oublié`,
     all: "Tout", half: "50 %", none: "Rien",
     band: (name) => `Les hauts et les bas habituels ${de(name)}`,
