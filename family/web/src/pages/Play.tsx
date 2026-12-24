@@ -115,7 +115,7 @@ export function Play() {
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
   const [turned, setTurned] = useState(false);                   // they've looked along the table in this round
-  const [steady, setSteady] = useState(true);                    // the finger that set this table is off it (TWICE_MS)
+  const [steady, setSteady] = useState(true), early = useRef(false);   // the finger that set this table is off it (TWICE_MS); this press began before that
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -243,6 +243,9 @@ export function Play() {
     setStage(stage);
   }
 
+  /** A table comes up under the finger that called for it: what that finger does next isn't a press yet (TWICE_MS). */
+  const unsteady = () => { setSteady(false); later(TWICE_MS, () => setSteady(true)); };
+
   function begin() {
     void unlock();
     window.scrollTo(0, 0);
@@ -254,6 +257,7 @@ export function Play() {
     t0.current = performance.now();
     engine.current = null;
     clear(lesson(set.side), "practice");
+    unsteady();
     setSays(t.ask);
     aloud(t.ask);
   }
@@ -278,8 +282,7 @@ export function Play() {
     setPhase(pastDrift(e, 0, e.start(0).phase));
     along.round(e, "screen");
     clear(e.items("near"), "task");
-    setSteady(false);
-    later(TWICE_MS, () => setSteady(true));
+    unsteady();
     setSays(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
     // They learnt the rule and left before the table came: a call, another app. It's there now, and the round waits for them.
@@ -368,6 +371,10 @@ export function Play() {
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
 
+  /** Only a press waits for the finger that set this table (TWICE_MS). Turning the table doesn't, and neither does a pointer that rests
+   *  on a lamp: whoever can't press lights them that way, and it may be there already. */
+  const press = (it: Item) => { if (early.current) early.current = false; else pick(it); };
+
   // The frame loop: tells the engine the time and where you're looking, and passes on its hints.
   const loop = useRef<(t: number, dt: number) => void>(() => {}), startRoundNow = useRef(startRound);
   startRoundNow.current = startRound;
@@ -451,7 +458,7 @@ export function Play() {
     setTheirs(false);
     setCue("none");
     if (f.paused) sayPaused();
-    else { voice().hush(); table.current?.focus(); }
+    else { voice().hush(); unsteady(); table.current?.focus(); }
   }
   /** The page was left in the middle of a round: a call, another tab, the lid closed. Nobody was searching from `at` on, so the
    *  round waits from then, and nothing counts as missed. If the last one was found just before, it's over. */
@@ -506,7 +513,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
-    if (ev.repeat && (k === "Enter" || k === " ")) { done(); return; }                                // held down since the button before: not a press of its own
+    if ((ev.repeat || !steady) && (k === "Enter" || k === " ")) { done(); return; }                    // held down since the button before, or pressed twice by a hand that shakes
     if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
@@ -627,7 +634,7 @@ export function Play() {
     stage === "result" && session ? (simple ? null : <div id="play-replay" className="absolute inset-0 flex bg-card p-3 sm:p-5"><Replay session={session} replayKey={search.again} className="m-auto max-h-full" /></div>)
       : playing || asking ? (
         <div className={cn("absolute inset-0 flex p-2 pt-28 pb-28 transition-opacity sm:p-10 sm:pt-28 sm:pb-24", (asking || paused || ended) && "opacity-20")}>
-          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={pick} onHover={set.dwell ? onHover : undefined} />
+          <Drawing t={t} items={items} lit={lit} theme={set.theme} side={set.side} large={set.large} neglect={set.neglect} cx={cx} cue={seenCue} beam={beam} held={held?.id ?? null} dwell={held?.p ?? 0} onPick={press} onHover={set.dwell ? onHover : undefined} />
         </div>
       ) : <picture><source srcSet={`/media/table/${set.theme}.avif`} type="image/avif" /><img src={`/media/table/${set.theme}.webp`} alt="" className="absolute inset-0 size-full object-cover" /></picture>
   ) : (
@@ -637,7 +644,7 @@ export function Play() {
       <LiveTable over={stage === "intro"}
         items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
-        onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
+        onPick={playing ? press : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
         onOverhead={stage === "result" ? setPlace : undefined} find={lampAt} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
@@ -656,7 +663,8 @@ export function Play() {
       {...(playing ? { tabIndex: 0, role: "application", "aria-label": t.table } : { tabIndex: -1 })}
       data-view={drawing ? "drawing" : "table"} data-phase={phase} data-side={shown.side} data-theme={shown.theme} data-neglect={set.neglect} data-large={set.large ? "on" : "off"}
       data-paused={paused ? "true" : "false"} data-lit={lit.size} data-yaw={Math.round(yawFor(cx))} data-items={items.length}
-      className={cn("overflow-hidden outline-none", !steady && "pointer-events-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
+      onPointerDownCapture={() => { early.current = !steady; }} onKeyDownCapture={() => { early.current = false; }}
+      className={cn("overflow-hidden outline-none", stage === "result" ? "relative aspect-[41/29] rounded-3xl md:rounded-[40px]" : stage === "intro" ? "portrait:relative portrait:[grid-area:1/1] landscape:absolute landscape:inset-0" : "absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring")}
     >
       {picture}
     </div>
@@ -739,14 +747,14 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 zoomed:top-[72px] tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 zoomed:mx-0 zoomed:px-4 zoomed:py-1.5 zoomed:leading-tight tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] zoomed:text-[19px] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] zoomed:text-[17px] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             <p id="play-picked" aria-live="assertive" className="sr-only">{told}</p>
             {!paused && !over && (
               <>
                 {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
-                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0 zoomed:inset-x-4 zoomed:top-[72px]", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
@@ -760,7 +768,7 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                ) : stage === "task" && enough && <div className="pointer-events-none absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="pointer-events-auto max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
                 {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = lead === s;
                   return (

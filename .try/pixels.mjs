@@ -14,7 +14,8 @@ const meshes = {};
 for (const th of THEMES) for (const g of [null, "L", "R"]) meshes[th + g] = shape(th, g);
 const rows = [];
 let n = 0;
-for (const [name, w0, h0, , mm] of SCREENS) for (const theme of THEMES) for (const preset of ["easy", "standard", "hard", "dense"]) for (const large of [false, true]) {
+const ONLY = ["phone-390", "fold-shut", "phone-sideways", "tablet", "laptop", "fold-square"];
+for (const [name, w0, h0, , mm] of SCREENS.filter((q) => ONLY.includes(q[0]))) for (const theme of THEMES) for (const preset of ["easy", "standard", "hard", "dense"]) for (const large of [false, true]) {
   if (n++ % of !== part) continue;
   const k = Math.min(1, 700 / Math.max(w0, h0)), w = Math.round(w0 * k), h = Math.round(h0 * k), p = PRESETS[preset];
   const sum = { seen: 0, right: 0, none: 0, wrong: 0, wrongKind: 0, worst: 0, worstNone: 0, few: 0 }; let ex = "", exN = "";
@@ -41,7 +42,7 @@ for (const [name, w0, h0, , mm] of SCREENS) for (const theme of THEMES) for (con
       }
     });
     const scene = { canvas: { width: w0, height: h0 }, items, cam, outline: outlineOf(meshes[theme + null]) }, seen = items.map(() => [0, 0, 0]);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = 1; y < h; y += 5) for (let x = 1; x < w; x += 5) {
       const i = who[y * w + x];
       if (i < 0) continue;
       const got = at.call(scene, ((x + 0.5) / w) * 2 - 1, 1 - ((y + 0.5) / h) * 2);
@@ -64,7 +65,7 @@ for (const [name, w0, h0, , mm] of SCREENS) for (const theme of THEMES) for (con
     });
     items.forEach((it, i) => {
       const [a, no, wr] = seen[i];
-      if (a < 30) return;
+      if (a < 8) return;
       if (wr / a > sum.worst) { sum.worst = wr / a; ex = `seed ${seed * 7919 + 13} cx ${cx} id ${it.id} (${it.x.toFixed(1)}, ${it.u.toFixed(1)})`; }
       if (no / a > sum.worstNone) { sum.worstNone = no / a; exN = `seed ${seed * 7919 + 13} cx ${cx} id ${it.id} (${it.x.toFixed(1)}, ${it.u.toFixed(1)})`; }
     });
@@ -75,6 +76,8 @@ for (const [name, w0, h0, , mm] of SCREENS) for (const theme of THEMES) for (con
 rows.sort((a, b) => b.wrong - a.wrong);
 keep(`pixels-${part}.json`, rows);
 for (const r of rows.slice(0, 25)) say(JSON.stringify(r));
+const sum = {}; for (const r of rows) { const q = (sum[`${r.theme}${r.large ? " large" : ""}`] ??= { n: 0, wrong: 0, none: 0, worst: 0 }); q.n++; q.wrong += r.wrong; q.none += r.none; q.worst = Math.max(q.worst, r.worst); }
+for (const [k, q] of Object.entries(sum)) say(`SUM ${k}: another one ${(q.wrong / q.n).toFixed(2)}%, nothing ${(q.none / q.n).toFixed(2)}%, the worst one ${q.worst}%`);
 say("most that does nothing");
 for (const r of rows.slice().sort((a, b) => b.none - a.none).slice(0, 12)) say(JSON.stringify(r));
 
