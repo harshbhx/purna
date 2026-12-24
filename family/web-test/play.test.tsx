@@ -150,6 +150,23 @@ describe("a round in the browser", () => {
     expect(document.getElementById("play-again")).toBeTruthy();
   });
 
+  it("answers the keyboard: says what's picked, whole or broken, and has the keys on the screen from the first press", async () => {
+    await round();
+    const heard = () => document.getElementById("play-picked")!.textContent!, keys = () => document.getElementById("play-keys")?.textContent;
+    const press = (key: string) => { fireEvent.keyDown(table(), { key }); return heard(); }, until = (what: RegExp) => { for (let i = 0; i < 16 && !what.test(press("ArrowDown")); i++) { /* on to the next one */ } return heard().trim(); };
+    expect([heard(), keys()]).toEqual(["", undefined]);
+    const some = Array.from({ length: 6 }, () => press("ArrowDown"));
+    for (const [i, words] of some.entries()) { expect(words.trim()).toMatch(/^(Whole|Broken on the (left|right))$/); if (i) expect(words).not.toBe(some[i - 1]); }   // never the same twice, or it isn't said
+    expect(keys()).toBe("The left and right arrow keys look around, up and down pick a lamp, Enter lights it, and P pauses.");
+    expect(until(/Whole/)).toBe("Whole");
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual(["Found", "1"]);
+    expect([press("ArrowUp"), press("ArrowDown").trim()][1]).toBe("Found");
+    expect(until(/Broken/)).toMatch(/^Broken on the/);
+    expect([press("Enter").trim(), table().dataset.lit]).toEqual([expect.stringMatching(/^Broken on the/), "1"]);
+    fireEvent.pointerDown(table());
+    expect(keys()).toBeUndefined();                                                    // a finger or the mouse again
+  });
+
   it("pauses from the button or the keyboard, and lights nothing while paused", async () => {
     await round();
     await click("play-pause");

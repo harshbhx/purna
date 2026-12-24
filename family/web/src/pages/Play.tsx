@@ -42,7 +42,7 @@ import { REACH, yawFor } from "@/lib/look";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { PLAY, sentences } from "@/lib/play-text";
+import { nameOfItem, PLAY, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
@@ -89,6 +89,7 @@ export function Play() {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
   const [sel, setSel] = useState<number | null>(null);
+  const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
   const [rocked, setRocked] = useState<{ id: number; n: number } | null>(null);
   const [lines, setLines] = useState<BisectLine[]>([]);
@@ -175,6 +176,7 @@ export function Play() {
     setItems(next);
     setLit(NONE);
     setSel(null);
+    setTold("");
     setHeld(null);
     setRocked(null);
     setCue("none");
@@ -390,6 +392,7 @@ export function Play() {
     const k = ev.key, done = () => ev.preventDefault();
     if (k === "p" || k === "P" || k === "Escape") { togglePause(); done(); return; }
     if (paused || over) return;
+    if (/^(Arrow|Enter$| $)/.test(k)) setByKeys(true);
     if (stage === "task" && phase === "bisect") {
       if (k === "Backspace" || k === "z" || k === "Z") { undoMark(); done(); } else if (linesKeys.current?.key(ev)) done();
       return;
@@ -401,10 +404,12 @@ export function Play() {
     const seen = items.filter((it) => Math.abs(it.x - cxRef.current) < VIEW_CM / 2 - 1).sort((a, b) => a.x - b.x || a.u - b.u);
     if (!seen.length) return;
     const i = seen.findIndex((it) => it.id === sel);
-    if (k === "ArrowUp" || k === "ArrowDown") { setSel(seen[i < 0 ? 0 : (i + (k === "ArrowDown" ? 1 : -1) + seen.length) % seen.length].id); return; }
+    // The same words twice in a row aren't said twice, unless something about them is different.
+    const tell = (it: Item, on: boolean) => { setSel(it.id); setTold((was) => nameOfItem(t, it, on) + (was.endsWith("\u00a0") ? "" : "\u00a0")); };
+    if (k === "ArrowUp" || k === "ArrowDown") { const to = seen[i < 0 ? 0 : (i + (k === "ArrowDown" ? 1 : -1) + seen.length) % seen.length]; tell(to, lit.has(to.id)); return; }
     const it = i >= 0 ? seen[i] : seen.slice().sort((a, b) => Math.abs(a.x - cxRef.current) - Math.abs(b.x - cxRef.current))[0];
     pick(it);
-    setSel(it.id);
+    if (stage === "practice") setSel(it.id); else tell(it, true);    // the lesson has words of its own for it
   }
   const onHover = (id: number | null) => {
     if (id === null) { hover.current = null; setHeld(null); } else if (hover.current?.id !== id) hover.current = { id, since: now() };
@@ -518,7 +523,7 @@ export function Play() {
 
   return (
     <LangContext.Provider value={lang}>
-    <div lang={lang} onPointerDownCapture={() => setSel(null)} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
+    <div lang={lang} onPointerDownCapture={() => { setSel(null); setByKeys(false); }} data-stage={stage} className={cn("on-night relative flex min-h-dvh flex-col", stage !== "intro" && stage !== "result" && "h-dvh overflow-hidden")}>
       <a href="#main" className="sr-only z-[60] rounded-full bg-marigold px-5 py-3 font-semibold text-[#2a1140] no-underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{site.nav.skip}</a>
       {(stage === "intro" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
@@ -591,8 +596,11 @@ export function Play() {
             <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
               {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
+            <p id="play-picked" aria-live="assertive" className="sr-only">{told}</p>
             {!paused && !over && (
               <>
+                {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
+                {byKeys && !halving && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>

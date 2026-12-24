@@ -2,7 +2,7 @@
 // reading hard after a stroke. The settings are for therapists and stay in English, like the therapist's page.
 import { PLAY_EN } from "./words/en";
 import { everywhere } from "./words/everywhere";
-import type { Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
+import type { Item, Side, Theme } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import type { SessionJson } from "./types";
 
 export interface PlayText {
@@ -59,6 +59,9 @@ export interface PlayText {
 
 /** Words, one sentence at a time. */
 export const sentences = (words: string): string[] => (words.match(/[^.!?।]+[.!?।]*/g) ?? [words]).map((s) => s.trim());
+
+/** One of the things on the table, for somebody who can't see it: whole, found, or broken on this side. */
+export const nameOfItem = (t: PlayText, it: Item, lit: boolean): string => (it.kind === "whole" ? (lit ? t.done : t.whole) : t.broken(it.chip === "R" ? "R" : "L"));
 
 /** The one plain sentence a round comes to. */
 export function sentenceOf(t: PlayText, s: SessionJson): string {
