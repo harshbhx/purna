@@ -25,7 +25,7 @@ Purna is made and run by one person: Harsh Bhanushali, in Vadodara, Gujarat, Ind
 - Purna never uses the microphone or your location. It uses the camera only if you switch on **Turn with your head**, and then the picture never leaves your device. The glasses send none of these either, and nothing at all unless **Share with family** is on.
 - We **don't sell** data, show ads, use analytics trackers, or use your data to train AI models.
 - You can **delete everything** yourself, at any time, from your family's page.
-- You can keep the page [only on this device](#a-page-only-on-this-device). Then nothing is sent at all.
+- You can keep the page [only on this device](#a-page-only-on-this-device). Then nothing on it is sent, unless you let someone watch a round.
 
 ## What we keep, and why
 
@@ -45,7 +45,7 @@ We **don't** collect phone numbers, dates of birth, medical records, photos, or 
 
 ## A page only on this device
 
-Switch on **Only on this device** when you save the first round, and the page stays in that browser: every round, what you noticed, the therapist's notes. None of it is sent to us, so we can't see it, and we can't bring it back either. A therapist reads it on the same device. It leaves only as a file, when you press **Take a copy**.
+Switch on **Only on this device** when you save the first round, and the page stays in that browser: every round, what you noticed, the therapist's notes. None of it is sent to us, so we can't see it, and we can't bring it back either. A therapist reads it on the same device. It leaves only as a file, when you press **Take a copy**. If you let someone [watch along](#watching-along), that round passes through our server while you play it, as it would with any other page.
 
 If somebody clears the browser's data, or the device is lost, the page is gone. [How to look after one](carers.md#a-page-only-on-this-device)
 

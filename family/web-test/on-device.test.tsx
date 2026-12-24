@@ -222,7 +222,8 @@ describe("The family's page and the therapist's", () => {
     await opened();
     expect([...document.querySelectorAll("#steps li")].map((li) => li.getAttribute("data-step"))).toEqual(expect.not.arrayContaining(["share", "invite"]));
     await press(tabLink("Family"));
-    expect(document.getElementById("only-here")!.textContent).toContain("This page is only on this device");
+    // What it promises is true also for a page that was online before, and for a round somebody watches.
+    expect(document.getElementById("only-here")!.textContent).toContain("This page is only on this deviceNothing on this page is sent, unless you let somebody watch a round.");
     expect(document.getElementById("invite")).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out on this device" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Take a copy" }));
@@ -314,7 +315,7 @@ describe("The family's page and the therapist's", () => {
     history.replaceState(null, "", "/doctor#here");
     const doc = render(<Doctor />);
     await screen.findByRole("heading", { level: 1, name: "Nani: Purna practice" });
-    expect(document.getElementById("here-banner")!.textContent).toMatch(/only on this device.*your notes stay here too/);
+    expect(document.getElementById("here-banner")!.textContent).toMatch(/only on this device\. Nothing on it is sent unless the family lets somebody watch a round, and your notes stay here too/);
     expect(document.getElementById("view")!.textContent).not.toMatch(/This link works until|Rename or remove/);
     fireEvent.change(screen.getByLabelText("Add a note for the family"), { target: { value: "Mornings are better." } });
     fireEvent.click(screen.getByRole("button", { name: "Save note" }));

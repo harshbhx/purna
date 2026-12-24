@@ -183,7 +183,7 @@ export const family: Dict = {
   notASession: "Isso não parece uma sessão do Purna. Copie a linha inteira que começa com PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Esta página está só neste aparelho", b: "Nada do que está nela foi enviado. Ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde. Por isso, guarde uma cópia de vez em quando.", copy: "Guardar uma cópia",
+    h: "Esta página está só neste aparelho", b: "Nada desta página é enviado, a não ser que você deixe alguém acompanhar uma rodada. Ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde. Por isso, guarde uma cópia de vez em quando.", copy: "Guardar uma cópia",
     therapistH: "O terapeuta pode ler aqui mesmo", therapistB: "Entregue este aparelho a ele. Ele vê todas as rodadas, o que ficou sem encontrar e o que você notou, e pode deixar um recado ou escolher a próxima rodada.", therapist: "Abrir a página do terapeuta",
     deleteHelp: "Apaga deste aparelho todas as rodadas, os recados e o que você notou. Ninguém mais tem isso, a não ser que você tenha guardado uma cópia. Não dá para desfazer.",
     fromFile: "Veio do arquivo que foi aberto aqui.", fileAsk: "Se isso surpreender você, pergunte antes ao terapeuta.",

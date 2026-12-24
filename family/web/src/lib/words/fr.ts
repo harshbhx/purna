@@ -188,7 +188,7 @@ export const family: Dict = {
   notASession: "Cela ne ressemble pas à une séance Purna. Copiez toute la ligne qui commence par PURNA_SESSION.",
   // A page that's kept on this device and nowhere else
   own: {
-    h: "Cette page est seulement sur cet appareil", b: "Rien de ce qu’elle contient n’a jamais été envoyé. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
+    h: "Cette page est seulement sur cet appareil", b: "Rien de cette page n’est envoyé, sauf si vous laissez quelqu’un suivre une séance en direct. Personne ne peut l’ouvrir ailleurs et, si les données de ce navigateur sont effacées, elle est perdue. Prenez donc une copie de temps en temps.", copy: "Prendre une copie",
     therapistH: "Le thérapeute peut la lire ici même", therapistB: "Prêtez-lui cet appareil. Il voit chaque séance, ce qui a été manqué et ce que vous avez remarqué. Il peut vous laisser un message ou choisir la prochaine séance.", therapist: "Ouvrir la page du thérapeute",
     deleteHelp: "Efface de cet appareil chaque séance, chaque message et tout ce que vous avez remarqué. Personne d’autre ne les a, sauf si vous avez pris une copie. C’est définitif.",
     fromFile: "Vient du fichier ouvert ici.", fileAsk: "Si cela vous surprend, demandez d’abord au thérapeute.",
