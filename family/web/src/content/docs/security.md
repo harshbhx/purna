@@ -39,7 +39,7 @@ When it's opened, the key moves out of the address bar and onto the therapist's 
 
 ## Watching along has six letters
 
-They open the rounds you're playing now, and no page. There are 148 million of them, and one address gets ten tries a minute, so guessing from one computer would take years. They stop when you close the page, and after two hours at the latest.
+They open the rounds you're playing now, and no page. There are 148 million of them, and one address gets ten tries a minute, so guessing from one computer would take years. They stop when you close the page, two minutes after it crashed or lost the internet, and after two hours at the latest.
 
 Only your own page can say what happens on the table: it has a key of 32 random bytes for that, and we keep only its fingerprint. Whoever watches can press **Pause**, and from the pause **Carry on** or **Finish**. A check can only be finished by the person who plays it. Nothing else they send is passed on.
 

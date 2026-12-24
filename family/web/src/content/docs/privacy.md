@@ -91,7 +91,7 @@ A reminder, a downloaded file and a picture of the flower are all made on your d
 
 Our server passes this on from its memory and writes none of it down. Nothing of it is kept on the device that watches either. All we keep, for as long as you share, is the fingerprint of the key that lets your page send, and the time when it ends.
 
-It ends when you press **Stop sharing** or close the page, and after two hours at the latest. Then the letters open nothing.
+It ends when you press **Stop sharing** or close the page, two minutes after the page crashed or lost the internet, and after two hours at the latest. Then the letters open nothing.
 
 **Ask the person who plays first.** Some people like the company, and some would rather not be watched.
 

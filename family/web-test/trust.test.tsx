@@ -107,6 +107,10 @@ describe("the numbers it gives", () => {
     expect(lines).toHaveLength(5);
     for (const l of lines) expect(l).not.toMatch(/\bip\b|callerIp|headers|req\b|body|url/i);
   });
+  it("when the six letters stop: at once, two minutes after a line broke, and after two hours", () => {
+    expect(read("family/web/src/lib/along.ts")).toContain("ROOM_MS = 2 * 3600_000, LOST_MS = 2 * 60_000");
+    for (const page of ["privacy", "security"]) expect(read(`family/web/src/content/docs/${page}.md`)).toMatch(/close the page, two minutes after (it|the page) crashed or lost the internet, and after two hours at the latest/);
+  });
   it("a round's limits are the engine's", () => {
     const types = read("Assets/Scripts/Core/PurnaTypes.ts"), much = ALL.find((r) => r.title === "Too much in one go")!.does.join(" ");
     expect(types).toContain("nearS: 90,");
