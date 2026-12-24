@@ -1,10 +1,10 @@
 // Watching along, as numbers and messages: what may be said, what a watcher knows after it, what the page that plays says when,
 // and where the light falls. No room and no page: the room is in test/along.test.ts, the pages in web-test/along-page.test.tsx.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asked, byeOf, CLOSED, hereOf, keyOf, LETTERS, LOST_MS, mayFinish, OWN, roomOf, said, sent, spaced, STRIPS, thingsOf, type Ask, type Now, type Said, type TableSays } from "@/lib/along";
+import { ANSWER_MS, asked, BEAT_MS, byeOf, CLOSED, hereOf, keyOf, LETTERS, LOST_MS, mayFinish, OWN, PING, PONG, roomOf, said, sent, SILENT, SILENT_MS, spaced, STRIPS, thingsOf, type Ask, type Now, type Said, type TableSays } from "@/lib/along";
 import { angleOf, darkAt, darkness, fromChair } from "@/lib/along-light";
 import { Own } from "@/lib/along-own";
-import { follow, NOTHING, searched, unlooked, wholeOnes, type Seen } from "@/lib/along-watch";
+import { follow, NOTHING, searched, unlooked, Watching, wholeOnes, type Seen } from "@/lib/along-watch";
 import { alongOf, yawFor } from "@/lib/look";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import { PRESETS, THEMES, type Preset } from "../../Assets/Scripts/Core/PurnaTypes";
@@ -86,6 +86,14 @@ describe("what a watcher knows", () => {
     expect(searched(follow(k, { k: "now", now: "paused", s: 14 }, 3000), 9000)).toBe(14);
     expect(searched({ ...k, line: "away" }, 9000)).toBe(12);
   });
+  it("while the one who plays is off the line the clock stands where it was, and goes on from there with whatever they say next", () => {
+    const k = follow(NOTHING, { ...TABLE, s: 12 }, 1000), gone = follow(k, { k: "away" }, 9000);
+    expect([searched(gone, 9000), searched(gone, 60_000)]).toEqual([20, 20]);
+    for (const m of [{ k: "look", x: 3 }, { k: "find", i: 0, ok: true }, { k: "seen", m: 1 }, { k: "hint", by: "bell", from: "L" }, { k: "back" }] as Parameters<typeof follow>[1][]) {
+      const back = follow(gone, m, 60_000);
+      expect([back.line, searched(back, 63_000)], m.k).toEqual(["live", 23]);
+    }
+  });
   it("says which end hasn't been looked at", () => {
     expect(unlooked(0)).toEqual({ left: true, right: true });
     expect(unlooked(all)).toEqual({ left: false, right: false });
@@ -102,9 +110,10 @@ class Line {
   send(t: string) { this.sent.push(t); }
   close(code = 1005) { this.closed = code; this.readyState = 3; }
   open() { this.readyState = 1; this.onopen?.(); }
-  says(m: unknown) { this.onmessage?.({ data: JSON.stringify(m) }); }
+  says(m: unknown) { this.onmessage?.({ data: m === PONG ? PONG : JSON.stringify(m) }); }
   drops(code = 1006) { this.readyState = 3; this.onclose?.({ code }); }
-  get said() { return this.sent.map((t) => JSON.parse(t) as Record<string, unknown>); }
+  get said() { return this.sent.filter((t) => t !== PING).map((t) => JSON.parse(t) as Record<string, unknown>); }
+  get asked() { return this.sent.filter((t) => t === PING).length; }
   static get last() { return Line.all[Line.all.length - 1]; }
 }
 
@@ -214,6 +223,38 @@ describe("the page that plays", () => {
     vi.advanceTimersByTime(60_000);
     expect(Line.all).toHaveLength(1);
   });
+  it("with somebody watching it says something every few seconds, however still they sit, and without anybody only asks for the room", async () => {
+    await shared(0);
+    const l = Line.last;
+    own.round(engine(), "screen");
+    for (let i = 0; i < 6; i++) { vi.advanceTimersByTime(BEAT_MS); l.says(PONG); }
+    expect([l.said.length, l.asked]).toEqual([1, 6]);              // its key, and nothing else
+    l.says({ k: "here", n: 1, fresh: true });
+    const before = l.said.length;
+    for (let i = 0; i < 6; i++) { vi.advanceTimersByTime(BEAT_MS); l.says(PONG); }
+    const looks = l.said.slice(before);
+    expect(looks.length).toBeGreaterThanOrEqual(5);
+    for (const m of looks) expect(m).toEqual({ k: "look", x: 0 });
+    expect(Line.all, "a line that answers stays").toHaveLength(1);
+  });
+  it("a line that goes silent is given up after two questions, never with a goodbye, and a new one shows its key", async () => {
+    await shared();
+    const l = Line.last;
+    vi.advanceTimersByTime(BEAT_MS * 2);
+    expect([l.asked, l.closed, own.watching]).toEqual([2, 0, 1]);
+    vi.advanceTimersByTime(BEAT_MS);
+    expect([l.closed, own.watching, own.sharing]).toEqual([SILENT, 0, "on"]);
+    vi.advanceTimersByTime(600);
+    expect(Line.all).toHaveLength(2);
+    Line.last.open();
+    expect(Line.last.said).toEqual([{ k: "key", key: KEY }]);
+    l.drops();                                                     // the old one closes at last, and changes nothing
+    vi.advanceTimersByTime(600);
+    expect(Line.all).toHaveLength(2);
+    own.close();
+    vi.advanceTimersByTime(60_000);
+    expect([Line.all.length, Line.last.asked]).toEqual([2, 0]);
+  });
   it("without the internet it says that the letters didn't come", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
     await own.open();
@@ -221,6 +262,54 @@ describe("the page that plays", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
     await own.open();
     expect(own.sharing).toBe("failed");
+  });
+});
+
+describe("whoever watches", () => {
+  let w: Watching;
+  beforeEach(() => { vi.useFakeTimers(); Line.all = []; vi.stubGlobal("WebSocket", Line); w = new Watching("KMPRTW", () => {}); Line.last.open(); Line.last.says({ ...TABLE, s: 3 }); });
+  afterEach(() => { w.close(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it("asks after a while of nothing: the room answers, so it's the other end that has gone, until it says something again", () => {
+    const l = Line.last;
+    vi.advanceTimersByTime(SILENT_MS - 1000);
+    l.says({ k: "look", x: 40 });
+    vi.advanceTimersByTime(SILENT_MS - 1000);
+    expect([l.asked, w.seen.line]).toEqual([0, "live"]);
+    vi.advanceTimersByTime(1000);
+    expect([l.asked, w.seen.line]).toEqual([1, "live"]);
+    l.says(PONG);
+    expect(w.seen.line).toBe("away");
+    vi.advanceTimersByTime(SILENT_MS);
+    l.says(PONG);
+    expect([l.asked, w.seen.line, Line.all.length]).toEqual([2, "away", 1]);
+    l.says({ k: "find", i: 0, ok: true });
+    expect([w.seen.line, [...w.seen.lit]]).toEqual(["live", [0]]);
+  });
+  it("no answer either: it's our own line, and a new one is opened, which counts only once somebody has spoken on it", () => {
+    const l = Line.last;
+    vi.advanceTimersByTime(SILENT_MS + ANSWER_MS);
+    expect([w.seen.line, l.closed]).toEqual(["lost", SILENT]);
+    vi.advanceTimersByTime(800);
+    expect(Line.all).toHaveLength(2);
+    Line.last.open();
+    expect(w.seen.line).toBe("lost");
+    Line.last.says({ ...TABLE, s: 30 });
+    expect([w.seen.line, w.seen.s]).toEqual(["live", 30]);
+  });
+  it("the browser says that the internet is gone, and that it's back: no waiting", () => {
+    window.dispatchEvent(new Event("offline"));
+    expect(w.seen.line).toBe("lost");
+    window.dispatchEvent(new Event("online"));
+    expect(Line.all).toHaveLength(2);
+  });
+  it("a page that was asleep asks as soon as it's looked at again", () => {
+    const l = Line.last;
+    vi.setSystemTime(Date.now() + 60_000);
+    vi.spyOn(performance, "now").mockReturnValue(performance.now() + 60_000);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(l.asked).toBe(1);
+    vi.restoreAllMocks();
   });
 });
 
