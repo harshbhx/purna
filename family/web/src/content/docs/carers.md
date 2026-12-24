@@ -89,4 +89,4 @@ Purna picks how much there is to find from how the last rounds went. Keep the re
 
 ## Look after yourself too
 
-Caring is tiring. A round takes a few minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist. And if you need more than a round, start with [how to help at home](../guides/how-to-help-at-home.md).
+Caring is tiring. A round takes a few minutes and shouldn't become a chore. If it causes stress for either of you, stop, and talk to the therapist. And if you need more than a round, start with [how to help at home](../guides/how-to-help-at-home.md). There's also [a page about you](../guides/looking-after-yourself.md).

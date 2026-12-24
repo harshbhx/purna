@@ -8,7 +8,7 @@ ground: marigold
 description: "\"I'm fine\" isn't a lie. Not knowing is often part of the same problem. How to talk about it without a fight, and what to tell the care team."
 published: 2026-12-23
 reviewed: 2026-12-23
-related: [how-to-help-at-home, a-safer-home, eating-half-the-plate]
+related: [driving-with-neglect, how-to-help-at-home, looking-after-yourself]
 keywords: anosognosia unaware denies denial insight says he's fine nothing wrong argue refuses stubborn frustrated awareness
 ---
 # When he doesn't know anything is wrong
@@ -53,7 +53,7 @@ There's a little evidence for showing over telling. In one small study, people w
 
 Tell them he doesn't notice it himself. It changes their plan: people who aren't aware of a problem have a harder time learning tricks to get around it, so they may start somewhere else.
 
-It also changes what's safe. Someone who feels fine won't ask for help, so talk with them now about the stove, the medicines, going out alone, and driving. Until a doctor has said yes to driving, the answer is no, even on a good day.
+It also changes what's safe. Someone who feels fine won't ask for help, so talk with them now about the stove, the medicines, going out alone, and driving. Until a doctor has said yes to [driving](driving-with-neglect.md), the answer is no, even on a good day.
 
 > [!TIP]
 > **A sentence for the next visit**
@@ -67,7 +67,7 @@ It also changes what's safe. Someone who feels fine won't ask for help, so talk 
 
 ## And you
 
-It can be lonely to be the only one who sees it. You're not imagining it, and you don't have to win. Say how it feels to someone who isn't him: a friend, a carers' group, his nurse. Take an afternoon off without earning it first.
+It can be lonely to be the only one who sees it. You're not imagining it, and you don't have to win. Say how it feels to someone who isn't him: a friend, a carers' group, his nurse. Take an afternoon off without earning it first. There's [a page for you](looking-after-yourself.md) as well.
 
 ## Sources
 
