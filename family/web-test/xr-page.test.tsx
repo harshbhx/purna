@@ -66,6 +66,9 @@ function play(o: XrOptions, n: number, from: number): { e: PurnaEngine; kept: Se
   return out;
 }
 const played = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") as SessionJson[];
+/** What the page says about a round. The table is dealt by chance, so now and then the few that were found all lay on one side. */
+const says = (n: SessionJson["near"]) => n.leftHits && n.rightHits ? `You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`
+  : `You found ${n.leftHits || n.rightHits} on the ${n.leftHits ? "left. The right" : "right. The left"} is still waiting.`;
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); headset.given = null; headset.fail = null; headset.failAs = "Error"; headset.pressed = []; headset.held = false; behind.words = null; });
 afterEach(() => { delete (navigator as { xr?: unknown }).xr; vi.unstubAllGlobals(); });
@@ -384,7 +387,7 @@ describe("the /xr page, when the headset comes off", () => {
       await open();
       await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
       const n = b.kept.near;
-      expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+      expect(document.getElementById("result-h")!.textContent).toBe(says(n));
       expect(document.getElementById("save-h")).toBeTruthy();
       expect(document.getElementById("save-also")!.textContent).toBe("The round before it is saved too.");
       expect(played().map((s) => s.sessionId)).toEqual([b.kept.sessionId, a.kept.sessionId]);
@@ -438,7 +441,7 @@ describe("the /xr page, when the headset comes off", () => {
       await open();
       await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
       const n = a.kept.near;
-      expect(document.getElementById("result-h")!.textContent).toBe(`You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`);
+      expect(document.getElementById("result-h")!.textContent).toBe(says(n));
       cleanup();
       there.push(toCard(a.kept));
       await open();
@@ -601,8 +604,7 @@ describe("the /xr page, when the headset comes off", () => {
     await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
     const n = third.kept.near;
     expect(n.leftHits + n.rightHits).toBe(2);
-    expect(document.getElementById("result-h")!.textContent).toBe(n.leftHits && n.rightHits ? `You found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`
-      : n.leftHits ? "You found 2 on the left. The right is still waiting." : "You found 2 on the right. The left is still waiting.");
+    expect(document.getElementById("result-h")!.textContent).toBe(says(n));
     expect(document.getElementById("save-also")!.textContent).toBe("The 2 rounds before it are saved too.");
     expect(document.getElementById("xr-rise")!.textContent).toBe("Stay sitting for two minutes. Then get up slowly.");
   });

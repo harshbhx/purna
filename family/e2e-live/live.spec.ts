@@ -65,7 +65,7 @@ test("a round, played to its flower", async ({ page, look }) => {
   await page.locator("#play-pause").click();
   await page.locator("#play-finish").click();
   await page.locator("#comfort-fine").click();
-  await expect(page.locator("#result-h")).toHaveText(/^You found \d of 4 on the left and \d of 4 on the right\.$/);
+  await expect(page.locator("#result-h")).toHaveText(/^You found \d (of 4 on the left and \d of 4 on the right|on the (left\. The right|right\. The left) is still waiting)\.$/);
   await page.waitForTimeout(2500);                              // the petals open one by one
   await look("play-flower");
 });
