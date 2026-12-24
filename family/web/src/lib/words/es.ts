@@ -309,6 +309,7 @@ export const xr: XrText = {
     stop: "Deja el teléfono y apóyate en el respaldo.",
     closed: "La cámara se cerró antes de empezar la ronda. Pulsa Empezar para probar otra vez.", failed: "La cámara no se abrió. Comprueba que esta página tenga permiso para usarla y prueba otra vez.", refused: "No se permitió usar la cámara. Pulsa Empezar otra vez y elige Permitir.",
   },
+  dark: "La imagen se fue un momento. La ronda esperó.", lost: "Se perdió la imagen en mitad de una ronda, así que esa no cuenta. Puedes empezar otra vez.",
   inside: "Ahora, en el visor", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "También se guarda la ronda anterior." : `También se guardan las ${n} rondas anteriores.`),
 };
 

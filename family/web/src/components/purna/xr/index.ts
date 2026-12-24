@@ -91,8 +91,9 @@ export interface XrOptions {
   along?: Own;
   /** It's the headset that's being tested (trial.ts), and this gets what came out of it. There are no rounds then. */
   trying?: (r: Measured) => void;
-  /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. */
-  onEnd: (r: { rounds: number; cut: boolean }) => void;
+  /** The session is over. `rounds`: how many were played and kept. `cut`: it was closed in the middle of a check. `lost`: there
+   *  was nothing to see any more in the middle of a round, so that one isn't kept. */
+  onEnd: (r: { rounds: number; cut: boolean; lost?: boolean }) => void;
 }
 /** What the headset itself can say; the page adds the browser's name and what else it could have opened. */
 export type Measured = Omit<HeadsetReport, "schema" | "at" | "browser" | "model" | "can">;
@@ -134,6 +135,8 @@ const NOW: Partial<Record<Screen, Now>> = { learn: "learn", round: "round", paus
 const ONCE_S = 0.7;
 /** How far a look may slip off a button it's holding (cm); off a thing, by the rule the glasses have. */
 const SLIP = 2.8;
+/** The browser took the graphics away, and has this long to give them back (seconds). Then the headset closes. */
+const DARK_S = 6;
 /** No picture asked for in this long (seconds): it was off the head, or some menu was open that nobody told the page about. */
 const AWAY_S = 4;
 
@@ -366,7 +369,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function ask(a: Ask) {
     const did = w.along.did[a];
     if (a === "pause" && screen === "round") { go("menu"); sayPaused(did); aloud(did); }
-    else if (a === "go" && screen === "paused") { go("on"); say({ title: did }, BELL_S); }
+    else if (a === "go" && screen === "paused" && !dark) { go("on"); say({ title: did }, BELL_S); }
     else if (a === "finish" && (screen === "round" || screen === "paused" || (screen === "place" && mid()))) { byThem = true; go("finish"); say({ title: did }); aloud(did); }
   }
   /** Whoever wears it is told when somebody begins to watch, and can always see that somebody does. */
@@ -439,7 +442,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
       if (d < hit.far && d > -8) { hit.id = "finish"; hit.far = d; hit.lying = true; }
     },
     press(id, button, hand, by = "") {
-      if (echo(id, button)) return;
+      if (dark || echo(id, button)) return;
       if (screen === "place" && !canSet()) { tooSoon(); return; }
       if (by === "a look") looking.used(); else { gaze.done(id); if (id || screen === "place") pressed(id); }
       if (screen === "place") setTable();
@@ -542,6 +545,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   function frame(time: number, xf?: XRFrame) {
     const t = now(), dt = Math.min(0.1, Math.max(0.001, t - last)), pose = xf?.getViewerPose(ref), shown = (session.visibilityState ?? "visible") === "visible", before = last;
     last = t;
+    if (dark) { pace.rest(); return; }
     // Not every headset says when it stops: Snap's menu, or one that was taken off, may simply ask for no more pictures. Nobody
     // was searching meanwhile, so the round waits from the last one there was.
     if (t - before > AWAY_S && seenAt >= 0) { pace.rest(); gaze.again(t); placing.again(); if (screen === "round") go("menu", before); }
@@ -655,6 +659,31 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (o.overlay) o.overlay.dataset.drawn = `${draws} ${triangles}`;
   }
 
+  // ---- the graphics, taken away in the middle of it ---------------------------------------------------------------
+  // A browser does that when its memory runs short, or the graphics chip was reset, and gives them back a moment later, or
+  // never. Meanwhile nobody can see a thing, so nothing may count and no bell may ring: a round waits from the last picture.
+  let dark = false, patience = 0;
+  const onDark = () => {
+    if (dark || ended) return;
+    dark = true;
+    if (screen === "round") go("menu", last);
+    stage.sound.stop();
+    voice.hush();
+    patience = window.setTimeout(close, DARK_S * 1000);
+  };
+  const onLight = () => void seen.again().then(() => {
+    if (ended) return;
+    window.clearTimeout(patience);
+    renderer.xr.setReferenceSpace(ref);          // where everything stands is measured from this one
+    table.again();
+    evening?.again();
+    sheet.again();
+    dark = false;
+    if (screen === "paused") sayPaused(w.dark); else sayAgain();
+  }).catch(close);
+  renderer.domElement.addEventListener("webglcontextlost", onDark);
+  renderer.domElement.addEventListener("webglcontextrestored", onLight);
+
   // The headset's own frames and nothing else. renderer.setAnimationLoop would also start the page's, which goes on beside a
   // headset that's plugged into a computer: everything would be worked out twice, and drawn once where there's nowhere to draw.
   renderer.xr.setAnimationLoop(frame);
@@ -667,6 +696,9 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (ended) return;
     ended = true;
     window.clearTimeout(unseen);
+    window.clearTimeout(patience);
+    renderer.domElement.removeEventListener("webglcontextlost", onDark);
+    renderer.domElement.removeEventListener("webglcontextrestored", onLight);
     renderer.xr.setAnimationLoop(null);
     session.removeEventListener("visibilitychange", onVisibility);
     session.removeEventListener("select", wake);
@@ -676,19 +708,19 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     o.overlay?.style.removeProperty("visibility");
     hitSource?.cancel();
     // Closed in the middle of a round: it still counts, as far as it got. A check doesn't, because half of one can't be laid
-    // beside a whole one.
-    const during = mid(), cut = during && set.check;
-    if (during && !cut) endRound(now());
+    // beside a whole one. Neither does a round that nobody could see any more: it would read as if they'd missed the rest.
+    const during = mid(), lost = during && dark, cut = during && set.check;
+    if (during && !cut && !lost) endRound(now());
     stage.sound.stop();
     voice.hush();
     if (trial) o.trying?.(measured(trial));
     for (const x of [table, flower, flat, slabs, over, cursors, pointing, hands, evening, sheet]) x?.dispose();
     putAway();
-    o.onEnd({ rounds, cut });
+    o.onEnd({ rounds, cut, lost });
   }
   session.addEventListener("end", cleanup);
   status();
-  return { end: close, press: (id) => { if (!echo(id, true)) press(id, true); }, ask, watched, held: phone };
+  return { end: close, press: (id) => { if (!dark && !echo(id, true)) press(id, true); }, ask, watched, held: phone };
 }
 const LIE = lying(), UP = new Vector3(0, 1, 0);
 /** Nothing is laid on their own table while it's being set down. */

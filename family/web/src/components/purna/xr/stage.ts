@@ -37,7 +37,7 @@ export interface XrWords {
   whole: string; broken: string; /** Under the two, until the whole one has been picked. */ tryIt: (by: By) => string; ok: string;
   find: Record<Theme, string>; how: (theme: Theme, by: By) => string;
   bell: (from: Side) => string; bellAhead: string; light: (from: Side) => string;
-  paused: string; on: string; end: string;
+  paused: string; on: string; end: string; /** In the pause after there was nothing to see for a moment. */ dark: string;
   /** Said when a round's time is up, before anything is asked. */ ended: string;
   feel: string; good: string; tired: string; dizzy: string; stop: string; stopB: string; rise: string; riseB: string;
   /** The one plain sentence a round comes to, and a count: "2 of 6". */

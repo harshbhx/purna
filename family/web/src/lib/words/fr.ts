@@ -313,6 +313,7 @@ export const xr: XrText = {
     stop: "Posez le téléphone et adossez-vous.",
     closed: "La caméra s’est fermée avant le début de la séance. Appuyez sur Commencer pour réessayer.", failed: "La caméra ne s’est pas ouverte. Vérifiez que cette page a le droit de l’utiliser, puis réessayez.", refused: "La caméra n’a pas été autorisée. Appuyez à nouveau sur Commencer, et choisissez Autoriser.",
   },
+  dark: "L’image a disparu un instant. La séance a attendu.", lost: "L’image a été perdue au milieu d’une séance, qui n’est donc pas comptée. Vous pouvez recommencer.",
   inside: "En ce moment, dans le casque", count: (f, w) => `${f} trouvés sur ${w}`, also: (n) => (n === 1 ? "La séance d’avant est enregistrée aussi." : `Les ${n} séances d’avant sont enregistrées aussi.`),
 };
 

@@ -66,6 +66,8 @@ export interface Pretend {
   stop: (seconds: number) => void;
   recentre: (says: boolean) => void;
   close: () => Promise<void>;
+  /** The browser takes the graphics away, as it does when memory is short, or gives them back. */
+  graphics: (there: boolean) => void;
   /** What can be seen and pressed, by where it's drawn, and the pane it's on. */
   buttons: () => Button[];
   panes: () => Button[];
@@ -290,7 +292,7 @@ export function pretend(d: Told): void {
     g.bindFramebuffer(g.FRAMEBUFFER, was);
     return dark ? px.fill(0) : px;
   }
-  let kept: Uint8Array | null = null;
+  let kept: Uint8Array | null = null, taken: WEBGL_lose_context | null = null;
   /** Every slab in the room: `button` for the ones people press, or the panes behind them. */
   function slabs(button: boolean): Button[][] {
     return parts(["iO", "iSize", "iNow"]).map((mesh) => {
@@ -398,6 +400,7 @@ export function pretend(d: Told): void {
       s.dispatchEvent(Object.assign(new I.XRReferenceSpaceEvent("reset", { referenceSpace: s }), transform ? { transform } : {}));
     },
     async close() { await dev.activeSession?.end(); },
+    graphics(there) { if (there) taken?.restoreContext(); else { taken = (dev.appCanvas as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context"); taken!.loseContext(); } },
     buttons: named,
     panes: () => slabs(false).flat(),
     lines() {

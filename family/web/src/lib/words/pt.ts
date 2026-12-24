@@ -310,6 +310,7 @@ export const xr: XrText = {
     stop: "Deixe o celular de lado e encoste-se.",
     closed: "A câmera fechou antes de a rodada começar. Toque em Começar para tentar de novo.", failed: "A câmera não abriu. Confira se esta página tem permissão para usá-la e tente de novo.", refused: "A câmera não foi permitida. Toque em Começar de novo e escolha Permitir.",
   },
+  dark: "A imagem sumiu por um instante. A rodada esperou.", lost: "A imagem se perdeu no meio de uma rodada, então ela não conta. Você pode começar de novo.",
   inside: "Agora, no headset", count: (f, w) => `${f} de ${w} encontrados`, also: (n) => (n === 1 ? "A rodada anterior também fica salva." : `As ${n} rodadas anteriores também ficam salvas.`),
 };
 

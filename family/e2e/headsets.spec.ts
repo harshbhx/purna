@@ -464,6 +464,43 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  if (["quest-3", "vive-focus-vision", "android-phone"].includes(d.id)) for (const back of [true, false]) test(one(back ? "the graphics are taken away for a moment, in the middle of a round" : "the graphics are taken away, and don't come back"), async ({ page }, info) => {
+    const { me, problems } = await toRound(page, info, d), DARK = "The picture went away for a moment. The round waited.";
+    await light(me, whole[0]);
+    await step("the round waits: a minute later nothing has rung, and nothing that was pressed counts", async () => {
+      await page.evaluate(() => window.__xr.graphics(false));
+      await expect(page.locator("#xr-live")).toHaveAttribute("data-screen", "paused");
+      await me.run(5);
+      await me.press(await lamp(me, whole[1]));
+      expect(await count(me)).toBe(1);
+    });
+    if (back) {
+      await step("then it's drawn again, says what happened, and waits for somebody to go on", async () => {
+        await page.evaluate(() => window.__xr.graphics(true));
+        await expect(async () => { await me.run(0.2); expect((await me.words()).detail).toBe(DARK); }).toPass({ timeout: 10_000 });
+        await me.run(1);
+        if (!phone) { await fits(me, "on"); await me.picture("back", (await me.shelf()).at); }
+      });
+      await step("the round is where it was", async () => {
+        await me.button("on");
+        await me.run(0.9);
+        await light(me, whole[1]);
+        const at = await lamp(me, whole[1], 2), s = await me.shine([[-0.03, -0.03], [0.03, 0.03]].map(([x, y]): V3 => [at[0] + x, at[1] + y, at[2]]));
+        expect(s.light, "a lit lamp").toBeGreaterThan(0.5);
+        await me.button("finish");
+        await ended(me, info);
+        const [r] = await savedRounds(page);
+        expect(r.near.events.map((e) => e.r)).toEqual(["lit", "lit"]);
+        expect(r.durationS, "seconds of practice").toBeLessThan(15);
+      });
+    } else await step("the headset closes, the page says why, and that round isn't kept", async () => {
+      await expect(page.locator("#xr-note")).toHaveText("The picture was lost in the middle of a round, so that one isn’t counted. You can start again.", { timeout: 15_000 });
+      expect(await me.open()).toBe(false);
+      expect(await savedRounds(page)).toEqual([]);
+    });
+    expect(problems.filter((p) => !/context|CONTEXT_LOST/i.test(p))).toEqual([]);
+  });
+
   test(one("losing track, for two seconds"), async ({ page }, info) => {
     const { me, problems } = await toRound(page, info, d);
     await light(me, whole[0]);

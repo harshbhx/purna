@@ -31,6 +31,7 @@ export interface XrText {
   raise: string;
   /** The ones that change when it's an Android phone in the hand, held up to the table: its camera opens, and people tap. */
   phone: { start: string; opening: string; testing: string; setPinch: string; pinch: string; pinchOther: string; stop: string; closed: string; failed: string; refused: string; tryPinch: string };
+  /** The picture was gone for a moment, in the pause that comes of it; and on the page, when it never came back. */ dark: string; lost: string;
   /** On the page meanwhile, for whoever is watching; and by its Save button, when there was more than one round. */
   inside: string; count: (found: number, whole: number) => string; also: (before: number) => string;
 }
@@ -59,6 +60,7 @@ const en: XrText = {
     stop: "Put the phone down and sit back.",
     closed: "The camera closed before the round began. Press Start to try again.", failed: "The camera didn’t open. Check that this page is allowed to use it, then try again.", refused: "The camera wasn’t allowed. Press Start again, and choose Allow.",
   },
+  dark: "The picture went away for a moment. The round waited.", lost: "The picture was lost in the middle of a round, so that one isn’t counted. You can start again.",
   inside: "In the headset now", count: (f, w) => `${f} of ${w} found`, also: (n) => (n === 1 ? "The round before it is saved too." : `The ${n} rounds before it are saved too.`),
 };
 export const XR = everywhere(en);

@@ -430,6 +430,22 @@ describe("the /xr page, when the headset comes off", () => {
     } finally { history.replaceState(null, "", "/"); }
   });
 
+  it("a round nobody could see any more isn't counted, and the page says so, beside the one before it if there was one", async () => {
+    const o = await enter();
+    act(() => { o.deal(false).start(0); o.onEnd({ rounds: 0, cut: false, lost: true }); });
+    expect((await screen.findByText(XR.en.lost)).closest("[id]")!.id).toBe("xr-note");
+    expect(played()).toHaveLength(0);
+    headset.given = null;
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const p = headset.given!;
+    play(p, 3, 0);
+    act(() => { p.felt("fine"); p.deal(false).start(100); p.onEnd({ rounds: 1, cut: false, lost: true }); });
+    expect((await screen.findByText(XR.en.lost)).closest("#xr-lost")).toBeTruthy();
+    expect(document.getElementById("save-h")).toBeTruthy();
+    expect(played()).toHaveLength(1);
+  });
+
   it("doesn't count a check that was cut short, and says so", async () => {
     history.replaceState(null, "", "/xr?check");
     try {

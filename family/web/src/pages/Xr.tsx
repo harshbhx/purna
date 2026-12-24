@@ -74,6 +74,7 @@ export function Xr() {
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
   const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw), [card, setCard] = useState(false);
+  const [gone, setGone] = useState(false);                                     // the picture was lost in the round after the one that's shown
   const [shape] = useState(shapeNow);
   const handle = useRef<XrHandle | null>(null);
   /** Whoever watches this sitting along: the headset says what happens, and hears what they press. */
@@ -171,6 +172,7 @@ export function Xr() {
     window.scrollTo(0, 0);
     last.current = null;
     sitting.current = [];
+    setGone(false);
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
     const words = (held: boolean) => xrWords(lang, site.table.names, held);
     const model = trying ? modelName() : null;
@@ -185,12 +187,13 @@ export function Xr() {
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus, along,
         trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
-        onEnd: ({ cut }) => {
+        onEnd: ({ cut, lost }) => {
           handle.current = null;
           setStatus(null);
           if (model) return;
           const l = last.current;
-          if (!l) { setStage("start"); setNote({ text: cut ? x.cut : x.closed }); return; }
+          setGone(!!lost);
+          if (!l) { setStage("start"); setNote({ text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
           setSession(l.session);
           setBefore(sitting.current);
           setComfort(l.comfort);
@@ -326,7 +329,7 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck}
+          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} also={before} alsoSays={x.also(before.length)} checkBefore={lastCheck} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
             onAgain={() => { setStage("start"); void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}

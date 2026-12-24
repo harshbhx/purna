@@ -110,6 +110,7 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 | It stutters | Close everything else, and start the headset again |
 | The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |
 | There are fewer lamps than you expected (Spectacles, SPECS, Magic Leap) | Their view is smaller than the table. A lamp shows once all of it fits, so turn your head and the others appear |
+| "The picture was lost in the middle of a round" | The headset's browser ran out of memory. Close its other tabs, and press **Start** again. That round isn't counted |
 | It says "Paused" and you didn't press anything | It waits whenever the headset stops showing it: a menu, a message, or the headset off your head. Press **Go on** |
 
 ## What only a real headset can tell

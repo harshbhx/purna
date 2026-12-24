@@ -51,6 +51,8 @@ export interface Screen3D {
   renderer: WebGLRenderer; inputs: Input[]; second: Second; close: () => void;
   /** Draws the older way from now on, for a browser that took a layer and shows nothing. Null where it's drawn that way already. */
   older: (() => Promise<void>) | null;
+  /** Joins the session anew, after the browser took the graphics away and gave them back: what it drew into is gone. */
+  again: () => Promise<void>;
 }
 
 /** Gives the session a picture to show. `own`: their own room, where there's little else to draw, so words can be sharper. */
@@ -71,8 +73,9 @@ export async function present(session: XRSession, own: boolean): Promise<Screen3
     document.body.appendChild(holder);
     const close = () => { renderer.dispose(); renderer.forceContextLoss(); holder.remove(); };   // a headset's memory is small: give it back now, not whenever
     const inputs = listen(renderer);
+    let into = layers;
     try { await join(renderer, session, layers); } catch (err) { close(); throw err; }
-    return { renderer, inputs, close, older: layers ? () => join(renderer, session, false) : null };
+    return { renderer, inputs, close, older: layers ? () => join(renderer, session, (into = false)) : null, again: () => join(renderer, session, into) };
   };
   const layers = takesLayers(session.enabledFeatures);
   try { return { ...(await make(layers)), second: "" }; }

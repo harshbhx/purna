@@ -1,0 +1,104 @@
+// A sitting in a headset that isn't there (scripts/cost/headset.ts), for what can go wrong in the middle of one: the graphics
+// taken away, hands nobody announced, a headset that's started by one person and worn by another. What people see of it is
+// played on pretend headsets with real pictures in e2e/headsets.spec.ts.
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
+import type { Comfort } from "../../Assets/Scripts/Core/PurnaTypes";
+import type { XrHandle, XrSet, XrStatus } from "@/components/purna/xr";
+import { recordOf } from "@/lib/round";
+import type { SessionJson } from "@/lib/types";
+import { xrWords } from "@/lib/xr-words";
+import { Renderer, time, wear, worn, xr } from "../scripts/cost/headset";
+
+const stand = vi.hoisted(() => ({ in: null as (new () => object) | null }));
+vi.mock("three", async (real) => ({ ...(await real<typeof import("three")>()), WebGLRenderer: class { constructor() { return new stand.in!(); } } }));
+
+beforeAll(() => {
+  stand.in = Renderer;
+  Object.assign(navigator, { xr });
+  const pen = new Proxy({ font: "" } as Record<string, unknown>, { get: (o, k) => (k === "measureText" ? (s: string) => ({ width: s.length * 0.5 * Number(/(\d+(?:\.\d+)?)px/.exec(String(o.font))?.[1] ?? 10) }) : k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k in o ? o[k as string] : () => {}), set: (o, k, v) => { o[k as string] = v; return true; } });
+  HTMLCanvasElement.prototype.getContext = (() => pen) as never;
+  vi.stubGlobal("Path2D", class {});
+  vi.stubGlobal("fetch", async () => { throw new Error("nobody answers"); });
+});
+beforeEach(() => { vi.spyOn(performance, "now").mockImplementation(time); });
+afterEach(() => { handle?.end(); handle = null; vi.useRealTimers(); vi.restoreAllMocks(); });
+
+let handle: XrHandle | null = null;
+const w = xrWords("en", { lamps: "Lamps", flowers: "Daisies", cups: "Cups", apples: "Apples", biscuits: "Biscuits" });
+/** Opens a headset, and lets somebody do things in it. */
+async function sit(mode: "immersive-ar" | "immersive-vr", more: Partial<XrSet> = {}, down = 24) {
+  wear({ picture: { width: 1440, height: 1584 }, view: { left: 48, right: 48, up: 48, down: 48 }, down });
+  const set: XrSet = { theme: "lamps", side: "L", large: false, bellVolume: "normal", dwell: false, hand: "either", learn: false, theirs: false, check: false, aloud: false, ...more };
+  const kept: SessionJson[] = [], over: { rounds: number; cut: boolean; lost?: boolean }[] = [];
+  let status: XrStatus | null = null, engine: PurnaEngine | null = null;
+  const { startXr } = await import("@/components/purna/xr");
+  handle = await startXr({
+    mode, sounds: { bell: "", light: "", tick: "" }, lang: "en", words: () => w, set: () => set, change: (p) => { if (p.learned) set.learn = false; if (p.theme) set.theme = p.theme; },
+    deal: () => (engine = new PurnaEngine({ seed: 4242, preset: "easy", drift: false, far: false, side: "L" })), keep: (e, at) => { kept.push(recordOf(e, at, `s${kept.length}`, "webxr")); return kept[kept.length - 1]; }, felt: (c: Comfort) => ({ ...kept[kept.length - 1], comfort: c }), restDue: () => false,
+    onStatus: (s) => { status = s; }, onEnd: (r) => { over.push(r); },
+  });
+  const h = worn(), wait = (s: number) => { for (let i = 0; i < s * 24; i++) h.show(); };
+  const says = (re: RegExp) => { for (let i = 0; i < 400; i++) { if (re.test(status?.caption ?? "")) return; h.show(); } throw new Error(`never said ${re}, but ${status?.caption}`); };
+  /** Lights a lamp by pressing it. */
+  const light = (n: number) => { const it = engine!.items("near").filter((i) => i.kind === "whole")[n]; h.press(it.x / 100, (it.sizeCm * 0.2 - 30) / 100, (it.u - 65) / 100); wait(0.9); };
+  return { h, wait, says, light, kept, over, press: (id: string) => handle!.press(id), get now() { return status!; }, get engine() { return engine!; } };
+}
+/** From the first picture in the evening room to a round with one lamp lit. */
+async function round(more: Partial<XrSet> = {}) {
+  const s = await sit("immersive-vr", more);
+  s.says(/today/); s.wait(1); s.press("start"); s.says(/^Find/); s.wait(1); s.light(0);
+  expect(s.now.found).toBe(1);
+  return s;
+}
+
+describe("the graphics are taken away in the middle of a round", () => {
+  const lose = (s: Awaited<ReturnType<typeof sit>>, what: "lost" | "restored") => s.h.domElement.dispatchEvent(new Event(`webglcontext${what}`, { cancelable: true }));
+  it("the round waits: no hint comes, no time runs out, and nothing that's pressed counts", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const s = await round();
+    lose(s, "lost");
+    expect(s.now.screen).toBe("paused");
+    s.wait(5);
+    s.press("on"); s.light(1); s.wait(100);
+    expect(s.now).toMatchObject({ screen: "paused", found: 1 });
+    expect(s.engine.report("", "").cues.hint1).toBe(0);
+  });
+  it("when they're back it's drawn again, says what happened, and the round goes on where it was", async () => {
+    const s = await round();
+    lose(s, "lost");
+    s.wait(1);
+    const joined = s.h.joined;
+    lose(s, "restored");
+    await vi.waitFor(() => expect(s.now.detail).toBe(w.dark));
+    expect(s.h.joined, "a new layer to draw into").toBe(joined + 1);
+    expect(s.now.pills.map((p) => p.id)).toEqual(["on", "finish"]);
+    s.wait(1); s.press("on"); s.wait(1); s.light(1);
+    expect(s.now).toMatchObject({ screen: "round", found: 2 });
+    s.press("finish"); s.says(/feel/);
+    expect(s.kept).toHaveLength(1);
+    expect(s.kept[0].rest?.pauses).toBe(1);
+  });
+  it("when they don't come back the headset closes, and that round isn't kept: it would read as if they'd missed the rest", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const s = await round();
+    lose(s, "lost");
+    vi.advanceTimersByTime(5900);
+    expect(s.over).toEqual([]);
+    vi.advanceTimersByTime(200);
+    expect(s.over).toEqual([{ rounds: 0, cut: false, lost: true }]);
+    expect(s.kept).toEqual([]);
+  });
+  it("closed by whoever takes it off in the dark: the same", async () => {
+    const s = await round();
+    lose(s, "lost");
+    handle!.end();
+    expect([s.over[0].lost, s.kept.length]).toEqual([true, 0]);
+  });
+  it("closed in the light it's kept, as far as it got", async () => {
+    const s = await round();
+    handle!.end();
+    expect(s.over).toEqual([{ rounds: 1, cut: false, lost: false }]);
+    expect(s.kept).toHaveLength(1);
+  });
+});

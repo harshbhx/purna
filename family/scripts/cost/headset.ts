@@ -1,6 +1,7 @@
 // A headset that isn't there: enough of WebXR and of three.js's renderer for a whole sitting (components/purna/xr) to run
 // here, screen after screen, with chip.ts counting what each picture would cost. Time stands still between steps, so a
-// sitting takes seconds. Whoever uses it puts Renderer in the place of three.js's own (web-test/cost.test.ts does).
+// sitting takes seconds. Whoever uses it puts Renderer in the place of three.js's own (web-test/cost.test.ts and
+// web-test/xr-sitting.test.ts do).
 import { Euler, Group, PerspectiveCamera, Quaternion, Vector3, type Object3D, type Camera, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderTarget } from "three";
 import { count, eyeOf, fill, type Draw, type Pass, type Picture } from "./chip";
 
@@ -16,17 +17,20 @@ export function wear(k: Kind) { kind = k; screen = null; }
 /** The page's own clock, in milliseconds. */
 export const time = () => clock;
 
-const listeners = () => { const all = new Map<string, Set<(e: unknown) => void>>(); return { addEventListener: (t: string, f: (e: unknown) => void) => { let s = all.get(t); if (!s) all.set(t, (s = new Set())); s.add(f); }, removeEventListener: (t: string, f: (e: unknown) => void) => { all.get(t)?.delete(f); }, say: (t: string) => { for (const f of [...(all.get(t) ?? [])]) f({ type: t }); } }; };
+const listeners = () => { const all = new Map<string, Set<(e: unknown) => void>>(); return { addEventListener: (t: string, f: (e: unknown) => void) => { let s = all.get(t); if (!s) all.set(t, (s = new Set())); s.add(f); }, removeEventListener: (t: string, f: (e: unknown) => void) => { all.get(t)?.delete(f); }, say: (t: string, more: object = {}) => { for (const f of [...(all.get(t) ?? [])]) f({ type: t, ...more }); }, dispatchEvent: (e: { type: string }) => { for (const f of [...(all.get(e.type) ?? [])]) f(e); return true; } }; };
+/** The session that's open, for whoever wants something to go wrong with it. */
+export interface Session { visibilityState: string; inputSources: unknown[]; say: (type: string, more?: object) => void }
+let session: Session | null = null;
 
 /** navigator.xr */
 export const xr = {
   isSessionSupported: async () => true,
   async requestSession() {
     const heard = listeners(), space = { ...listeners() };
-    return Object.assign(heard, {
+    return (session = Object.assign(heard, {
       environmentBlendMode: kind.blend ?? "opaque", visibilityState: "visible", inputSources: [], enabledFeatures: [], frameRate: 72, supportedFrameRates: undefined, domOverlayState: undefined,
       requestReferenceSpace: async () => space, end: async () => { heard.say("end"); }, updateTargetFrameRate: async () => {},
-    });
+    }) as Session);
   },
 };
 
@@ -39,7 +43,7 @@ export class Renderer {
   calls = 0; most = { calls: 0, triangles: 0, of: "" };
   private names: string[] = [];
   private counting = false; private into: WebGLRenderTarget | null = null;
-  private cameras: PerspectiveCamera[]; private head = new Quaternion().setFromEuler(new Euler((-(kind.down ?? 24) * Math.PI) / 180, 0, 0));
+  private cameras: PerspectiveCamera[]; private head = new Quaternion().setFromEuler(new Euler((-(kind.down ?? 24) * Math.PI) / 180, 0, 0)); private at = new Vector3();
   private frame: ((time: number, xf: unknown) => void) | null = null;
   private held = new Map<string, Group>();
   readonly xr;
@@ -59,10 +63,12 @@ export class Renderer {
     const held = (name: string) => { let g = this.held.get(name); if (!g) { this.held.set(name, (g = new Group())); g.matrixAutoUpdate = g.visible = false; } return g; };
     let space: unknown = null;
     this.xr = {
-      enabled: false, setReferenceSpaceType() {}, setFramebufferScaleFactor() {}, setFoveation() {}, setSession: async (s: { requestReferenceSpace: () => Promise<unknown> }) => { space = await s.requestReferenceSpace(); }, getReferenceSpace: () => space,
+      enabled: false, setReferenceSpaceType() {}, setFramebufferScaleFactor() {}, setFoveation() {}, setSession: async (s: { requestReferenceSpace: () => Promise<unknown> }) => { this.joined++; space = await s.requestReferenceSpace(); }, getReferenceSpace: () => space, setReferenceSpace: (s: unknown) => { space = s; },
       getCamera: () => ({ cameras: this.cameras }), getController: (i: number) => held(`space${i}`), getHand: (i: number) => held(`hand${i}`), getControllerGrip: (i: number) => held(`grip${i}`), setAnimationLoop: (f: typeof this.frame) => { this.frame = f; },
     };
   }
+  /** How often it was joined to the session. */
+  joined = 0;
   setClearColor() {} compile() {} initTexture() {} dispose() {} forceContextLoss() {} copyTextureToTexture() { /* words arriving on the sheet */ }
   getContext() { return { getExtension: () => null, getParameter: () => "none", RENDERER: 0 }; }
   setRenderTarget(t: WebGLRenderTarget | null) { this.into = t; }
@@ -93,8 +99,15 @@ export class Renderer {
     this.names = [];
     this.passes = [];
     const e = this.head;
-    this.frame?.(clock, { getViewerPose: () => ({ transform: { position: { x: 0, y: 0, z: 0 }, orientation: { x: e.x, y: e.y, z: e.z, w: e.w } }, views: [] }), getHitTestResults: () => [] });
+    this.frame?.(clock, { getViewerPose: () => ({ transform: { position: { x: this.at.x, y: this.at.y, z: this.at.z }, orientation: { x: e.x, y: e.y, z: e.z, w: e.w } }, views: [] }), getHitTestResults: () => [] });
   }
+  /** Turns the head to the left and tips it down (degrees), and puts it somewhere (metres from where it began). */
+  face(left: number, down: number, at?: [number, number, number]) {
+    this.head.setFromEuler(new Euler((-down * Math.PI) / 180, (left * Math.PI) / 180, 0, "YXZ"));
+    if (at) this.at.set(...at);
+    this.cameras.forEach((c, i) => { c.quaternion.copy(this.head); c.position.set(this.cameras.length < 2 ? 0 : i ? APART : -APART, 0, 0).applyQuaternion(this.head).add(this.at); c.updateMatrixWorld(true); });
+  }
+  get session(): Session { return session!; }
   private say(type: string, data?: unknown) { this.held.get("space0")!.dispatchEvent({ type, data } as never); }
   /** Takes the first controller in hand, pointing at a place (metres from the eyes). */
   hold(x = 0, y = -0.3, z = -0.65) {
