@@ -69,7 +69,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A good round taken as “safe to drive”, or “it’s gone”", level: 4, who: ["family", "therapist"],
         how: "Someone finds everything, and it feels like the all-clear. But Purna is a few minutes at a table, and a road is something else. The authors of [a position paper on driving after a stroke](https://pmc.ncbi.nlm.nih.gov/articles/PMC7650052/) rate the risk of an accident with neglect as high.",
         worst: "A crash.",
-        does: ["Every result says “Practice result, not a diagnosis”.", "When more is being found, the family’s page adds that this doesn’t say anything yet about daily life.", "The guide to [a safer home](/guides/a-safer-home) says that driving is the doctor’s decision, and that until they’ve said yes the answer is no."],
+        does: ["Wherever a page shows a result, it says “Practice result, not a diagnosis”. The picture of a flower that a family can send says “A round of practice, not a test”.", "When everything is found from the first round to the last, the family’s page says that it doesn’t mean it’s gone, and that driving and being alone are still for the doctor to decide.", "When more is being found, the family’s page adds that this doesn’t say anything yet about daily life.", "The guide to [a safer home](/guides/a-safer-home) says that driving is the doctor’s decision, and that until they’ve said yes the answer is no."],
         left: "A full flower is a relief to see, and no line under it can stop that. A talk with the doctor can.",
       },
       {

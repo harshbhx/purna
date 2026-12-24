@@ -102,7 +102,7 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     alone: (a, aOf, b, bOf, k) => `Sin pistas: ${a} de ${aOf} en las primeras ${DAYS[k]} rondas, ${b} de ${bOf} en las últimas ${DAYS[k]}.`,
     why: {
-      all: () => "Cuando todo sale tan bien, no se puede ver un cambio. Con un nivel más difícil sí, si su terapeuta está de acuerdo.",
+      all: () => "Cuando todo sale tan bien, no se puede ver un cambio, y tampoco significa que ya haya pasado. Una calle o una cocina con mucho movimiento piden mucho más que una mesa tranquila. Si puede conducir o quedarse a solas, lo sigue decidiendo el médico.",
       same: (name) => `Las rondas de ${name} suben y bajan por sí solas, así que Purna espera hasta que esté claro. Aquí solo se mira el lado que se le escapa. Si de repente se le escapan cosas también en el otro lado, llama ya al número de emergencias de tu país.`,
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
       less: (name) => `Es más que los altibajos normales de ${name}. Díselo esta semana a su médico o a su terapeuta, aunque parezca cansancio. Si empezó de repente, o hay cualquier otra cosa nueva, llama ya al número de emergencias de tu país: puede ser un ictus.`,
@@ -117,7 +117,7 @@ export const family: Dict = {
     searchH: "La búsqueda", legend: "La línea es la búsqueda, en orden. Los círculos discontinuos son lo que se le escapó.", again: "Verla otra vez",
     getting: "Cargando la búsqueda…", failed: "No pudimos cargar esta búsqueda.",
     wentH: "Cómo fue", what: "Qué significa cada cosa",
-    send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, sent: "Guardada como imagen.",
+    send: "Enviar la flor", line: (name) => `La flor de ${name}, de una ronda de práctica.`, notTest: "Una ronda de práctica, no un examen.", sent: "Guardada como imagen.",
     details: "Detalles para su terapeuta", earlier: "Ronda anterior", later: "Ronda siguiente",
   },
 

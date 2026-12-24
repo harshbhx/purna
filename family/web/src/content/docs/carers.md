@@ -51,7 +51,7 @@ They can press **Pause**, and from the pause **Carry on** or **Finish**. They ca
 - Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
 - Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
-- **Send the flower** makes a picture for the family's chat: the flower, one sentence and the day. It's drawn on your device, and it goes only where you send it.
+- **Send the flower** makes a picture for the family's chat: the flower, one sentence, the day, and that it's a round of practice and not a test. It's drawn on your device, and it goes only where you send it.
 
 ## The check, every two weeks
 

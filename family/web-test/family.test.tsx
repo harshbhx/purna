@@ -114,6 +114,7 @@ describe("After the very first round", () => {
     const round = within(document.getElementById("latest")!);
     expect(round.getByRole("heading", { name: "The first round" })).toBeTruthy();
     expect(round.getByText(`Found ${n.leftHits} of ${n.leftTotal} on the left and ${n.rightHits} of ${n.rightTotal} on the right.`)).toBeTruthy();
+    expect(round.getByText("Practice result, not a diagnosis. Share it with your therapist.")).toBeTruthy();
     expect(document.getElementById("steps")!.textContent).toContain("1 of 5 done");
     expect(document.querySelector("[data-step=print] a")!.getAttribute("href")).toBe("/print/fridge-card.pdf");
     // Nobody has a link yet, so it doesn't claim that a therapist is reading.

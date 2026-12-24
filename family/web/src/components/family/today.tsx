@@ -106,6 +106,7 @@ function Latest({ c, className }: { c: SessionCard; className?: string }) {
           <Button asChild size="lg" variant="outline"><a id="see-latest" href={to("rounds", c.id)}>{t.see}</a></Button>
           {c.comfort && <span className="text-[17px] text-muted-foreground">{t.felt(c.comfort)}</span>}
         </div>
+        <p className="m-0 text-[17px] leading-snug text-muted-foreground">{t.notDiagnosis}</p>
         {c.comfort === "dizzy" && <p className="m-0 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{t.dizzy}</p>}
       </div>
     </Block>

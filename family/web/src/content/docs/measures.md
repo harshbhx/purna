@@ -28,7 +28,7 @@ Every round ends in one: a petal for each whole one on the table, on the side wh
 | **Search order** | How tidy the search was, from 0 (scattered) to 1 (row by row), how often the path crossed itself, and how often one already found was touched again |
 | **Turned to look** | How far they turned toward the side that's harder to notice, in degrees. On a screen it's the view that turns; in a headset or glasses it's the head |
 
-Every result also says: "Practice result, not a diagnosis."
+Wherever a page shows a result, it also says: "Practice result, not a diagnosis." The picture of a flower that you can send says: "A round of practice, not a test."
 
 ## Also there, when used
 
@@ -49,6 +49,7 @@ On the therapist's page, warm light on the table shows where they faced during t
 - **One round is a snapshot.** Tiredness, mood and the day all play a part. Look at weeks.
 - **The shaded band** on the chart is the person's usual change from one round to the next. A change inside it may be chance.
 - **Fewer to find, bigger jumps.** On Standard there are 6 whole ones a side, so missing one changes that side's score by about 17 points.
+- **Finding everything doesn't mean it's gone.** A road or a busy kitchen asks much more than a quiet table. Driving and being alone are still for the doctor to decide.
 - **Ask the therapist** what the numbers mean for this person.
 
 ## When Purna says more, or less

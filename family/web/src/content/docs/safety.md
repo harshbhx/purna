@@ -87,7 +87,8 @@ These versions are still being tested. When you use one:
 - **No flashing.** Nothing changes brightness more than three times a second, the limit used to protect people at risk of seizures from light. Changes are smooth fades.
 - **No failure sounds, and no score during the round.** A wrong one only ticks quietly.
 - **Hints point to a side, never to an answer,** so nobody is rushed.
-- **Plain results,** always labelled "Practice result, not a diagnosis."
+- **Plain results,** labelled "Practice result, not a diagnosis" wherever a page shows one. The picture you can send says "A round of practice, not a test."
+- **Finding everything isn't called the all-clear.** Your page says that it doesn't mean it's gone, and that driving and being alone are still for the doctor to decide.
 - **A slip isn't a mistake.** A broken one touched within a second of, and right next to, the last one found is marked as a possible slip of the hand, so a tremor isn't read as a symptom.
 
 ## What Purna is not

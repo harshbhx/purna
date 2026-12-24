@@ -171,6 +171,8 @@ describe("the risks", () => {
     expect(en.footer.emergency).toMatch(/emergency number/);
     expect(PLAY_EN.care).toMatch(/sit with you/);
     expect(EN.notDiagnosis).toMatch(/not a diagnosis/);
+    expect(EN.round.notTest).toBe("A round of practice, not a test.");
+    expect(EN.rounds.why.all()).toMatch(/don’t mean it’s gone.*Driving and being alone are still for the doctor to decide/);
     expect(EN.rounds.why.more("Papa")).toMatch(/daily life/);
     expect(EN.rounds.why.less("Papa")).toMatch(/this week, even if it looks like tiredness\..*suddenly.*emergency number now/);
     expect(EN.rounds.why.same("Papa")).toMatch(/only at the side they miss\..*other side too, call your local emergency number now/);

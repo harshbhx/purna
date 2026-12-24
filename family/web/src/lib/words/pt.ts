@@ -103,7 +103,7 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} de ${aOf} nas primeiras ${ROUNDS[k]} rodadas, ${b} de ${bOf} nas últimas ${ROUNDS[k]}.`,
     alone: (a, aOf, b, bOf, k) => `Sem dicas: ${a} de ${aOf} nas primeiras ${ROUNDS[k]} rodadas, ${b} de ${bOf} nas últimas ${ROUNDS[k]}.`,
     why: {
-      all: () => "Quando tudo vai bem assim, não dá para ver mudança. Num nível mais difícil dá, se o terapeuta concordar.",
+      all: () => "Quando tudo vai bem assim, não dá para ver mudança, e isso também não quer dizer que passou. Uma rua ou uma cozinha movimentada exige muito mais do que uma mesa tranquila. Se já dá para dirigir ou ficar sem ninguém por perto, quem decide ainda é o médico.",
       same: (name) => `As rodadas de ${name} sobem e descem sozinhas, por isso o Purna espera até ficar claro. Aqui só se olha para o lado que escapa. Se de repente escaparem coisas do outro lado também, ligue agora para o número de emergência da sua região.`,
       more: (name) => `É mais do que os altos e baixos normais de ${name}. Ainda não diz nada sobre o dia a dia.`,
       less: (name) => `É mais do que os altos e baixos normais de ${name}. Conte ao médico ou ao terapeuta ainda esta semana, mesmo que pareça cansaço. Se começou de repente, ou se há qualquer outra coisa nova, ligue agora para o número de emergência da sua região: pode ser um AVC.`,
@@ -118,7 +118,7 @@ export const family: Dict = {
     searchH: "A busca", legend: "A linha é a busca, na ordem. Os círculos tracejados são o que escapou.", again: "Ver de novo",
     getting: "Carregando a busca…", failed: "Não conseguimos carregar esta busca.",
     wentH: "Como foi", what: "O que significa cada coisa",
-    send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, sent: "Salva como imagem.",
+    send: "Enviar a flor", line: (name) => `A flor de ${name}, de uma rodada de prática.`, notTest: "Uma rodada de prática, não uma prova.", sent: "Salva como imagem.",
     details: "Detalhes para o terapeuta", earlier: "Rodada anterior", later: "Rodada seguinte",
   },
 

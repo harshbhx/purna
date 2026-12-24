@@ -108,7 +108,7 @@ export const family: Dict = {
     counts: (a, aOf, b, bOf, k) => `${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     alone: (a, aOf, b, bOf, k) => `Sans indice : ${a} sur ${aOf} dans les ${WORDS[k]} premières séances, ${b} sur ${bOf} dans les ${WORDS[k]} dernières.`,
     why: {
-      all: () => "Quand tout est trouvé, aucun changement ne peut se voir. Avec un niveau plus difficile, oui, si le thérapeute est d’accord.",
+      all: () => "Quand tout est trouvé, aucun changement ne peut se voir, et cela ne veut pas dire que c’est fini. Une rue ou une cuisine animée demande bien plus qu’une table au calme. Pour conduire ou rester sans personne à la maison, c’est toujours au médecin de décider.",
       same: (name) => `Les séances ${de(name)} varient d’elles-mêmes d’une fois à l’autre : Purna attend que ce soit clair. Ici, on ne regarde que le côté oublié. Si des choses sont soudain oubliées de l’autre côté aussi, appelez tout de suite le numéro d’urgence de votre pays.`,
       more: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Cela ne dit encore rien de la vie de tous les jours.`,
       less: (name) => `C’est plus que les hauts et les bas habituels ${de(name)}. Parlez-en cette semaine à son médecin ou à son thérapeute, même si cela ressemble à de la fatigue. Si c’est venu d’un coup, ou s’il y a autre chose de nouveau, appelez tout de suite le numéro d’urgence de votre pays : cela peut être un AVC.`,
@@ -123,7 +123,7 @@ export const family: Dict = {
     searchH: "La recherche", legend: "La ligne, c’est la recherche, dans l’ordre. Les cercles en pointillé montrent ce qui a été manqué.", again: "Revoir",
     getting: "La recherche arrive…", failed: "Impossible d’afficher cette recherche.",
     wentH: "Comment ça s’est passé", what: "Ce que cela veut dire (en anglais)",
-    send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, sent: "Enregistrée en image.",
+    send: "Envoyer la fleur", line: (name) => `La fleur ${de(name)}, après une séance d’entraînement.`, notTest: "Une séance d’entraînement, pas un test.", sent: "Enregistrée en image.",
     details: "Détails pour le thérapeute (en anglais)", earlier: "Séance précédente", later: "Séance suivante",
   },
 

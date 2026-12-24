@@ -101,7 +101,7 @@ export const EN = {
     counts: (a: number, aOf: number, b: number, bOf: number, k: number) => `${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     alone: (a: number, aOf: number, b: number, bOf: number, k: number) => `Without a hint: ${a} of ${aOf} in the first ${DAYS[k]} rounds, ${b} of ${bOf} in the last ${DAYS[k]}.`,
     why: {
-      all: () => "Rounds this good can’t show a change. A harder level can, if the therapist agrees.",
+      all: () => "Rounds this good can’t show a change, and they don’t mean it’s gone. A road or a busy kitchen asks much more than a quiet table. Driving and being alone are still for the doctor to decide.",
       same: (name: string) => `${name}’s rounds go up and down by themselves, so Purna waits until it’s clear. This looks only at the side they miss. If they suddenly miss things on the other side too, call your local emergency number now.`,
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
       less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
@@ -116,7 +116,7 @@ export const EN = {
     searchH: "The search", legend: "The line is the search, in order. The dashed rings are the ones they missed.", again: "Play it again",
     getting: "Getting the search…", failed: "We couldn’t get this search.",
     wentH: "How it went", what: "What these mean",
-    send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, sent: "Saved as a picture.",
+    send: "Send the flower", line: (name: string) => `${name}’s flower from a round of practice.`, notTest: "A round of practice, not a test.", sent: "Saved as a picture.",
     details: "Details for the therapist", earlier: "Earlier round", later: "Later round",
   },
 
