@@ -2,7 +2,7 @@
 // part of it fails; this puts a plain one in its place, in the visitor's language, with a way on.
 import { Component, type ReactNode } from "react";
 import { Logo } from "@/components/brand/flower";
-import { Button } from "@/components/ui/button";
+import { Anew } from "./anew";
 import { useSite } from "./site";
 
 export class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
@@ -19,7 +19,7 @@ function Broken() {
       <a href="/" aria-label={t.nav.home} className="mb-[8vh] rounded-xl no-underline"><Logo className="h-[38px]" /></a>
       <h1 className="display m-0 max-w-[14ch] text-[clamp(40px,5.6vw,68px)] leading-[1.03] text-balance">{t.broken.h}</h1>
       <p role="alert" className="m-0 max-w-[46ch] text-[19px] leading-[1.55] text-muted-foreground md:text-[21px]">{t.broken.b}</p>
-      <Button size="xl" className="mt-2" onClick={() => location.reload()}>{t.offline.again}</Button>
+      <Anew size="xl" className="mt-2" />
     </main>
   );
 }
