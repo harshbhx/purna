@@ -7,7 +7,7 @@ export const fr: SiteText = {
   lang: { button: "Langue", h: "Lire Purna en", note: "Purna est d’abord écrit en anglais. Les autres langues sont des traductions.", ask: "Demander une autre langue" },
   hero: {
     lines: ["Il en a laissé la moitié.", "Tournez l’assiette, et il mange le reste.", "On ne peut pas tourner le monde entier.", "S’entraîner du côté oublié."],
-    sub: "Après un AVC, un côté du monde peut disparaître.",
+    sub: "Après un AVC, un côté du monde peut disparaître.", is: "Purna sert à s’entraîner de ce côté-là.",
     homeSub: "La porte, ses médicaments, vous : tout est du côté oublié.",
     ready: "Quelques minutes par jour, sur le téléphone, la tablette ou l’ordinateur que vous avez déjà. C’est gratuit.",
     honest: "Un outil d’entraînement, pas un dispositif médical. Premier essai pilote en préparation.",
