@@ -73,7 +73,7 @@ export function Lately({ data, onGo }: { data: DoctorData; onGo: (part: string) 
         {seen.length ? <>On {seen[0].n[0]} of the {w.notes[0]} days with a note in the last two weeks{w.notes[1] ? `, and ${seen[0].n[1]} of ${w.notes[1]} in the two before` : ""}.{seen.length > 1 && ` Also: ${seen.slice(1).map((x) => SEEN[x.k].toLowerCase()).join(", ")}.`}</> : w.notes[0] ? `They looked on ${w.notes[0]} day${w.notes[0] === 1 ? "" : "s"}.` : "The family can tick what they see each day, on their page."}{" "}
         {(data.noticed ?? []).length > 0 && <More onClick={() => onGo("home")}>Day by day</More>}
       </Fact>
-      <Fact title="Next" big={once ? (once.check ? "A check, set by you" : "Set by you") : waits ? "A check is due" : plan?.eased ? "Easier for a day" : plan ? "Every round, set by you" : "Purna’s choice"}>
+      <Fact title="Next" big={once ? (once.check ? "A check, set by you" : "Set by you") : waits ? "A check is due" : plan?.eased ? (standing?.aside ? "Yours is put aside" : "Easier for a day") : plan ? "Every round, set by you" : "Purna’s choice"}>
         {once ? said(once) : waits ? (never ? "They haven’t done one yet. It’s the round that can be laid beside a later one." : `The last one was ${dayWords(checksOf(ss)[0].startedAt)}. It’s the round that can be laid beside the others.`) : plan ? said(plan) : suggestNext(ss.map(briefOf)).reason}{" "}
         <More onClick={() => onGo("next")}>{once ? "Change it" : waits ? "Ask for it" : standing ? "Change it" : "Set it yourself"}</More>
         {rest && <span className="mt-2 block">{rest}</span>}

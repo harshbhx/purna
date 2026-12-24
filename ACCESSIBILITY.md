@@ -22,7 +22,7 @@ In real Chrome, at a phone's size and a computer's (`family/e2e`).
 | For | There is |
 |---|---|
 | Someone who misses the left | Nothing they need sits only on that side. Start is as wide as a phone, and stands on both sides of a wide screen. Pause is on the side they notice, and words are in the middle |
-| A hand that shakes | A press counts for as long as the finger stays on the lamp, even when it slides, and a thumb resting on the glass doesn't get in the way. Pause stands alone, so a slip never ends a round |
+| A hand that shakes | A press counts for as long as the finger stays on the lamp or the button, however long it's held and even when it slides a little, and a hand resting on the glass doesn't get in the way. Pause stands alone, so a slip never ends a round |
 | One hand, or a weak one | Taps, two big arrows, the arrow keys, or the head with a camera. **Look to pick** needs no tap: hold still on one for 1.5 seconds. Nothing asks anyone to reach across their body |
 | Low vision | **Large and clear**: everything 30% bigger, a brighter table, a louder bell. A phone zoomed to 200% still shows the table |
 | Hearing loss | The bell comes with light from the same side and a line of words |

@@ -4,7 +4,7 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 upload="$(ls -d "$RUNNER_WORKSPACE"/../_actions/actions/upload-artifact/v4)/dist/upload/index.js"
 send() { env "INPUT_NAME=$1" "INPUT_PATH=$2" "INPUT_IF-NO-FILES-FOUND=warn" "INPUT_RETENTION-DAYS=1" "INPUT_COMPRESSION-LEVEL=6" "INPUT_OVERWRITE=true" "INPUT_INCLUDE-HIDDEN-FILES=false" node "$upload" 2>&1 | tail -1; }
 seen=0; last=$SECONDS; pid=; out=; began=0; sent=0
-while [ $((SECONDS - last)) -lt 2400 ]; do
+while [ $((SECONDS - last)) -lt 900 ]; do
   git fetch -q origin try/droid 2>/dev/null && git show "FETCH_HEAD:.try/$PHONE.sh" > /tmp/next.sh 2>/dev/null
   n=$(head -1 /tmp/next.sh | tr -dc 0-9)
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then

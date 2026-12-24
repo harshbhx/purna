@@ -157,7 +157,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   // What Save does is said before anything is typed, and long before anything is sent. (The privacy page opens beside this one: the round
   // is only in this tab until it's saved.)
   const fresh = page.is === "none" && !coming, notice = !stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>;
-  const then = goesOn ? t.goAlong : undefined;
+  const then = goesOn && went.current?.key === pageHere() ? t.goAlong : undefined;      // a browser that kept no key has nowhere to send the next ones
   if (saved !== null) return <OnPage says={t.saved(saved)} open={t.open} then={then} />;
   if (kept !== null) return <OnPage says={t.kept(kept)} waits open={t.open} then={then} />;
   if (fresh && !asked) return <div id="save" className="w-full"><Button id="save-open" size="xl" variant="flame" className="max-sm:w-full" onClick={() => ask(true)}>{h}</Button></div>;

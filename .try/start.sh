@@ -14,7 +14,7 @@ put hw.keyboard no; put hw.mainKeys no; put hw.gsmModem yes; put hw.battery yes;
 put hw.ramSize "$RAM"; put hw.cpu.ncore "$CORES"; put disk.dataPartition.size 6G
 [ -n "$WIDE" ] && { put hw.lcd.width "$WIDE"; put hw.lcd.height "$HIGH"; put hw.lcd.density "$DOTS"; put showDeviceFrame no; sed -i '/^skin/d' "$ini"; put skin.name "${WIDE}x${HIGH}"; put skin.path "_no_skin"; }
 cat "$ini"
-nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory "$RAM" -cores "$CORES" -grpc 8554 > "$RUNNER_TEMP/out/start/emulator.log" 2>&1 &
+nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swangle -memory "$RAM" -cores "$CORES" -grpc 8554 > "$RUNNER_TEMP/out/start/emulator.log" 2>&1 &
 date
 timeout 500 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; date
 adb root; sleep 2; adb wait-for-device; adb shell id
@@ -24,7 +24,7 @@ adb shell 'dumpsys package com.android.chrome | grep -E "versionName|versionCode
 adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
 adb shell settings put secure show_ime_with_hard_keyboard 1
 send() { env "INPUT_NAME=$1" "INPUT_PATH=$2" "INPUT_IF-NO-FILES-FOUND=warn" "INPUT_RETENTION-DAYS=1" "INPUT_COMPRESSION-LEVEL=1" "INPUT_OVERWRITE=true" "INPUT_INCLUDE-HIDDEN-FILES=false" node "$(ls -d "$RUNNER_WORKSPACE"/../_actions/actions/upload-artifact/v4)/dist/upload/index.js" 2>&1 | tail -1; }
-if [ "$PHONE" = normal ]; then        # the newest Chrome of the three goes to the phone with an older Android
+if [ "$PHONE" = never ]; then        # the newest Chrome of the three goes to the phone with an older Android
   mkdir -p /tmp/chrome; n=0
   for p in com.google.android.trichromelibrary com.android.chrome com.google.android.webview; do
     for f in $(adb shell "pm path $p" 2>/dev/null | tr -d '\r' | sed 's/^package://'; [ $p = com.google.android.trichromelibrary ] && adb shell "ls /data/app/*/com.google.android.trichromelibrary*/*.apk /product/app/Trichrome*/*.apk /system/product/app/Trichrome*/*.apk 2>/dev/null" | tr -d '\r'); do n=$((n+1)); adb pull "$f" "/tmp/chrome/$n-$p-$(basename "$f")" > /dev/null; done

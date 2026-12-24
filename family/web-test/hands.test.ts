@@ -19,7 +19,7 @@ beforeEach(() => {
     <a id="go" data-slot="button" href="#there">Go</a><a id="text" href="#text">a link in a line</a><p id="words">Words</p><svg><g id="lamp" role="button"><circle id="hit"></circle></g></svg></div>`;
   for (const b of document.querySelectorAll("#start, #other, #off, #left, #go, #text, #lamp")) b.addEventListener("click", (e) => { pressed.push(b.id); if (b.tagName === "A") e.preventDefault(); });
   // jsdom lays nothing out: each thing says itself where the finger is on it.
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => ({ top } as DOMRect));
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => ({ left: 0, top } as DOMRect));
   new Function("location", script)({ href: "https://purna.byharsh.cv/", origin: "https://purna.byharsh.cv", protocol: "https:", hostname: "purna.byharsh.cv", pathname: "/", search: "", replace: vi.fn() });
 });
 afterEach(() => { stop.abort(); vi.useRealTimers(); vi.restoreAllMocks(); document.body.innerHTML = ""; });
@@ -37,8 +37,8 @@ function down(on: string, { n = 1, r = 16 } = {}): Finger { const f = { id: n, o
 function slide(f: Finger, dx: number, dy = 0) { f.x += dx; f.y += dy; tell("touchmove", f); }
 function up(f: Finger, under?: string) { glass = glass.filter((g) => g !== f); tell("touchend", f, under ? id(under) : f.on); }
 const wait = (ms: number) => vi.advanceTimersByTime(ms);
-/** What the browser itself makes of a short, still touch. */
-const click = (on: string) => { id(on).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); };
+/** What the browser itself makes of a touch, or a mouse. (A script's own click, or one from the keyboard, says 0 there.) */
+const click = (on: string, detail = 1) => { id(on).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail })); };
 
 it("presses the button under a finger that stayed for longer than a browser waits", () => {
   const f = down("word");
@@ -106,8 +106,21 @@ it("never presses twice: what the browser makes a click of is left to the browse
   expect(pressed).toEqual(["start", "start"]);                      // one that slid, and this browser took it all the same
   f = down("start"); wait(700); up(f); wait(500); click("start"); wait(500);
   expect(pressed).toEqual(["start", "start", "start"]);             // its click comes late
+  f = down("start"); wait(700); up(f); wait(200); click("other");   // late, and by now something else is there
+  expect(pressed).toEqual(["start", "start", "start", "start"]);
+  click("other", 0);                                                // the keyboard is never held back
+  expect(pressed.pop()).toBe("other");
+  pressed.pop();
   f = down("start"); wait(80); up(f); click("start"); wait(500);
   expect(pressed.length).toBe(4);                                   // and the next press is one of its own
+});
+
+it("presses a tab along the bottom, which is a link to a part of the page", () => {
+  document.querySelector("#root")!.insertAdjacentHTML("beforeend", `<nav><a id="tab" href="#rounds">Rounds</a><a id="away" href="/families">Families</a></nav>`);
+  for (const a of document.querySelectorAll("nav a")) a.addEventListener("click", (e) => { pressed.push(a.id); e.preventDefault(); });
+  let f = down("tab"); wait(800); up(f); wait(500);
+  f = down("away"); wait(800); up(f); wait(500);
+  expect(pressed).toEqual(["tab"]);
 });
 
 it("presses a switch by its words, and a lamp of the drawing, and nothing that's switched off, gone, or only rested on", () => {

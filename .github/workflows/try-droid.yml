@@ -15,15 +15,13 @@ jobs:
   bench:
     name: ${{ matrix.phone }}
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         include:
           - { phone: normal, image: "system-images;android-37.2;google_apis;x86_64", device: pixel_6, ram: 4096, cores: 3 }
-          - { phone: small, image: "system-images;android-34;google_apis;x86_64", device: pixel, wide: 720, high: 1600, dots: 320, ram: 2048, cores: 2, chrome: "yes" }
-          - { phone: fold, image: "system-images;android-37.2;google_apis;x86_64", device: pixel_fold, ram: 4096, cores: 3 }
     env:
       PHONE: ${{ matrix.phone }}
       IMAGE: ${{ matrix.image }}

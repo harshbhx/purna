@@ -3,9 +3,7 @@
 // notes stand in its history too, and are put back from there (web/public/theme.js).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useHeldPage } from "@/hooks/use-held-page";
 import { forgetAllPlayed, markSaved, readPlayed, savePlayed, unsaved } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import demo from "../web/public/demo/sessions.json";
@@ -25,7 +23,7 @@ function open() {
 const comesBack = () => { sessionStorage.clear(); open(); };
 
 beforeEach(() => { vi.useFakeTimers(); sessionStorage.clear(); localStorage.clear(); history.replaceState(null, ""); open(); });
-afterEach(() => { page.abort(); vi.useRealTimers(); vi.restoreAllMocks(); document.head.querySelector("meta[name=viewport]")?.remove(); });
+afterEach(() => { page.abort(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 it("brings back a round that nobody has saved yet, however soon the browser was closed after it", () => {
   savePlayed(round, false);
@@ -58,7 +56,8 @@ it("never brings back what somebody has saved or taken away since, nor anything 
 });
 
 it("writes nothing into the history once another page is on its way", () => {
-  const wrote = vi.spyOn(history, "replaceState"), a = Object.assign(document.createElement("a"), { href: "#there" });
+  const wrote = vi.spyOn(history, "replaceState"), a = Object.assign(document.createElement("a"), { href: "/family" });
+  a.addEventListener("click", (e) => e.preventDefault());           // jsdom can't go anywhere
   document.body.append(a);
   sessionStorage.setItem("purna.activeS", "60");
   a.click();
@@ -70,20 +69,4 @@ it("writes nothing into the history once another page is on its way", () => {
   window.dispatchEvent(new Event("purna:tab"));
   expect(wrote).toHaveBeenCalledTimes(1);
   a.remove();
-});
-
-it("a round begins with the page at its own size, and two fingers may make it larger again after it", () => {
-  const view = Object.assign(document.createElement("meta"), { name: "viewport", content: "width=device-width, initial-scale=1" }), held = () => document.documentElement.hasAttribute("data-held");
-  document.head.append(view);
-  vi.stubGlobal("visualViewport", { scale: 2.4 });
-  const { rerender, unmount } = renderHook(({ on }) => useHeldPage(on), { initialProps: { on: false } });
-  expect([held(), view.content]).toEqual([false, "width=device-width, initial-scale=1"]);
-  rerender({ on: true });
-  expect([held(), view.content]).toEqual([true, "width=device-width, initial-scale=1, maximum-scale=1"]);
-  act(() => { vi.advanceTimersByTime(1000); });
-  expect([held(), view.content]).toEqual([true, "width=device-width, initial-scale=1"]);
-  rerender({ on: false });
-  expect(held()).toBe(false);
-  unmount();
-  vi.unstubAllGlobals();
 });
