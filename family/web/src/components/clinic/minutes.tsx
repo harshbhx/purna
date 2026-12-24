@@ -13,7 +13,6 @@ export function Minutes({ practice, now = Date.now(), className }: { practice: P
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Minutes at the table on each of the last ${DAYS} days, beside a line at ${SUGGESTED}. ${said || "None"}.`} className={className ? `cm ${className}` : "cm"}>
       <line x1="0" x2={W} y1={y(SUGGESTED)} y2={y(SUGGESTED)} className="cm-line" />
-      <text x="0" y={y(SUGGESTED) - 5} className="cm-word">{SUGGESTED} min</text>
       <line x1="0" x2={W} y1={BASE} y2={BASE} className="cm-base" />
       {days.map(({ m, ago, x }) => (
         <g key={ago}>
@@ -21,6 +20,8 @@ export function Minutes({ practice, now = Date.now(), className }: { practice: P
           <rect x={x - COL / 2} y="0" width={COL} height={BASE} fill="transparent"><title>{`${date(ago)}: ${m === null ? "no round" : `${one(m)} minutes`}`}</title></rect>
         </g>
       ))}
+      {/* After the days, so that none of them stands over it. */}
+      <text x="0" y={y(SUGGESTED) - 5} className="cm-word">{SUGGESTED} min</text>
       <text x="0" y={H - 5} className="cm-word">{date(DAYS - 1)}</text><text x={W} y={H - 5} textAnchor="end" className="cm-word">Today</text>
     </svg>
   );
