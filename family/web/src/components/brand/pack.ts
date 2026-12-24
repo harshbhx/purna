@@ -1,6 +1,7 @@
 // Everything in the brand pack, in one list: what each piece is called, the words that go with it, and what it shows for people who
 // can't see it. The page (/brand) shows it, scripts/brand draws it, and captions.md is written from it, so the three always agree.
 import { KESSLER, SITE } from "../../lib/facts";
+import { ONE_LINE } from "../../lib/one-line";
 
 export const HOST = SITE.replace("https://", "");
 /** What the kit weighs, for the button. web-test/brand.test.tsx weighs it again. */
@@ -11,7 +12,7 @@ export const DAISY = { short: "Ishiai and others, 1997", link: "https://pmc.ncbi
 
 /** Purna in a line, in fifty words and in a hundred, for anyone writing about it. The two counts are exact (web-test/brand.test.tsx). */
 export const ABOUT = [
-  { size: "One line", text: "Purna is free home practice for people who stop noticing one side of the world after a stroke." },
+  { size: "One line", text: ONE_LINE },
   { size: "Fifty words", text: "After a stroke, many people stop noticing one side of the world: half the plate, half the page. It’s called spatial neglect. Purna is free practice for home, on a phone or laptop. The family gets one plain sentence, the therapist every search. A practice tool, not a medical device." },
   { size: "A hundred words", text: "After a stroke on the right side of the brain, about 4 in 10 people stop noticing the left side of the world. It’s called spatial neglect, and many don’t know they have it. Purna turns a paper test therapists have used for decades into a few minutes’ practice at home: find the whole lamps among broken ones, left and right. Stuck? A bell rings from the side they miss. The family gets a flower and one sentence. The therapist gets every search. Purna is free and open source. A practice tool, not a medical device. First pilot in preparation." },
 ] as const;

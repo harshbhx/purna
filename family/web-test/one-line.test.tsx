@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ABOUT } from "@/components/brand/pack";
 import { SiteProvider } from "@/components/site/site";
 import { ONE_LINE } from "@/lib/one-line";
 import { About } from "@/pages/About";
@@ -20,6 +21,11 @@ describe("What Purna is, in one line", () => {
       expect(first.textContent!.startsWith(ONE_LINE), first.textContent!).toBe(true);
       cleanup();
     }
+  });
+
+  it("is the line a journalist copies, and the one the brand is written from", () => {
+    expect([ABOUT[0].size, ABOUT[0].text]).toEqual(["One line", ONE_LINE]);
+    expect(readFileSync(join(process.cwd(), "../docs/brand/README.md"), "utf8")).toContain(ONE_LINE);
   });
 
   it("can be said in about ten seconds, at 130 words a minute", () => {
