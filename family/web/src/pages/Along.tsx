@@ -115,6 +115,7 @@ function Watched({ seen, room, t, lang, over, onAsk, onAgain }: { seen: Seen; ro
           {!done && <p id="along-news" aria-live="polite" className="m-0 mt-2 min-h-[1.5em] text-[19px] text-marigold sideways:mt-1 sideways:text-[16px]">{news}</p>}
           {flower && <div id="along-flower" className="along-flower" aria-hidden="true"><Flower blooms petals={flowerFrom(...came.sides)} ground="night" className="aspect-square" /></div>}
           {table.check && !done && <p id="along-check" className="m-0 mt-2 max-w-[36ch] text-[17px] text-night-muted sideways:mt-1 sideways:text-[14px] sideways:leading-snug">{t.check}</p>}
+          {done && !over && <p id="along-well" className="m-0 mt-4 max-w-[40ch] text-[18px] leading-normal text-night-muted sideways:mt-1.5 sideways:text-[14.5px] sideways:leading-snug">{t.well}</p>}
           {/* A round is only finished from its pause: a phone in the hand is pressed by accident, and pausing costs nobody anything. */}
           <div className="along-press">
             {over ? <Button id="along-another" size="xl" variant="flame" onClick={onAgain}>{t.another}</Button> : !searching || line !== "live" ? null : now === "paused" ? (
