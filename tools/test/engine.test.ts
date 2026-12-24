@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { brokenAgain } from "../../Assets/Scripts/Core/Metrics";
 import { PurnaEngine, makeSessionId } from "../../Assets/Scripts/Core/PurnaEngine";
 import { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 import { LOG_PREFIX, SESSION_SCHEMA, findsAfterHint, foundBeforeHint, logLine, parseLogLine } from "../../Assets/Scripts/Core/Report";
@@ -78,6 +79,17 @@ describe("PurnaEngine phases", () => {
     const r = e.report(ISO, "s_d");
     expect(r.near.events.map((x) => x.r)).toEqual(["lit", "revisit", "chipped", "revisit"]);
     expect(r.near.revisits).toBe(1);                                 // only the found one: a broken one that's pressed again never lit
+  });
+
+  it("takes the same one pressed again at once for one press: a hand that shakes, a double click on everything", () => {
+    const e = new PurnaEngine();
+    e.start(0);
+    const [w, w2] = whole(e.items("near")), c = e.items("near").find((i) => i.kind === "chipped")!;
+    for (const [t, id] of [[1, w.id], [1.3, w.id], [2, w2.id], [2.5, w2.id], [3, c.id], [3.2, c.id], [3.7, c.id], [4.2, c.id]]) e.pinch(t, id, 0);
+    const n = e.report(ISO, "s_d").near;
+    expect(n.events.map((x) => x.r)).toEqual(["lit", "lit", "chipped"]);
+    expect([n.revisits, brokenAgain(n)]).toEqual([0, 0]);
+    expect(e.pinch(9, w.id, 0)).toBe("revisit");                     // and now they've gone back to it
   });
 
   it("hints fire through tick and reach the report", () => {
