@@ -2,6 +2,7 @@
 import { createContext, startTransition, StrictMode, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { picturesAhead, whenQuiet } from "@/lib/ahead";
+import { onSafari } from "@/lib/home-app";
 import { getLang, keepLinkLang, saveLang, type Lang } from "@/lib/lang";
 import { en, loadText, type SiteText } from "@/lib/site-text";
 import { SiteFooter } from "./footer";
@@ -28,6 +29,7 @@ export function SiteProvider({ first, learn, children }: { first?: { lang: Lang;
  *  does a round, whose first screen is only a picture until then (data-early). */
 export function mountSite(page: ReactNode, learn?: Learn): void {
   keepLinkLang();
+  if (onSafari()) whenQuiet(() => { void import("@/lib/point-home").then((m) => m.pointHome(), () => { /* the usual manifest */ }); });
   const root = document.getElementById("root")!, lang = getLang();
   const tree = (first?: { lang: Lang; text: SiteText }) => <StrictMode><SiteProvider first={first} learn={learn}><Safe>{page}</Safe></SiteProvider></StrictMode>;
   if (lang === "en" && root.hasChildNodes() && !root.querySelector("[data-early]")) { startTransition(() => { hydrateRoot(root, tree()); }); return; }

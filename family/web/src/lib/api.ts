@@ -3,15 +3,18 @@
 import { HERE } from "./own";
 
 const KEY = "purna.familyKey";
+/** Said in this tab whenever its key is another one, or gone. (Other tabs hear "storage".) */
+export const KEY_TOLD = "purna:key";
+const told = () => { window.dispatchEvent(new Event(KEY_TOLD)); };
 
 export function getKey(): string | null {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
 export function setKey(k: string): boolean {
-  try { localStorage.setItem(KEY, k); return true; } catch { return false; }
+  try { localStorage.setItem(KEY, k); told(); return true; } catch { return false; }
 }
 export function clearKey(): void {
-  try { localStorage.removeItem(KEY); } catch { /* private mode */ }
+  try { localStorage.removeItem(KEY); told(); } catch { /* private mode */ }
 }
 
 export class ApiError extends Error {
