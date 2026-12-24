@@ -83,6 +83,9 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
+/** Only in a round's first moment can it be that slow: it's still setting the table. A frame that comes this late then (s) isn't
+ *  time to look, and the round's clock goes on from where it was. The same when the lid was closed right after Start. */
+const SETTING_S = 1;
 /** How long after the last hint there is, with nothing touched since, the round says something of its own (s). */
 const QUIET_S = 8;
 /** How long the screen stays on at the question between two rounds (ms): a rest, but not a phone somebody has put down. */
@@ -278,8 +281,9 @@ export function Play() {
     setSteady(false);
     later(TWICE_MS, () => setSteady(true));
     setSays(firstWords);
-    after(firstWords);
     later(7000, () => setSays((s) => (isFirst(s) ? "" : s)));
+    // They learnt the rule and left before the table came: a call, another app. It's there now, and the round waits for them.
+    if (document.visibilityState === "hidden") { e.pause(0); away.current = true; setPaused(true); } else after(firstWords);
   }
 
   /** `told`: why it's over, when it wasn't them who ended it. */
@@ -415,10 +419,10 @@ export function Play() {
     let raf = 0;
     seen.current = now();
     const step = () => {
-      const t1 = now(), last = seen.current;
-      seen.current = t1;
-      // Not in a round's first moment, when a slow device may still be setting the table.
-      if (t1 - last > AWAY_S && last > 1) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
+      const last = seen.current;
+      if (last <= 1 && now() - last > SETTING_S) t0.current += (now() - last) * 1000;
+      const t1 = (seen.current = now());
+      if (t1 - last > AWAY_S) gone.current(last); else loop.current(t1, Math.max(0, Math.min(0.1, t1 - last)));
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
