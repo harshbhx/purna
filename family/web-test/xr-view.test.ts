@@ -101,6 +101,7 @@ function screens(lang: (typeof LANGS)[number]["code"]): Record<string, ShelfSpec
     check: { title: t.check.h, line: t.check.lede, pills: [{ id: "start", label: w.go, main: true }], middle: "start" },
     learn: { pair: [w.broken, w.whole], pills: [{ id: "ok", label: w.ok, main: true }] }, attempt: { pair: [w.broken, w.whole], line: w.tryPull }, stuck: { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, rise: { title: w.rise, line: w.riseB },
     round: { title: t.h.biscuits, line: w.pinchOther }, trigger: { title: t.h.biscuits, line: w.pull }, paused: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, move], middle: "on" },
+    lying: { title: w.choose, line: w.below, pills: [{ id: "start", label: w.go, main: true }, { id: "side", label: t.right, above: w.miss }, move], middle: "start" }, lesson: { pair: [w.broken, w.whole], line: w.below, pills: [{ id: "ok", label: w.ok, main: true }] },
     early: { title: w.set, line: w.setDown }, watched: { title: t.paused, pills: [{ id: "on", label: t.on, main: true }, { id: "finish", label: w.end }, { id: "alone", label: ALONG[lang].stop }, move], middle: "on" },
     ended: { title: t.ended }, feel: { title: t.feelH, pills: feel }, stop: { title: w.stop, line: w.stopB },
     flower: { title: sentenceOf(t, round), line: w.rest, pills: [{ id: "done", label: w.enough, main: true }, { id: "again", label: t.again }], middle: "done" },

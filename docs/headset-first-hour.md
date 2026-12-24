@@ -34,7 +34,7 @@ Then press **Send us the report**, and photograph it as well.
 Press **Play a round**. In this order:
 
 1. **Sit down after Start.** Choose the virtual room in Settings, press Start standing, then sit. The table should come down to you within two seconds. During a round it must never move.
-2. **Open it for somebody else.** With the virtual room, press Start, then put the headset on a person who faces another way. After three seconds at most the table and the words should stand in front of them.
+2. **Open it for somebody else.** With the virtual room, press Start, then put the headset on a person who faces another way. After three seconds at most the table and the words should stand in front of them. Then let them lean far back: the words should come to where they look, say that the table is lower down, and stay still there.
 3. **Hands in the lap.** During a round, rest both hands for ten seconds. No ray, no ring on any lamp. Then light a lamp with the hand still low.
 4. **The menu.** Open the headset's own menu in the middle of a round and close it. It should say "Paused", and the bell must still ring after **Go on**. No sound after that: the headset took the sound away and didn't give it back.
 5. **Off the head.** Take it off for a minute in a round and put it on again. "Paused", with the same lamps lit.

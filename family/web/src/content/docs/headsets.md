@@ -107,6 +107,7 @@ Write down how it's done, and who did it when. In [a test at Yale](https://www.n
 | The lamps float, sink into the table, or stand too far to one side | Press **Move the table**, before a round or in its pause. Look at the middle of the table as you press. More light helps |
 | Pinching does nothing | Hold your hand where the headset can see it, with no sleeve over it, and with the lights on. In a round, Purna asks for a hand it hasn't seen for ten seconds, and waits. If it still can't see one, you can look at a lamp and hold still. Controllers work too |
 | Something is pressed that nobody meant | A weak hand may be closing by itself. Lay it out of the headset's sight, or choose the other one under **Hand they'll use** in **Settings** |
+| You lean back, in bed or in a soft chair, and see no table | The words come to where you look, after a moment. The table stays lower down, so look down, or sit up a little |
 | Everything is in the wrong place | Hold the headset's own button to bring it back in front of you. On your own table the lamps stay where they are, so press **Move the table** |
 | It stutters | Close everything else, and start the headset again |
 | The words are hard to read | Clean the lenses, and move the headset up or down until they're sharp |

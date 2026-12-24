@@ -725,6 +725,28 @@ for (const d of DEVICES) test.describe(d.name, () => {
     expect(problems).toEqual([]);
   });
 
+  // A wide view, a high one and the lowest there is.
+  if (["quest-3", "vision-pro", "hololens-2"].includes(d.id)) test(one("leaning back, as in bed"), async ({ page }, info) => {
+    const { me, problems } = await visit(page, info, d, { settings: { practice: false } });
+    await step("the words come to where they look, all of them in view", async () => {
+      await me.enter();
+      await toChoosing(me, d);
+      await me.face([0.1, me.seat + 1, -1.2]);
+      await me.run(1);
+      expect(await me.reaches((await me.shelf()).corners), "not at once").toBeGreaterThan(1);
+      await me.run(3);
+      expect(await me.reaches((await me.shelf()).corners), "how far out in the view the words are").toBeLessThan(1);
+    });
+    await step("and are back over the table when they look down at it, to play", async () => {
+      await me.face(await me.onTable(0, 0, 0));
+      await me.run(4);
+      await me.until(SAYS.round, () => me.button("start"));
+      await me.run(0.7);
+      await light(me, whole[0]);
+    });
+    expect(problems).toEqual([]);
+  });
+
   if (!seesRoom && !d.turnsOnly) test(one("opened standing up, and then they sit down"), async ({ page }, info) => {
     const { me, problems } = await visit(page, info, d, { seat: 1.65, settings: { practice: false } });
     await step("the table comes down with them, before the round at the latest", async () => {

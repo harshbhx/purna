@@ -296,6 +296,7 @@ export const xr: XrText = {
   set: "¿Dónde está tu mesa?", setPinch: "Mírala y pellizca.", setPull: "Mírala y aprieta el gatillo.", setOutline: "Pellizca cuando el contorno esté sobre ella.", setOutlinePull: "Aprieta el gatillo cuando el contorno esté sobre ella.",
   setHold: "Mírala sin moverte.", setRaise: "Levanta una mano y pellizca. O mírala sin moverte.", startHold: "Mira «Empezar» sin moverte.", startRaise: "Levanta una mano y pellizca «Empezar». O míralo sin moverte.",
   setDown: "Primero, mira hacia abajo, a tu mesa.", move: "Mover la mesa",
+  below: "La mesa está más abajo. Mira hacia abajo o incorpórate un poco.",
   choose: "¿Qué ponemos hoy en la mesa?", theirs: "Tu terapeuta eligió esta ronda.", go: "Empezar", miss: "Se le escapa",
   whole: "Busca los enteros.", broken: "Deja los rotos.", ok: "Entendido",
   tryPinch: "Prueba: pellizca el que está entero.", tryPull: "Prueba: apunta al que está entero y aprieta el gatillo.", tryHold: "Prueba: mira el que está entero sin moverte.",

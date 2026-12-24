@@ -19,10 +19,10 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("the shelf", () => {
   it("draws every line there is, in the narrowest view and in every language", () => {
-    const fit = fitOf({ wide: 27, tall: 38, sharp: 20, eyes: 2 }), sheet = new Sheet(), marks = new Marks(sheet, 64, 4), shelf = new Shelf(new Slabs(8, 3, true), marks, sheet, false, { fit, adds: true });
+    const fit = fitOf({ wide: 27, tall: 38, sharp: 20, eyes: 2 }), sheet = new Sheet(), marks = new Marks(sheet, 64, 4), shelf = new Shelf(new Slabs(10, 3, true), marks, sheet, false, { fit, adds: true });
     let most = 0;
     for (const { code } of LANGS) {
-      const w = XR[code], specs: ShelfSpec[] = [{ pair: [w.broken, w.whole], line: w.tryPinch }, { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, { title: w.choose, line: w.startRaise, pills: [{ id: "start", label: w.go, main: true }] }];
+      const w = XR[code], specs: ShelfSpec[] = [{ pair: [w.broken, w.whole], line: w.tryPinch }, { pair: [w.broken, w.whole], line: w.tryPull, pills: [{ id: "ok", label: w.ok, main: true }] }, { title: w.choose, line: w.startRaise, pills: [{ id: "start", label: w.go, main: true }] }, { pair: [w.broken, w.whole], line: w.below, pills: [{ id: "ok", label: w.ok, main: true }] }, { title: w.choose, line: w.below, pills: [{ id: "start", label: w.go, main: true }] }];
       for (const spec of specs) {
         shelf.show(spec);
         const { rows } = layout(spec, sheet.measure(sizeOf), fit), shown = (shelf as unknown as { leaves: { rows: { on: boolean }[] }[]; on: number }), leaf = shown.leaves[shown.on];

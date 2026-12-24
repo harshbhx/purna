@@ -32,6 +32,7 @@ export interface XrWords {
   /** "Where's your table?", and how to say it's there: with a hand, a trigger, or by looking. `Raise`: while the headset sees no hand. */
   place: string; placeHow: string; placePull: string; placeOutline: string; placeOutlinePull: string; placeHold: string; placeRaise: string;
   /** They pressed before they looked at it; and the button that lets them set it down again. */ placeDown: string; move: string;
+  /** For somebody who leans back so far that they can't see it. */ below: string;
   /** The words that offer looking where the first thing to press is Start. */ startHold: string; startRaise: string;
   choose: string; theirs: string; /** Before a check: what it is, in place of "What's on the table today?", and its own word for Finish. */ check: { title: string; line: string; aloud: string[]; done: string }; start: string; miss: string; left: string; right: string; names: Record<Theme, string>;
   whole: string; broken: string; /** Under the two, until the whole one has been picked. */ tryIt: (by: By) => string; ok: string;

@@ -2,7 +2,7 @@
 // here, screen after screen, with chip.ts counting what each picture would cost. Time stands still between steps, so a
 // sitting takes seconds. Whoever uses it puts Renderer in the place of three.js's own (web-test/cost.test.ts and
 // web-test/xr-sitting.test.ts do).
-import { Euler, Group, PerspectiveCamera, Quaternion, Vector3, type Object3D, type Camera, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderTarget } from "three";
+import { Euler, Group, PerspectiveCamera, Quaternion, Vector3, type Object3D, type Camera, type InstancedBufferGeometry, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderTarget } from "three";
 import { count, eyeOf, fill, type Draw, type Pass, type Picture } from "./chip";
 
 export interface View { left: number; right: number; up: number; down: number }
@@ -78,6 +78,7 @@ export class Renderer {
     scene.updateMatrixWorld();
     if (this.into) { this.calls++; scene.traverseVisible((o) => { if ((o as Mesh).isMesh) this.names.push(nameOf(o as Mesh)); }); if (this.counting) this.passes.push(...fill(scene, this.into, nameOf)); return; }
     const eyes = this.cameras.length;
+    this.scene = scene;
     this.table ??= scene.getObjectByProperty("renderOrder", 7)?.parent ?? null;                // the glows lie on it
     scene.traverseVisible((o: Object3D) => {
       const m = o as Mesh & { isInstancedMesh?: boolean; count: number };
@@ -111,7 +112,22 @@ export class Renderer {
   get session(): Session { return session!; }
   /** How far to the left of where they look the table lies (degrees), as it was drawn last. */
   aside(): number { const t = new Vector3().setFromMatrixPosition(this.table!.matrixWorld).sub(this.at).applyQuaternion(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -new Euler().setFromQuaternion(this.head, "YXZ").y)); return (Math.atan2(-t.x, -t.z) * 180) / Math.PI; }
-  private table: Object3D | null = null;
+  /** Where the middle of what's written in the room is, as it was drawn last: up from level, and to the left of where they look
+   *  (degrees). Null when there's nothing to read. */
+  written(): { up: number; left: number } | null {
+    const all = new Vector3(), one = new Vector3();
+    let n = 0;
+    this.scene?.traverseVisible((o) => {
+      const g = (o as Mesh).geometry as InstancedBufferGeometry | undefined;
+      if (o.renderOrder !== 4 || !g?.getAttribute("iInk")) return;                              // the words over the shelf and its buttons
+      const at = g.getAttribute("iO"), ink = g.getAttribute("iInk");
+      for (let i = 0; i < g.instanceCount; i++) if (ink.getW(i) > 0.5) { all.add(one.set(at.getX(i), at.getY(i), at.getZ(i)).applyMatrix4(o.matrixWorld)); n++; }
+    });
+    if (!n) return null;
+    all.divideScalar(n).sub(this.at).applyQuaternion(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -new Euler().setFromQuaternion(this.head, "YXZ").y));
+    return { up: (Math.atan2(all.y, Math.hypot(all.x, all.z)) * 180) / Math.PI, left: (Math.atan2(-all.x, -all.z) * 180) / Math.PI };
+  }
+  private table: Object3D | null = null; private scene: Scene | null = null;
   /** three.js has heard of a hand or a controller, or that it's gone. */
   heard(source: unknown, here: boolean) { this.say(here ? "connected" : "disconnected", source); }
   private say(type: string, data?: unknown) { this.held.get("space0")!.dispatchEvent({ type, data } as never); }

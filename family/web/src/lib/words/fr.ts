@@ -300,6 +300,7 @@ export const xr: XrText = {
   set: "Où est votre table ?", setPinch: "Regardez-la, puis pincez.", setPull: "Regardez-la, puis appuyez sur la gâchette.", setOutline: "Pincez quand le contour est dessus.", setOutlinePull: "Appuyez sur la gâchette quand le contour est dessus.",
   setHold: "Regardez-la sans bouger.", setRaise: "Levez une main et pincez. Ou regardez-la sans bouger.", startHold: "Regardez « Commencer » sans bouger.", startRaise: "Levez une main et pincez « Commencer ». Ou regardez-le sans bouger.",
   setDown: "Baissez d’abord la tête vers votre table.", move: "Déplacer la table",
+  below: "La table est plus bas. Regardez vers le bas, ou redressez-vous un peu.",
   choose: "Que met-on sur la table ?", theirs: "Votre thérapeute a choisi cette séance.", go: "Commencer", miss: "Côté oublié",
   whole: "Trouvez les entiers.", broken: "Laissez les abîmés.", ok: "C’est compris",
   tryPinch: "À vous : pincez celui qui est entier.", tryPull: "À vous : visez celui qui est entier et appuyez sur la gâchette.", tryHold: "À vous : regardez celui qui est entier sans bouger.",

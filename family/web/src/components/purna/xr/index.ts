@@ -22,7 +22,7 @@ import { alongOf } from "@/lib/look";
 import type { SessionJson } from "@/lib/types";
 import { Voice } from "@/lib/voice";
 import { after, type Screen, type Step } from "@/lib/xr-flow";
-import { headingOf, headYawDeg, leftBehind, placeInFront, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
+import { facingOf, headingOf, headYawDeg, leftBehind, placeInFront, shelfAloft, shelfFrame, tableFrame, tableMatrix, wrap, type Placement } from "@/lib/xr-math";
 import { Pace } from "@/lib/xr-pace";
 import type { HeadsetReport } from "@/lib/xr-report";
 import { Looking } from "@/lib/xr-looking";
@@ -119,6 +119,9 @@ const SETTLE_S = 0.9;
 /** They sat down, or moved to another chair, since it was set for them: it comes along once they've stayed there this long
  *  (seconds); and once they've faced away from it this long, before a round. */
 const MOVED_S = 1, TURNED_S = 3;
+/** Somebody leans back, and has looked that far up for this long, before the words come to where they look (seconds). It starts at 12
+ *  degrees up from level (radians). */
+const LEAN_S = 2.5, LEANS = 0.21;
 /** How long the advice stays up after "Dizzy" before the headset closes by itself (seconds). */
 const STOP_S = 9;
 /** A picture that goes to the headset as a layer has this long to be asked for (seconds). Then it's drawn the older way. */
@@ -227,6 +230,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   /** The first frame after that. When the headset didn't say how far things moved, the head tells: it was in one place all along. */
   function settleAgain({ back, head: was, way }: NonNullable<typeof recentred>) {
     placing.again();
+    if (aloft) aloft.way = facingOf(headQ);
     if (!own) bring(placeInFront(head, headQ));
     else if (placement) {
       const turn = back ? headingOf(new Quaternion().setFromRotationMatrix(back)) : wrap(headingOf(headQ) - way);
@@ -286,6 +290,24 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
   const voice = new Voice(() => { try { const context = ThreeAudioContext.getContext() as AudioContext; return { context, out: context.destination }; } catch { return null; } }, o.lang);
   const aloud = (...lines: string[]) => { if (set.aloud && !trial) voice.say(...lines); };
   let spoken: ShelfSpec = {}, spokenUntil = Infinity, said = 0, strayed = -1, lastStatus = "", over_: { y: number; z: number }[] = [];
+  /** Somebody who leans back, in bed or in a deep chair, doesn't see the far edge of the table, where the words stand. For them the
+   *  words hang where they look: `aloft`, until they'd see the table's edge again. They go from one place and come in the other,
+   *  and never travel with the head. In a round they stay with its table. `low`: how far up from level the ones over the table are. */
+  let aloft: { up: number; way: number } | null = null, low = 0, offAt = -1, moving = false;
+  const lift = () => Math.asin(Math.min(1, Math.max(-1, ahead.y))), half = () => (firstLook.view.tall * Math.PI) / 360;
+  const leans = (share: number) => lift() > LEANS && lift() - low > share * half();
+  function hang(t: number) {
+    if (moving) {
+      if (shelf.seen > 0.01) return;
+      moving = false;
+      if (screen !== "place" && (spoken.title || spoken.pair || spoken.line)) say(spoken, spokenUntil - now(), over_);          // place() says its own again
+      return;
+    }
+    const off = shelf.up && screen !== "round" && (aloft ? !leans(0.42) || Math.abs(lift() - aloft.up) > 0.5 * half() || Math.abs(wrap(facingOf(headQ) - aloft.way)) > 0.7 : leans(0.55));
+    if (!off) offAt = -1;
+    else if (offAt < 0) offAt = t;
+    else if (t - offAt > LEAN_S) { offAt = -1; moving = true; shelf.hide(); }
+  }
   /** The same words again, where they belong now that something has moved. */
   const sayAgain = () => { if (shelf.up) say(spoken, spokenUntil - now(), over_); };
   /** Puts words on the shelf. `tops`: the highest edges in front of it, in the table's centimetres, for it to hang clear of. */
@@ -295,8 +317,16 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     if (!phone) {
       const at = screen === "place" ? null : placement, high = at ? eye.y - tableNow.elements[13] : 0;
       const raise = Math.max(0, ...tops.map((p) => high - ((high - p.y) * 96.5) / (65 - p.z) - 0.4));
-      shelf.frame.copy(shelfFrame(eye, at, shelf.size(spec).h * stage.fit.big, headingOf(headQ), raise)).scale(v.setScalar(stage.fit.big));
-      shelf.show(spec);
+      const big = stage.fit.big, tall = shelf.size(spec).h * big, usual = shelfFrame(eye, at, tall, headingOf(headQ), raise);
+      v.set(0, tall / 2, 0).applyMatrix4(usual).sub(eye);
+      low = Math.atan2(v.y, Math.hypot(v.x, v.z));
+      moving = false;
+      if (screen === "round") aloft = null;
+      else if (!shelf.up && shelf.seen <= 0.01) aloft = leans(0.55) ? { up: lift(), way: facingOf(headQ) } : null;
+      // What they're asked about lies on the table: where to look for it comes before how to try it.
+      const shown = aloft && (screen === "learn" || (screen === "choose" && !spec.line)) ? { ...spec, line: w.below } : spec;
+      shelf.frame.copy(aloft ? shelfAloft(eye, aloft.way, aloft.up - 0.15 * half(), shelf.size(shown).h * big) : usual).scale(v.setScalar(big));
+      shelf.show(shown);
       over_ = tops;
     }
     gaze.fresh(now(), [spec.title, spec.line, ...(spec.pair ?? []), ...(spec.pills ?? []).flatMap((p) => [p.above, p.label])].join(" ").trim().split(/\s+/).length);
@@ -587,7 +617,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     sources(t);
     if (!settled) { setAt(placeInFront(head, headQ)); if (t - seenAt > SETTLE_S) { settled = true; since = t; enter("place"); } }
     if (recentred && pose) { const r = recentred; recentred = null; settleAgain(r); }
-    if (pose) come(t);
+    if (pose) { come(t); hang(t); }
 
     // Time passes, and what it brings.
     if (screen === "place") place(t, dt, xf);
@@ -630,7 +660,7 @@ async function run(session: XRSession, o: XrOptions, plain: Second, shut: () => 
     trial?.update(t, dt, on);
     if (trial && o.overlay) o.overlay.dataset.rang = trial.rang ?? "";
     shelf.step(dt);
-    if (screen !== "place") { v.setFromMatrixPosition(shelf.frame).applyMatrix4(tableBack); shade.at(LIE, v.x, -v.z - 1, 0.03, shelf.w * 1.12, 15).alpha(shelf.seen * Math.max(0.16, 0.5 - v.y * 0.035)); }
+    if (screen !== "place") { v.setFromMatrixPosition(shelf.frame).applyMatrix4(tableBack); shade.at(LIE, v.x, -v.z - 1, 0.03, shelf.w * 1.12, 15).alpha(aloft ? 0 : shelf.seen * Math.max(0.16, 0.5 - v.y * 0.035)); }
     hands?.update();
     evening?.update(dt);
     if (spot.visible) table.update(t, dt, head);

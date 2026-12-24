@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
 import type { Comfort } from "../../Assets/Scripts/Core/PurnaTypes";
 import type { XrHandle, XrSet, XrStatus } from "@/components/purna/xr";
+import { Sheet } from "@/components/purna/xr/sheet";
 import { recordOf } from "@/lib/round";
 import type { SessionJson } from "@/lib/types";
 import { xrWords } from "@/lib/xr-words";
@@ -113,6 +114,50 @@ describe("opened by one person and worn by another, who faces another way", () =
     s.h.session.visibilityState = "visible"; s.h.session.say("visibilitychange"); s.wait(8);
     expect(s.now.screen).toBe("paused");
     expect(Math.abs(off(s))).toBeGreaterThan(90);
+  });
+});
+
+describe("leaning back, in bed or in a deep chair", () => {
+  const up = (s: Awaited<ReturnType<typeof sit>>) => s.h.written()?.up ?? NaN;
+  it("the first words hang where they look, and say that the table is lower down", async () => {
+    const drawn: string[] = [], write = Sheet.prototype.word;
+    vi.spyOn(Sheet.prototype, "word").mockImplementation(function (this: Sheet, ...a) { drawn.push(a[0]); return write.apply(this, a); });
+    const s = await sit("immersive-vr", {}, -35);
+    s.says(/today/); s.wait(1);
+    expect(Math.abs(up(s) - 35)).toBeLessThan(20);
+    expect(drawn.join(" ")).toContain(w.below);
+    s.press("start"); s.says(/^Find/); s.wait(1);
+    expect(up(s), "a round is down on the table, and so are its words").toBeLessThan(0);
+  });
+  it("and go back over the table when they sit up", async () => {
+    const s = await sit("immersive-vr", {}, -35);
+    s.says(/today/); s.wait(1);
+    s.h.face(0, 15); s.wait(2);
+    expect(up(s), "not at the first nod").toBeGreaterThan(15);
+    s.wait(2);
+    expect(up(s)).toBeLessThan(0);
+  });
+  it("they come to somebody who leans back later, not to a look at the ceiling, and then stay where they are", async () => {
+    const s = await sit("immersive-vr", {}, 20);
+    s.says(/today/); s.wait(1);
+    expect(up(s)).toBeLessThan(0);
+    s.h.face(0, -40); s.wait(2); s.h.face(0, 20); s.wait(4);
+    expect(up(s)).toBeLessThan(0);
+    s.h.face(0, -40); s.wait(3.5);
+    expect(Math.abs(up(s) - 40)).toBeLessThan(20);
+    const { up: was, left } = s.h.written()!;
+    s.h.face(8, -32); s.wait(8);
+    expect(up(s), "never stuck to the head").toBeCloseTo(was, 1);
+    expect(s.h.written()!.left).toBeCloseTo(left - 8, 1);
+  });
+  it("also for their own table: they read what to do, look down, and it's set where they look", async () => {
+    const s = await sit("immersive-ar", {}, -35);
+    s.says(/Where/); s.wait(1);
+    expect(Math.abs(up(s) - 35)).toBeLessThan(20);
+    s.h.face(0, 35); s.wait(4);
+    expect(up(s)).toBeLessThan(0);
+    s.h.press(0, -0.45, -0.65); s.wait(1);
+    expect(s.now.screen).toBe("choose");
   });
 });
 

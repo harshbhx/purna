@@ -17,6 +17,7 @@ export interface XrText {
   /** The same for someone who looks and holds; and while the headset sees no hand at all, which people can't know. */ setHold: string; setRaise: string;
   /** Offered with Start, to anyone who hasn't pressed it for a while. */ startHold: string; startRaise: string;
   /** They pressed while they were still reading, or looking somewhere else; and the button that sets the table down again. */ setDown: string; move: string;
+  /** They lean back so far, in bed or in a deep chair, that they can't see the table: the words have come to where they look. */ below: string;
   /** Choosing: what's on it, and the side they miss. `theirs`: when a therapist has chosen the round. */
   choose: string; theirs: string; go: string; miss: string;
   /** The rule, shown once: a whole one and a broken one, side by side. Then they try it: the whole one waits to be picked. */
@@ -47,6 +48,7 @@ const en: XrText = {
   set: "Where’s your table?", setPinch: "Look at it, then pinch.", setPull: "Look at it, then pull the trigger.", setOutline: "Pinch when the outline is on it.", setOutlinePull: "Pull the trigger when the outline is on it.",
   setHold: "Look at it and hold still.", setRaise: "Raise a hand and pinch. Or look at it and hold still.", startHold: "Look at Start and hold still.", startRaise: "Raise a hand and pinch Start. Or look at it and hold still.",
   setDown: "Look down at your table first.", move: "Move the table",
+  below: "The table is lower down. Look down, or sit up a little.",
   choose: "What’s on the table today?", theirs: "Your therapist chose this round.", go: "Start", miss: "They miss",
   whole: "Find the whole ones.", broken: "Leave the broken ones.", ok: "Got it",
   tryPinch: "Try it. Pinch the whole one.", tryPull: "Try it. Point at the whole one and pull the trigger.", tryHold: "Try it. Look at the whole one and hold still.",
