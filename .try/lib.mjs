@@ -33,6 +33,17 @@ function ears(o) {
     w.AudioContext = class extends AC { constructor(...a) { super(...a); w.__ctx.push(this); } };
   }
   if (o.settings && !sessionStorage.getItem("__set")) { sessionStorage.setItem("__set", "1"); localStorage.setItem("purna.settings", JSON.stringify(o.settings)); }
+  // A page out of sight: no frames are drawn, and it's told so.
+  let hidden = false, held = [];
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (hidden ? "hidden" : "visible") });
+  const raf0 = w.requestAnimationFrame.bind(w), caf0 = w.cancelAnimationFrame.bind(w);
+  let ids = 1e9;
+  w.requestAnimationFrame = (f) => { if (hidden || w.__frozen) { const id = ++ids; held.push([id, f]); return id; } return raf0(f); };
+  w.cancelAnimationFrame = (id) => { held = held.filter((h) => h[0] !== id); caf0(id); };
+  w.__let = () => { const h = held; held = []; h.forEach(([, f]) => raf0(f)); };
+  w.__hide = (tell = true) => { hidden = true; if (tell) document.dispatchEvent(new Event("visibilitychange")); };
+  w.__show = (tell = true) => { hidden = false; if (tell) document.dispatchEvent(new Event("visibilitychange")); w.__let(); };
   if (o.slow) { const raf = w.requestAnimationFrame.bind(w); w.requestAnimationFrame = (f) => raf(() => setTimeout(() => f(performance.now()), o.slow)); }
 }
 
@@ -42,8 +53,8 @@ export async function open(browser, { w = 390, h = 844, touch = w < 900, dpr = 1
   const page = await ctx.newPage(), problems = [];
   page.on("console", (m) => { if (m.type() === "error" || /INVALID_|WebGL: /.test(m.text())) problems.push(m.text().slice(0, 300)); });
   page.on("pageerror", (e) => problems.push("page: " + String(e).slice(0, 300)));
+  if (clock) await page.clock.install(typeof clock === "object" ? clock : undefined);
   await page.addInitScript(ears, { settings: settings === null ? null : { practice: false, ...settings }, slow });
-  if (clock) await page.clock.install();
   await page.goto(BASE + path, { waitUntil: "load" });
   await page.waitForSelector("#play-start");
   return { page, ctx, problems, close: () => (context ? page.close() : ctx.close()) };
