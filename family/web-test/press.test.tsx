@@ -2,7 +2,7 @@
 // The drawing needs WebGL2, so a stand-in says which lamp is where. In real Chrome: e2e/play.spec.ts.
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import TableView from "@/components/purna/table/table-view";
+import TableView, { type TableViewProps } from "@/components/purna/table/table-view";
 import type { Item } from "../../Assets/Scripts/Core/PurnaTypes";
 
 const W = 360, H = 640;
@@ -22,8 +22,8 @@ vi.mock("@/components/purna/table/scene", () => ({
 const items = [{ id: 11, kind: "whole", x: -9, u: 0, sizeCm: 6 }, { id: 12, kind: "whole", x: 0, u: 0, sizeCm: 6 }] as Item[];
 
 let ms = 0, picked: number[] = [], turned = 0;
-async function table(more: Item[] = items) {
-  const props = { lit: new Set<number>(), theme: "lamps" as const, side: "L" as const, large: false, neglect: "off" as const, cx: 0, cue: "none" as const, beam: 0, selected: null, dwell: 0, rocked: null, above: false, dim: 1,
+async function table(more: Item[] = items, find?: TableViewProps["find"]) {
+  const props = { find, lit: new Set<number>(), theme: "lamps" as const, side: "L" as const, large: false, neglect: "off" as const, cx: 0, cue: "none" as const, beam: 0, selected: null, dwell: 0, rocked: null, above: false, dim: 1,
     onPick: (it: Item) => picked.push(it.id), onTurn: (dx: number) => { turned += dx; }, onFail: () => {} };
   const page = render(<TableView {...props} items={more} />), cv = document.querySelector("canvas")!;
   await waitFor(() => expect(cv.width).toBe(W));                     // the scene has come
@@ -85,6 +85,14 @@ describe("a press on the live table", () => {
     finger("Down", 180, 300, 2);
     finger("Up", 180, 300, 2);
     expect(picked).toEqual([12, 11, 12]);
+  });
+
+  it("can be asked for by a page with words over the table: which lamp is at a place on the screen, if any", async () => {
+    const find: { current: ((x: number, y: number) => Item | undefined) | null } = { current: null };
+    const { unmount } = await table(items, find);
+    expect([find.current!(100, 300)?.id, find.current!(180, 320)?.id, find.current!(250, 500)]).toEqual([11, 12, undefined]);
+    unmount();
+    expect(find.current).toBeNull();
   });
 
   it("lights nothing on a table that came after it began", async () => {

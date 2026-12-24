@@ -1,7 +1,7 @@
 // The live table on /play: draws it (scene.ts), turns it when you drag, and tells the page which lamp you touched.
 // Nothing here moves by itself: the page says where you're looking, what's lit and when a hint comes. For people who
 // asked for less motion, and on a device too slow to animate (pace.ts), it's drawn only when something changes.
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { seenFraction, shadeGradient, type FeelLevel } from "@/lib/feel-neglect";
 import type { Item, Side, Theme } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -33,6 +33,8 @@ export interface TableViewProps {
   /** A picture of this same table lies under it (first-picture.tsx): the live one fades in over it, already lit. */
   over?: boolean;
   onPick?: (it: Item) => void; onTurn?: (dx: number) => void; onHover?: (id: number | null) => void;
+  /** Which one stands at a place on the screen (clientX, clientY), for a page that has words over the table. There once it's drawn. */
+  find?: MutableRefObject<((x: number, y: number) => Item | undefined) | null>;
   onOverhead?: (o: Overhead) => void;
   /** This browser or device can't draw it. */
   onFail: () => void;
@@ -157,7 +159,9 @@ export default function TableView(props: TableViewProps) {
       // Drag to look along the table; a press lights what's under it. A hand may shake: until the finger leaves the lamp it came
       // down on, it's a press on that lamp, and the view keeps still.
       let down: { id: number; x: number; y: number; last: number; on?: Item; moved: boolean; at: number } | null = null, edge = 0, edgeRaf = 0, edgeT = 0;
-      const under = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return s.at(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); };
+      const at = (x: number, y: number) => { const r = cv.getBoundingClientRect(); return s.at(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2); }, under = (e: PointerEvent) => at(e.clientX, e.clientY);
+      const { find } = latest.current;
+      if (find) find.current = (x, y) => latest.current.items[at(x, y)];
       const hover = (i: number) => {
         if (i === over) return;
         const p = latest.current;
@@ -172,10 +176,10 @@ export default function TableView(props: TableViewProps) {
         if (edge) latest.current.onTurn?.(edge * 22 * dt);
       };
       const onDown = (e: PointerEvent) => {
-        const p = latest.current, at = performance.now();
+        const p = latest.current, now = performance.now();
         // A thumb may rest on the glass, or the palm: the finger that comes after it counts, unless the first is dragging just now.
-        if (e.button !== 0 || !p.onPick || (down?.moved && at - down.at < RESTS_MS)) return;
-        down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, on: p.items[under(e)], moved: false, at };
+        if (e.button !== 0 || !p.onPick || (down?.moved && now - down.at < RESTS_MS)) return;
+        down = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, on: p.items[under(e)], moved: false, at: now };
         cv.setPointerCapture?.(e.pointerId);
       };
       const onMove = (e: PointerEvent) => {
@@ -210,6 +214,7 @@ export default function TableView(props: TableViewProps) {
         cancelAnimationFrame(raf);
         cancelAnimationFrame(edgeRaf);
         ro?.disconnect();
+        if (find) find.current = null;
         for (const [name, f] of on) cv.removeEventListener(name, f as EventListener);
       };
     }

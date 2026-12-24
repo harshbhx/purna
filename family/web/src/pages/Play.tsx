@@ -105,7 +105,7 @@ export function Play() {
   // come before the page has redrawn, and a round must end once.
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
-  const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null);
+  const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null), lampAt = useRef<((x: number, y: number) => Item | undefined) | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
   const later = (ms: number, f: () => void) => { timers.current.push(window.setTimeout(f, ms)); };
@@ -484,7 +484,7 @@ export function Play() {
         items={items} lit={stage === "result" ? search.lit : lit} theme={shown.theme} side={shown.side} large={set.large && stage !== "intro"} neglect={playing ? set.neglect : "off"}
         cx={cx} lean={head.lean} cue={seenCue} beam={stage === "task" ? beam : 0} selected={playing && !paused && !over ? held?.id ?? sel : null} dwell={held?.p ?? 0} rocked={rocked} above={stage === "result"} dim={dim}
         onPick={playing ? pick : undefined} onTurn={playing ? turn : undefined} onHover={playing && set.dwell ? onHover : undefined}
-        onOverhead={stage === "result" ? setPlace : undefined} onFail={() => setLive(false)}
+        onOverhead={stage === "result" ? setPlace : undefined} find={lampAt} onFail={() => setLive(false)}
       >
         {stage === "result" && place && session && !simple && (
           <div id="play-replay">
@@ -516,16 +516,21 @@ export function Play() {
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
             <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
-            <Button id="play-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>
+            <div className="flex items-center gap-3">
+              <Button id="play-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>
+              {/* The Start by the words is on the left of a wide screen, where someone who misses the left may never see it. Only for the eye: everyone else has that one. */}
+              {stage === "intro" && set.side === "L" && <Button id="play-start-too" variant="flame" className="h-12 px-7 max-sm:hidden" aria-hidden="true" tabIndex={-1} onClick={begin}>{checking ? t.check.start : t.start}</Button>}
+            </div>
           </div>
         </header>
       )}
-      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}>
+      <main id="main" tabIndex={-1} className={cn("relative flex-1 outline-none", stage === "result" && "wrap pt-[88px] pb-16 md:pt-[112px]", stage === "intro" && "grid grid-cols-[minmax(0,1fr)] content-start landscape:min-h-dvh landscape:content-center")}
+        onClick={stage === "intro" ? (e) => { if (e.currentTarget.contains(e.target as Node) && !(e.target as Element).closest("a, button, label, input") && lampAt.current?.(e.clientX, e.clientY)) begin(); } : undefined}>
         {stage !== "result" && tablePicture}
 
         {/* On a wide screen the words stand beside the lamps, one under the other. On a phone the first screen is the words, the
             table and what's on it, so there's always something of the pictures to scroll to; the bell and turning with the head
-            come under that. */}
+            come under that. Start is as wide as a phone, so that its word is in the middle, and pressing a lamp starts too. */}
         {stage === "intro" && (
           <>
             <div className="flex flex-col justify-between gap-5 portrait:[grid-area:1/1] portrait:min-h-dvh landscape:contents">
@@ -535,9 +540,9 @@ export function Play() {
                   <div className="flex max-w-[33rem] flex-col items-start landscape:max-w-[min(33rem,46vw)] sideways:max-w-[54vw] [&_p]:text-pretty">
                     <h1 className="display m-0 text-[clamp(38px,11.4vw,44px)] sm:text-[clamp(44px,6vw,80px)] landscape:text-[clamp(36px,min(5.6vw,12vh),80px)] sideways:text-[32px]">{checking ? t.check.h : t.h[set.theme]}</h1>
                     <p className={cn("m-0 mt-3 leading-normal sm:mt-4 sideways:mt-2", set.large ? "text-[clamp(22px,2vw,26px)]" : "text-[clamp(18px,1.6vw,21px)]")}>{checking ? t.check.lede : lamps ? t.lede : t.ledeOther}</p>
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3 sideways:mt-4">
-                      <Button id="play-start" size="xl" variant="flame" className="min-w-32 max-sm:px-5 sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
-                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:px-4" />
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5 max-sm:w-full sm:mt-7 sm:gap-3 sideways:mt-4">
+                      <Button id="play-start" size="xl" variant="flame" className="max-sm:w-full sm:min-w-44" onClick={begin}>{checking ? t.check.start : t.start}</Button>
+                      <HearIt t={t} talking={talking} onHear={hear} className="max-sm:h-12 max-sm:w-full" />
                     </div>
                     {!waiting && (
                       <fieldset id="play-side" aria-describedby="side-b" className="m-0 mt-5 border-0 p-0 sm:mt-6">
