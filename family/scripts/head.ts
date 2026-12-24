@@ -40,4 +40,6 @@ export const sitemap = (list: Address[]) => {
   const rows = list.map((a) => (typeof a === "string" ? { path: a, changed: undefined } : a));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.map((a) => `  <url><loc>${SITE}${a.path}</loc>${a.changed ? `<lastmod>${a.changed}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`;
 };
-export const robots = () => `# Purna: the public pages are welcome. Private views and the API are not for crawling.\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /doctor\nDisallow: /join\n\nSitemap: ${SITE}/sitemap.xml\n`;
+/** /doctor and /join say "noindex" themselves, and a crawler has to be let in to read that: a page that's only shut off here can
+ *  still be listed (developers.google.com/search/docs/crawling-indexing/block-indexing). */
+export const robots = () => `# Purna: the public pages are welcome. Private views say so themselves, and the API is not for crawling.\nUser-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`;

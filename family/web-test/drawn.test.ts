@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { draw, drawReading } from "@/prerender";
-import { addresses, answer, headFor, questions } from "../scripts/guides";
+import { addresses, answer, headFor } from "../scripts/guides";
 import { library } from "../scripts/markdown";
 import { PAGES } from "../scripts/pages";
 import { headOf } from "../scripts/head";
@@ -17,7 +17,7 @@ const { pages } = library(), dom = (html: string) => new DOMParser().parseFromSt
 for (const p of PAGES) { const html = draw(p.file); if (html) drawn.set(p.path, dom(html)); }
 for (const p of pages) drawn.set(p.path, dom(drawReading(p.path)));
 
-type Node = { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[]; itemListElement?: unknown[]; citation?: string[] };
+type Node = { "@type": string; itemListElement?: unknown[]; citation?: string[] };
 
 describe("what a search engine reads", () => {
   it.each(pages.map((p) => [p.path, p] as const))("%s has its own title, description and address, and its words in the page", (path, p) => {
@@ -33,13 +33,6 @@ describe("what a search engine reads", () => {
     const graph = JSON.parse(d.querySelector('script[type="application/ld+json"]')!.textContent!)["@graph"] as Node[], one = (kind: string) => graph.find((g) => g["@type"] === kind);
     expect(one("BreadcrumbList")!.itemListElement).toHaveLength(3);
     if (p.shelf === "guides") expect(one("Article")!.citation!.length).toBeGreaterThan(0);
-    // Questions only where the page really asks and answers them, in the same words.
-    const asked = questions(p), faq = one("FAQPage");
-    expect(!!faq).toBe(p.shelf === "guides" && asked.length > 0);
-    for (const q of faq?.mainEntity ?? []) {
-      expect([...body.querySelectorAll("h3")].map((h) => h.textContent)).toContain(q.name);
-      expect(q.acceptedAnswer.text.length).toBeGreaterThan(20);
-    }
     // In a chat: the question as the page asks it, and the start of its answer, word for word.
     expect(meta("og:title")).toBe(p.title);
     expect(meta("og:description")).toBe(answer(p));

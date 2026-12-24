@@ -61,6 +61,13 @@ describe("every page's head", () => {
     expect(PAGES[0].description).toMatch(/about ten minutes, most days/);
   });
 
+  it("offers the simulated rounds as data, says first that they aren't people, and counts them right", () => {
+    const data = (PAGES.find((p) => p.path === "/results")!.data as { "@type": string; description: string; distribution: { contentUrl: string }[] }[]).find((x) => x["@type"] === "Dataset")!;
+    const { rows } = JSON.parse(readFileSync(resolve(web, "public/data/results.json"), "utf8")) as { rows: number };
+    expect(data.description).toMatch(new RegExp(`^${rows.toLocaleString("en-GB")} rounds by simulated players, not people`));
+    for (const x of data.distribution) expect(existsSync(resolve(web, "public", x.contentUrl.replace(`${SITE}/`, ""))), x.contentUrl).toBe(true);
+  });
+
   it("gives every page its own title and its own line", () => {
     expect(new Set(PAGES.map((p) => p.title)).size).toBe(PAGES.length);
     expect(new Set(open.map((p) => p.description)).size).toBe(open.length);
@@ -78,6 +85,8 @@ describe("every page's head", () => {
     const map = sitemap(open.map((p) => p.path));
     for (const p of open) expect(map).toContain(`<loc>${SITE}${p.path}</loc>`);
     expect(robots()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
-    for (const p of ["/api/", "/doctor", "/join"]) expect(robots()).toContain(`Disallow: ${p}`);
+    expect(robots()).toContain("Disallow: /api/");
+    // Shut off here, a crawler could never read the "noindex" on them, and might list them all the same.
+    for (const p of PAGES.filter((x) => x.hidden)) expect(robots(), p.path).not.toContain(`Disallow: ${p.path}`);
   });
 });
