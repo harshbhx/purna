@@ -1,10 +1,14 @@
 // jsdom lacks a few browser APIs that the pages use.
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { clearKey } from "@/lib/api";
+import { forgetMaking } from "@/lib/making";
 import { LANGS } from "@/lib/lang";
 import { learn } from "@/lib/words/learn";
 
 afterEach(() => cleanup());
+// Every page begins with nothing in its memory.
+afterEach(() => { clearKey(); forgetMaking(); });
 // A page fetches its language before it speaks it. Here every language is there from the start.
 await Promise.all(LANGS.map((l) => learn(l.code)));
 

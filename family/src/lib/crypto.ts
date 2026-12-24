@@ -19,6 +19,8 @@ export function newSecret(): string {
   return base64url(randomBytes(32));
 }
 
+export const isSecret = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{43}$/.test(v);
+
 export function newId(prefix: string): string {
   return prefix + "_" + base64url(randomBytes(9));
 }

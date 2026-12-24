@@ -11,9 +11,10 @@ import { Anew } from "@/components/site/anew";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, ApiError, getKey, onDevice, setKey } from "@/lib/api";
+import { api, ApiError, getKey, keepsKey, onDevice, setKey } from "@/lib/api";
 import { forgetHere } from "@/lib/here";
 import { inSafari } from "@/lib/home-app";
+import { wayIn } from "@/lib/invite";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { pageHere, type Goes } from "@/lib/in-a-row";
@@ -32,7 +33,7 @@ export function OnPage({ says, waits = false, open, then }: { says: string; wait
   return (
     <div id="save" className="flex w-full flex-wrap items-center gap-x-5">
       <p id={waits ? "save-kept" : "save-done"} role="status" tabIndex={-1} className="m-0 flex min-h-12 items-center gap-2.5 text-[19px] leading-snug font-semibold outline-none"><Icon className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />{says}</p>
-      {!waits && <a href="/family" className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
+      {!waits && <a href={wayIn()} className="inline-flex min-h-12 items-center text-[18px] font-semibold">{open}</a>}
       {then && <p id="save-next" className="m-0 basis-full text-[17px] leading-snug text-night-muted">{then}</p>}
     </div>
   );
@@ -158,7 +159,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   // What Save does is said before anything is typed, and long before anything is sent. (The privacy page opens beside this one: the round
   // is only in this tab until it's saved.)
   const fresh = page.is === "none" && !coming, notice = !stays && <p id="save-goes" className="m-0 text-[16px] leading-snug">{t.goes} <a href="/docs/privacy" target="_blank" rel="noopener" className="font-semibold text-inherit underline underline-offset-3">{t.goesMore}</a></p>;
-  const then = goesOn && went.current?.key === pageHere() ? t.goAlong : undefined;      // a browser that kept no key has nowhere to send the next ones
+  const then = goesOn && keepsKey() && went.current?.key === pageHere() ? t.goAlong : undefined;      // where the browser keeps no key, each round is asked about
   if (saved !== null) return <OnPage says={t.saved(saved)} open={t.open} then={then} />;
   if (kept !== null) return <OnPage says={t.kept(kept)} waits open={t.open} then={then} />;
   if (fresh && !asked) return <div id="save" className="w-full"><Button id="save-open" size="xl" variant="flame" className="max-sm:w-full" onClick={() => ask(true)}>{h}</Button></div>;

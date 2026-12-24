@@ -26,3 +26,6 @@ export function takeInvite(): string | null {
   holdInvite(k);
   return k;
 }
+/** The way from here to the family's page. A browser that keeps nothing from one page to the next takes the key along in the part of the
+ *  address that's never sent, and the page takes it out again at once. Without it the only key there is would stay behind. */
+export const wayIn = (): string => (held ? `/family#k=${held}` : "/family");
