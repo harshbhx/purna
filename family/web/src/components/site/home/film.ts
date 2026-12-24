@@ -11,7 +11,7 @@ import { TINY } from "./tiny";
 
 /** A picture for every 30 degrees of the turn, and for every second bite of eight. */
 const STEP = 30, BITE = 2, DIR = "/media/story/";
-export const PLATES = ["turned", "clean", "t030", "t060", "t090", "t120", "t150", "e2", "e4", "e6"];
+export const PLATES = ["turned", "clean", "turn030", "turn060", "turn090", "turn120", "turn150", "eat2", "eat4", "eat6"];
 /** How many are fetched and unpacked at once: more would only make them wait for each other, and the page for all of them. */
 const AT_ONCE = 4;
 /** Dots, the small one, the sharp one. */
@@ -61,14 +61,14 @@ export class Film {
   private pair(m: Moment, nudge: number): { a: Pic; ra: number; b: Pic | null; rb: number; k: number } | null {
     const angle = m.angle + nudge, near = (want: number) => {
       for (let d = 0; d <= 180; d += STEP) for (const x of [want - d, want + d]) {
-        const p = x === 0 ? this.pic("rest") : x === 180 ? this.pic("turned") : x > 0 && x < 180 ? this.pic(`t${String(x).padStart(3, "0")}`) : null;
+        const p = x === 0 ? this.pic("rest") : x === 180 ? this.pic("turned") : x > 0 && x < 180 ? this.pic(`turn${String(x).padStart(3, "0")}`) : null;
         if (p) return { p, at: x };
       }
       return null;
     };
     if (m.eaten > 0) {
       const n = m.eaten / BITE, i = Math.floor(n), k = smooth(Math.min(1, (n - i) / 0.35));      // a bite, then a rest
-      const of = (j: number) => (j <= 0 ? near(180)?.p : j * BITE >= 8 ? this.pic("clean") : this.pic(`e${j * BITE}`)) ?? null;
+      const of = (j: number) => (j <= 0 ? near(180)?.p : j * BITE >= 8 ? this.pic("clean") : this.pic(`eat${j * BITE}`)) ?? null;
       const a = of(i) ?? near(180)?.p ?? null;
       return a ? { a, ra: 0, b: of(i + 1), rb: 0, k } : null;
     }

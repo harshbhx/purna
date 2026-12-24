@@ -35,9 +35,9 @@ function server(given: Partial<Record<string, () => Response>> = {}) {
 /** From the first screen or a flower to the next flower, with this many found. */
 async function play(found: number) {
   await click(stage() === "intro" ? "play-start" : "play-again");
+  if (id("play-skip")) await click("play-skip");                        // a check shows the rule every time
   for (const lamp of within(id("play-table")!).getAllByRole("button", { name: "Whole" }).slice(0, found)) await act(async () => { fireEvent.click(lamp); });
-  await click("play-pause");
-  await click("play-finish");
+  if (id("play-done")) await click("play-done"); else { await click("play-pause"); await click("play-finish"); }
   await waitFor(() => expect(stage()).toBe("feel"));
   await click("comfort-fine");
 }
@@ -155,13 +155,40 @@ describe("whose round it was", () => {
   it("a try leaves the round before it, which is asked about next", async () => {
     const came = await known();
     await play(1);
+    const said = text("result-h");
+    expect(id("save-when")).toBeNull();
     await play(2);
+    expect(text("result-h")).not.toBe(said);
     const [his] = played().slice(1);
     await click("save-not");
-    expect([text("save-h"), id("save-also"), text("save-whose")]).toEqual(["One round isn’t saved yet.", null, "Was this Ramesh’s round?"]);
-    expect(document.activeElement!.id).toBe("save-h");
+    // The page turns to it, and says when it was: what's asked about is what's shown.
+    expect([text("result-h"), id("save-also"), text("save-whose")]).toEqual([said, null, "Was this Ramesh’s round?"]);
+    expect(text("save-when")).toMatch(/^Today, \d/);
+    expect(document.activeElement!.id).toBe("result-h");
     await save();
     expect(came.slice(1)).toEqual([["POST /me/import", his.sessionId]]);
+  });
+
+  it("a check the therapist asked for is still to be done after somebody else tried it, even two rounds later", async () => {
+    await known({ plan: { ...plan, check: true } });
+    expect(document.querySelector("h1")!.textContent).toBe("Time for a check.");
+    await play(1);
+    expect(played()[0].settings.check).toBe("A");
+    expect(text("play-again")).toBe("Play a usual round instead");
+    await click("save-not");
+    expect(text("play-again")).toBe("Start the check");
+    await click("play-again");
+    expect([stage(), document.querySelector("h1")!.textContent, text("play-chosen")]).toEqual(["intro", "Time for a check.", "Your therapist asked for this check. Play a usual round instead"]);
+    // And when a usual round came after it, and both were tries.
+    await play(1);
+    await click("play-again");
+    await play(1);
+    expect(played().map((s) => s.settings.check ?? null)).toEqual([null, "A"]);
+    await click("save-not");
+    expect(text("play-again")).not.toBe("Start the check");
+    await click("save-not");
+    await click("play-again");
+    expect([stage(), text("play-chosen")]).toEqual(["intro", "Your therapist asked for this check. Play a usual round instead"]);
   });
 
   it("the ones before it can be left out, and aren't asked about again", async () => {

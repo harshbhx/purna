@@ -60,7 +60,7 @@ const ink = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 
 class Chip implements Painter {
   private program: WebGLProgram; private at: Record<string, WebGLUniformLocation | null> = {};
   private petals: Pic; private queue: { b: ImageBitmap; texture: WebGLTexture; row: number; ready: (p: Pic) => void }[] = [];
-  private raf = 0; private ratio = 1; private h = 0; private w = 0; private bound: (WebGLTexture | null)[] = [null, null]; private all = new Set<WebGLTexture>();
+  private raf = 0; private ratio = 1; private h = 0; private w = 0; private bound: (WebGLTexture | null)[] = [null, null]; private all = new Set<WebGLTexture>(); private fresh: WebGLTexture[] = [];
 
   constructor(private canvas: HTMLCanvasElement, private gl: WebGL2RenderingContext) {
     const program = (this.program = gl.createProgram()!);
@@ -125,13 +125,11 @@ class Chip implements Painter {
       queue.shift();
       const wide = one.b.width;
       one.b.close();
-      // Drawn once where nobody sees it: a chip does the last of the work on a picture when it's first used, and that shouldn't
-      // be in the middle of a scroll.
-      if (this.w) this.quad("picture", -4, -4, 2, 2, 0);
+      this.fresh.push(one.texture);
       one.ready({ wide, texture: one.texture });
     }
   }
-  drop(p: Pic) { this.bound = [null, null]; if (p.texture) { this.all.delete(p.texture); this.gl.deleteTexture(p.texture); } }
+  drop(p: Pic) { this.bound = [null, null]; if (p.texture) { this.fresh = this.fresh.filter((t) => t !== p.texture); this.all.delete(p.texture); this.gl.deleteTexture(p.texture); } }
 
   begin(w: number, h: number, ratio: number) {
     const { gl, canvas } = this, W = Math.round(w * ratio), H = Math.round(h * ratio);
@@ -141,6 +139,10 @@ class Chip implements Painter {
     const [r, g, b] = ink(MARIGOLD);
     gl.clearColor(r, g, b, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    // Drawn once where nobody sees it: a chip does the last of the work on a picture when it's first used, and that shouldn't be
+    // in the middle of a scroll. Only ever inside a frame: whatever is drawn between two frames is shown by itself, and the
+    // plate would be gone for an instant.
+    for (const t of this.fresh.splice(0)) { this.bind(0, t); this.quad("picture", -4, -4, 2, 2, 0); }
   }
   private quad(kind: keyof typeof PAINT, x: number, y: number, w: number, h: number, alpha: number, px = 0, py = 0, spin = 0) {
     const { gl, at, ratio: s } = this;

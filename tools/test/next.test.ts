@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { briefOf, chooseNext, HINT_DELAYS, PRESET_ORDER, SessionBrief, suggestNext } from "../../Assets/Scripts/Core/Next";
 import { runPlayer } from "./bench";
 import { PurnaEngine } from "../../Assets/Scripts/Core/PurnaEngine";
+import type { Preset } from "../../Assets/Scripts/Core/PurnaTypes";
 
 const b = (over: Partial<SessionBrief> = {}): SessionBrief => ({
   preset: "standard", hintDelayS: 6, leftHits: 6, leftTotal: 6, rightHits: 6, rightTotal: 6, hints: 0, ...over,
@@ -43,7 +44,7 @@ describe("suggestNext", () => {
     expect(suggestNext([b(), b({ rightHits: 5 })]).change).toBe("same");
   });
 
-  it("steps down after a hard session: under half the left found and 3 or more hints", () => {
+  it("steps down after a hard session: under half the left found and 2 or more hints", () => {
     expect(suggestNext([struggle({ preset: "hard" })])).toMatchObject({ preset: "standard", change: "easier" });
     expect(suggestNext([struggle()]).reason).toBe("Last time was hard work. Try Easy.");
     expect(suggestNext([struggle({ preset: "easy", hintDelayS: 6 })])).toMatchObject({ preset: "easy", hintDelayS: 4, change: "easier" });
@@ -51,8 +52,25 @@ describe("suggestNext", () => {
   });
 
   it("doesn't call a session hard on misses alone or hints alone", () => {
-    expect(suggestNext([b({ leftHits: 2, hints: 2 })]).change).toBe("same");
+    expect(suggestNext([b({ leftHits: 2, hints: 1 })]).change).toBe("same");
     expect(suggestNext([b({ leftHits: 3, hints: 5 })]).change).toBe("same");
+  });
+
+  it("calls it hard when somebody finds the right side and then nothing more: a whole round like that has two hints and no more", () => {
+    /** Finds one every `every` seconds, right side first and then `left` of them on the left, and searches on without a find until the round ends by itself. */
+    const stuck = (preset: Preset, hintDelayS: number, left: number, every: number) => {
+      const e = new PurnaEngine({ preset, hintDelayS, seed: 7, drift: false, far: false }), whole = e.items("near").filter((i) => i.kind === "whole");
+      const finds = [...whole.filter((i) => i.x > 0), ...whole.filter((i) => i.x < 0).slice(0, left)];
+      e.start(0);
+      let t = 0;
+      for (; e.phase === "near" && t < 400; t += 0.1) { e.tick(t, 0); if (finds.length && t >= (whole.length / 2 + left - finds.length + 1) * every) e.pinch(t, finds.shift()!.id, 0); }
+      return briefOf(e.report("2026-12-24T10:00:00.000Z", "stuck"));
+    };
+    for (const preset of ["standard", "hard", "dense"] as const) for (const left of [0, 1]) for (const every of [2, 4]) {
+      const round = stuck(preset, 6, left, every);
+      expect([preset, left, every, round.leftHits, round.hints]).toEqual([preset, left, every, left, 2]);
+      expect(suggestNext([round]), `${preset}, ${left} on the left, one every ${every} s`).toMatchObject({ change: "easier" });
+    }
   });
 
   it("snaps an odd stored hint delay to the nearest offered one", () => {

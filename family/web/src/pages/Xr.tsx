@@ -6,7 +6,7 @@
 // /xr?test tries the headset itself instead of anybody's search: five small steps in there, and what they came to out here,
 // for someone who has just unpacked one, or whose headset nobody at Purna has ever held.
 import { Glasses, SlidersHorizontal, Smartphone, Square, Stethoscope } from "lucide-react";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/purna/logo";
 import { Feel } from "@/components/purna/play/feel";
 import { HeadsetResult } from "@/components/purna/play/headset-result";
@@ -17,6 +17,7 @@ import { TableDock } from "@/components/purna/play/table-dock";
 import { FirstPicture } from "@/components/purna/table/first-picture";
 import { canDraw, LiveTable, SearchOnTable } from "@/components/purna/table/search-on-table";
 import type { XrHandle, XrMode, XrSet, XrStatus } from "@/components/purna/xr";
+import { Anew } from "@/components/site/anew";
 import { useSite } from "@/components/site/site";
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
@@ -30,9 +31,9 @@ import { checkBefore, tableNext } from "@/lib/checks";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
 import { PLAY } from "@/lib/play-text";
 import { addActive, readActive, recordOf, seedFromUrl, setTable } from "@/lib/round";
-import { readPlayed, savePlayed, toCard, unfelt } from "@/lib/session";
+import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
-import { leftOver, newSitting, playedInThere, sawSitting } from "@/lib/sitting";
+import { leftOver, newSitting, playedInThere, roundOff, roundOn, sawSitting, wentWithTheRound } from "@/lib/sitting";
 import { asksForCheck } from "@/lib/start";
 import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
@@ -73,12 +74,14 @@ export function Xr() {
   const [kept, setKept] = useState(readSettings), [sheet, setSheet] = useState(false);
   const family = useFamily(), [picked, setPicked] = useState<Picked>(() => (asksForCheck() ? "check" : null));
   const [stage, setStage] = useState<Stage>("start"), [opening, setOpening] = useState(false);
-  const [note, setNote] = useState<{ text: string; why?: string; room?: boolean; /** Only opening the page anew helps. */ anew?: boolean } | null>(null);
+  const [dropped] = useState(wentWithTheRound);                                // the browser dropped this page in the middle of a round
+  const [note, setNote] = useState<{ text: string; why?: string; room?: boolean; /** Only opening the page anew helps. */ anew?: boolean } | null>(() => (dropped ? { text: XR[lang].lost } : null));
   const [trying, setTrying] = useState(() => new URLSearchParams(location.search).has("test")), [report, setReport] = useState<HeadsetReport | null>(null);
   const [status, setStatus] = useState<XrStatus | null>(null);
   const [session, setSession] = useState<SessionJson | null>(null), [comfort, setComfort] = useState<Comfort | null>(null);
   const [again, setAgain] = useState(0), [live, setLive] = useState(canDraw), [card, setCard] = useState(false);
-  const [gone, setGone] = useState(false);                                     // the picture was lost in the round after the one that's shown
+  const [gone, setGone] = useState(dropped);                                   // the picture was lost in the round after the one that's shown
+  const [older, setOlder] = useState(false), [due, setDue] = useState(false);    // the one that's shown is from before; a check was somebody else's try, so it's still to be done
   const [shape] = useState(shapeNow);
   const handle = useRef<XrHandle | null>(null);
   /** Whoever watches this sitting along: the headset says what happens, and hears what they press. */
@@ -86,6 +89,8 @@ export function Xr() {
   /** The last round played: its engine, when it began, and its record. The headset asks for the next one long after this
    *  page last drew itself, so what it needs is kept here and never read from an old render. */
   const last = useRef<{ /** None when the page was loaded again since. */ e: PurnaEngine | null; startedAt: string; session: SessionJson; comfort: Comfort | null } | null>(null);
+  /** The round a therapist chose, once it's been played, and what they had asked for. */
+  const theirs = useRef<{ id: string; plan: Plan } | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
   // three.js and the headset view load only once this browser can use them, and before Start is pressed: a headset
   // session has to be asked for straight from the click.
@@ -128,14 +133,13 @@ export function Xr() {
     if (offered.current || (getKey() && !family.page && !waited && leftOver().length)) return;
     offered.current = true;
     const [s] = leftOver(family.page?.sessions);                   // the ones before it come along with its Save
-    if (!s) return;
-    last.current = { e: null, startedAt: s.startedAt, session: s, comfort: s.comfort ?? null };
-    setSession(s);
-    setComfort(s.comfort ?? null);
-    setStage(s.comfort && s.comfort !== "dizzy" ? "result" : "feel");
-  }, [family.page, waited]);
+    if (s) seeAgain(s);
+  }, [family.page, waited]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(roundOff, []);                                         // said once
+  // Rounds that this tab still has and no page, as on /play: a sitting that came to nothing doesn't take the one before it along.
+  const waits = useMemo(() => (stage === "start" && !trying ? unsaved(!!family.page) : []), [stage, trying, family.page]);
   useEffect(() => { if (stage === "result") sawSitting(); }, [stage]);
-  useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage]);
+  useEffect(() => { if (stage === "feel" || stage === "result" || stage === "report") document.getElementById(`${stage}-h`)?.focus({ preventScroll: true }); }, [stage, older && session?.sessionId]);
 
   /** The settings as they stand this moment, for the headset, which outlives many renders. */
   const latest = useRef({ kept, family, picked });
@@ -159,6 +163,7 @@ export function Xr() {
   }
   function deal(hold: boolean): PurnaEngine {
     const { check, plan, use, saved } = coming(), input = hold ? "dwell" as const : "pinch" as const;
+    roundOn();
     return check ? setTable(use, null, undefined, { input, check: tableNext(readPlayed(), saved) }) : setTable(use, plan, saved, { bisect: false, input, ...seedFromUrl() });
   }
   /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
@@ -172,6 +177,8 @@ export function Xr() {
     addActive(e.activeSeconds(at));
     savePlayed(s, false);
     playedInThere(s.sessionId);
+    roundOff();
+    if (asked) theirs.current = { id: s.sessionId, plan: asked };
     last.current = { e, startedAt, session: s, comfort: null };
     return s;
   }
@@ -195,6 +202,8 @@ export function Xr() {
     last.current = null;
     newSitting();
     setGone(false);
+    setOlder(false);
+    setDue(false);
     // Whether it's held in the hand is known for sure only once it's open: people tap there, and pinch in a headset.
     const words = (held: boolean) => xrWords(lang, site.table.names, held);
     const model = trying ? modelName() : null;
@@ -209,13 +218,14 @@ export function Xr() {
         set: nextSet, change: ({ learned, ...patch }) => change({ ...patch, ...(learned && !coming().check ? { practice: false } : {}) }),   // a check shows the rule every time
         deal, keep, felt, restDue: () => readActive() >= BREAK_AFTER_S, onStatus: setStatus, along,
         trying: model ? (m) => void model.then((name) => { setReport({ schema: "purna.headset.v1", at: new Date().toISOString(), browser: navigator.userAgent, model: name, can: can ?? { ar: false, vr: false }, ...m }); setStage("report"); }) : undefined,
-        onEnd: ({ cut, lost }) => {
+        onEnd: ({ cut, lost, done }) => {
           handle.current = null;
+          roundOff();
           setStatus(null);
           if (model) return;
           const l = last.current;
           setGone(!!lost);
-          if (!l) { setStage("start"); setNote({ text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
+          if (!l) { setStage("start"); setNote(done ? null : { text: lost ? x.lost : cut ? x.cut : x.closed }); return; }
           setSession(l.session);
           setComfort(l.comfort);
           // Asked inside already: straight to the flower. After "Dizzy" the page says what to do, before anything else.
@@ -230,6 +240,21 @@ export function Xr() {
       const { name, message } = err as Error, said = name === "NotAllowedError", shut = name === "AbortError", block = name === "NotSupportedError" && !!(as === "immersive-ar" ? can?.ar : can?.vr);
       setNote({ text: said ? x.refused : shut ? x.closed : block ? x.blocked : x.failed, why: said || shut ? undefined : message, room: as === "immersive-ar" && !!can?.vr });
     } finally { setOpening(false); }
+  }
+
+  /** The flower of a round that nobody has saved yet, once more, with its Save. */
+  function seeAgain(s: SessionJson) {
+    last.current = { e: null, startedAt: s.startedAt, session: s, comfort: s.comfort ?? null };
+    setOlder(true);
+    setSession(s);
+    setComfort(s.comfort ?? null);
+    setStage(s.comfort && s.comfort !== "dizzy" ? "result" : "feel");
+    window.scrollTo(0, 0);
+  }
+  /** It was somebody else's try: what the therapist asked for goes on waiting, and a check is still to be done. */
+  function tried(s: SessionJson) {
+    if (theirs.current?.id === s.sessionId) family.giveBack(theirs.current.plan);
+    if (s.settings.check) { setPicked("check"); setDue(true); }
   }
 
   function answered(c: Comfort) {
@@ -311,7 +336,7 @@ export function Xr() {
                     </div>
                   ) : <Button id="xr-start" size="xl" variant="flame" className="mt-7 min-w-44" disabled={opening || !here} onClick={() => void start()}>{trying ? <Stethoscope className="!size-6" /> : camera ? <Smartphone className="!size-6" /> : <Glasses className="!size-6" />}{opening ? x.opening : !here ? t.starting : trying ? test.start : x.start}</Button>}
                   {note && <Alert id="xr-note" variant="danger" className="mt-5 text-[16px]"><span>{note.text}{note.why && <span lang="en" className="mt-1 block text-[14px] opacity-80">{note.why}</span>}</span></Alert>}
-                  {note?.anew && <Button id="xr-anew" size="lg" variant="night" className="mt-4" onClick={() => location.reload()}>{site.offline.again}</Button>}
+                  {note?.anew && <Anew id="xr-anew" size="lg" variant="night" className="mt-4" />}
                   {note?.room && <Button id="xr-room" size="lg" variant="night" className="mt-4" disabled={opening} onClick={() => void start("immersive-vr")}>{x.tryRoom}</Button>}
                   {/* The test is for a headset nobody here has held. A phone shows by itself whether it works. */}
                   {ready && (!camera || trying) && (
@@ -328,6 +353,7 @@ export function Xr() {
                   )}
                   {ready && !trying && <ShareAlong own={along} lang={lang} open={card} onOpen={setCard} className="mt-5" />}
                   {ready && !trying && checking && <p id="play-beside" className="m-0 mt-5 text-[16px] leading-normal text-night-muted">{t.check.beside}</p>}
+                  {waits.length > 0 && <p id="xr-unsaved" className="m-0 mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] leading-normal"><span>{t.unsaved(waits.length)}</span><Button id="xr-last" variant="night" className="h-12" onClick={() => { setGone(false); seeAgain(waits[0]); }}>{t.see}</Button></p>}
                   <p id="xr-honest" className="m-0 mt-7 text-[16px] leading-normal text-night-muted">{x.testing}</p>
                   <p id="xr-care" className="m-0 mt-2.5 text-[16px] leading-normal text-night-muted">{camera ? t.care : x.notYet} <a href="/docs/safety">{t.careLink}</a></p>
                 </div>
@@ -359,8 +385,8 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "result" && session && (
-          <Result session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} onTried={family.giveBack} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
-            onAgain={() => { setStage("start"); if (here) void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
+            onAgain={() => { setStage("start"); if (here && !due) void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}
       </main>

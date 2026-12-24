@@ -2,7 +2,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { byeOf, CLOSED, LETTERS, LOST_MS, OWN, ROOM_MS, WATCH, WATCHERS, type TableSays } from "../web/src/lib/along";
+import { byeOf, CLOSED, LETTERS, LOST_MS, OWN, PING, PONG, ROOM_MS, SILENT, WATCH, WATCHERS, type TableSays } from "../web/src/lib/along";
 import { newRoom } from "../src/room";
 import { call, ORIGIN, sameMinute } from "./helpers";
 
@@ -21,7 +21,7 @@ async function line(path: string, from = ip(), headers: Record<string, string> =
   expect(r.status).toBe(101);
   const ws = r.webSocket!, got: unknown[] = [], closed = { code: 0 };
   let why = 0;
-  ws.addEventListener("message", (e) => { const bye = byeOf(e.data); if (bye) why = bye; else got.push(JSON.parse(e.data as string)); });
+  ws.addEventListener("message", (e) => { const bye = byeOf(e.data); if (bye) why = bye; else got.push(e.data === PONG ? PONG : JSON.parse(e.data as string)); });
   ws.addEventListener("close", (e) => { closed.code = e.code >= 4400 && why !== e.code ? -1 : e.code; });
   ws.accept();
   return { ws, got, closed, say: (m: unknown) => ws.send(typeof m === "string" ? m : JSON.stringify(m)) };
@@ -204,6 +204,19 @@ describe("The end of it", () => {
     expect(w.got[1]).toEqual({ k: "back" });
     expect(await runInDurableObject(stub(m), (_, s) => s.storage.getAlarm())).toBeGreaterThan(Date.now() + ROOM_MS - 60_000);
     expect(w.closed.code).toBe(0);
+  });
+  it("isn't what a line that went silent means: whoever gives it up comes back on another, and the room answers whether it's there", async () => {
+    const m = await make(), p = await play(m), w = await watch(m);
+    for (const l of [p, w]) { l.say(PING); await vi.waitFor(() => expect(l.got.at(-1)).toBe(PONG)); }
+    p.got.length = 0;
+    await evictDurableObject(stub(m));                             // asleep, it answers just the same
+    p.say(PING);
+    await vi.waitFor(() => expect(p.got).toEqual([PONG]));
+    p.ws.close(SILENT, "silent");
+    await vi.waitFor(() => expect(w.got.at(-1)).toEqual({ k: "away" }));
+    const again = await play(m);
+    expect(again.got[0]).toMatchObject({ k: "here", n: 1 });
+    await vi.waitFor(() => expect(w.got.at(-1)).toEqual({ k: "back" }));
   });
   it("comes after two hours, and after two minutes in which nobody came to play", async () => {
     const m = await make(), p = await play(m), w = await watch(m);

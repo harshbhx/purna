@@ -2,7 +2,7 @@
 // a watcher presses. The round never waits for any of this. With nobody watching nothing is sent, and when the line breaks
 // it's opened again behind the round's back.
 import type { PurnaEngine } from "../../../../Assets/Scripts/Core/PurnaEngine";
-import { asked, byeOf, CLOSED, hereOf, LOST_MS, sent, STRIPS, type Ask, type Now, type Said, type TableSays } from "./along";
+import { asked, BEAT_MS, byeOf, CLOSED, hereOf, LOST_MS, PING, PONG, sent, SILENT, STRIPS, type Ask, type Now, type Said, type TableSays } from "./along";
 import type { Side } from "../../../../Assets/Scripts/Core/PurnaTypes";
 
 /** `making`: asking for the letters. `on`: anybody with them can watch. `failed`: they never came. `over`: the room is gone. */
@@ -20,6 +20,7 @@ export class Own {
   /** The letters, once there are any, and how many watch right now. */
   room = ""; watching = 0;
   private key = ""; private ws: WebSocket | null = null; private again = 0; private lostAt = 0; private wait: ReturnType<typeof setTimeout> | undefined;
+  private beat: ReturnType<typeof setInterval> | undefined; private saidAt = 0; private unheard = 0;
   private e: PurnaEngine | null = null; private on: TableSays["on"] = "screen";
   private now: Now = "ready"; private t = 0; private x = 0; private sentX = 0; private sentAt = -1;
   private inFront: number[] = []; private seen = 0;
@@ -47,6 +48,7 @@ export class Own {
   /** Stops sharing: the letters are worth nothing from now on, and whoever watched is told. */
   close(): void {
     clearTimeout(this.wait);
+    clearInterval(this.beat);
     const ws = this.ws;
     this.ws = null;
     try { ws?.close(1000, "done"); } catch { /* it never opened */ }
@@ -58,9 +60,11 @@ export class Own {
   private connect(): void {
     const at = new URL(`/api/v1/along/${this.room}/own`, location.href), ws = new WebSocket(Object.assign(at, { protocol: at.protocol === "http:" ? "ws:" : "wss:" }).href);
     this.ws = ws;
-    ws.onopen = () => { ws.send(JSON.stringify({ k: "key", key: this.key })); };
+    ws.onopen = () => { ws.send(JSON.stringify({ k: "key", key: this.key })); if (ws === this.ws) this.keepUp(ws); };
     ws.onmessage = (ev) => {
       if (ws !== this.ws) return;
+      this.unheard = 0;
+      if (ev.data === PONG) return;
       const here = hereOf(ev.data), ask = here ? null : asked(ev.data), why = here || ask ? null : byeOf(ev.data);
       if (here) {
         this.again = this.lostAt = 0;
@@ -73,8 +77,21 @@ export class Own {
     };
     ws.onclose = (ev) => { if (ws === this.ws) this.closed(ev.code); };
   }
+  /** Every few seconds: is the room still there? And a word to whoever watches, if there was none meanwhile. A line that doesn't
+   *  answer twice is gone, though nobody has said so: a new one takes its place. */
+  private keepUp(ws: WebSocket): void {
+    clearInterval(this.beat);
+    this.unheard = 0;
+    this.beat = setInterval(() => {
+      if (this.unheard++ >= 2) { try { ws.close(SILENT, "silent"); } catch { /* it's gone */ } this.closed(SILENT); return; }
+      if (ws.readyState !== 1) return;
+      ws.send(PING);
+      if (Date.now() - this.saidAt >= BEAT_MS / 2) this.say({ k: "look", x: this.x });
+    }, BEAT_MS);
+  }
   private closed(code: number): void {
     this.ws = null;
+    clearInterval(this.beat);
     const had = this.watching, now = Date.now();
     this.watching = 0;
     this.lostAt ||= now;
@@ -84,7 +101,7 @@ export class Own {
     if (had) this.hooks.changed();
   }
   private become(s: Sharing): void { if (this.sharing !== s) { this.sharing = s; this.hooks.changed(); } }
-  private say(m: Said): void { if (this.watching && this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
+  private say(m: Said): void { if (this.watching && this.ws?.readyState === 1) { this.saidAt = Date.now(); this.ws.send(JSON.stringify(m)); } }
 
   // ---- what happens on the table. Each of these is cheap, and safe to call when nothing is shared.
 

@@ -175,8 +175,8 @@ describe("the therapist's first sentence", () => {
       line: "Finding more on the left at Easy: 58% in the first 3 rounds, 100% in the last 3.",
       why: "The later day came out higher in 20 of 28 comparisons. By chance alone that happens less than 1 time in 20. The latest round was at Standard, and only rounds played the same way are compared. It says nothing yet about daily life.",
     });
-    // Half of a harder table is less than they found at the start: nobody can say yet. The numbers are the first and the last three there were.
-    expect(answer([now(3), ...easy])).toEqual({ line: "No clear change on the left yet: 58% in the first 3 rounds, 79% in the last 3.", why: "Only rounds played the same way are compared, and there are fewer than 4 like the latest one yet." });
+    // Half of a harder table is less than they found at the start: nobody can say yet. And a share of one table beside a share of another says nothing.
+    expect(answer([now(3), ...easy])).toEqual({ line: "No clear change on the left yet.", why: "Only rounds played the same way are compared, and there are fewer than 4 like the latest one yet." });
   });
   it("doesn't compare across levels while there are too few at each", () => {
     const at = (preset: "easy" | "standard", ...found: number[]) => like(...found).map((s) => ({ ...s, sessionId: `${preset}${s.sessionId}`, settings: { ...s.settings, preset } }));

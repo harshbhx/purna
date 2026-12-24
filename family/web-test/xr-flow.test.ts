@@ -37,6 +37,10 @@ describe("a sitting", () => {
     for (const s of ["round", "learn", "feel", "flower", "dizzy", "done"] as Screen[]) expect(after(s, "move", mid), s).toBe(s);
     expect(after("place", "finish", { learn: false, theirs: false })).toBe("place");
   });
+  it("whoever changes their mind before the first round can stop there too", () => {
+    expect(walk("choose", ["finish"])).toBe("done");
+    expect(walk("choose", ["start", "finish"], { learn: true, theirs: false })).toBe("done");
+  });
   it("dizzy ends it: no flower and no other round", () => {
     expect(walk("feel", ["dizzy"])).toBe("dizzy");
     expect(walk("dizzy", ["again", "start", "on", "fine", "ok"])).toBe("dizzy");

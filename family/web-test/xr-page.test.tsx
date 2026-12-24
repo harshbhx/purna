@@ -432,6 +432,109 @@ describe("the /xr page, when the headset comes off", () => {
     });
   });
 
+  describe("and another sitting comes to nothing", () => {
+    const offered = () => document.getElementById("xr-unsaved")?.textContent;
+    /** The browser drops the page, and nothing on it gets to say or do anything any more. */
+    function dropped() { const was = Object.entries({ ...sessionStorage }); cleanup(); sessionStorage.clear(); for (const [k, v] of was) sessionStorage.setItem(k, v as string); }
+    /** A round, its flower on the page, and "Another round" pressed. */
+    async function twice() {
+      const o = await enter(), { kept } = play(o, 3, 0);
+      act(() => { o.felt("fine"); o.onEnd({ rounds: 1, cut: false }); });
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      headset.given = null;
+      return { kept, said: document.getElementById("result-h")!.textContent, again: () => fireEvent.click(document.getElementById("play-again")!) };
+    }
+    async function seen(said: string | null) {
+      fireEvent.click(document.getElementById("xr-last")!);
+      await waitFor(() => expect(document.getElementById("result-h")).toBe(document.activeElement));
+      expect(document.getElementById("result-h")!.textContent).toBe(said);
+      expect(document.getElementById("save-when")!.textContent).toMatch(/10:00/);
+      expect(document.getElementById("save-h")).toBeTruthy();
+    }
+
+    it("closed before the round began: the one before it is still there to save", async () => {
+      const { said, again } = await twice();
+      expect(offered()).toBeUndefined();
+      again();
+      await waitFor(() => expect(headset.given).toBeTruthy());
+      act(() => headset.given!.onEnd({ rounds: 0, cut: false }));
+      await waitFor(() => expect(offered()).toBe("One round isn’t saved yet.See how it went"));
+      expect(document.getElementById("xr-note")!.textContent).toBe(XR.en.closed);
+      await seen(said);
+    });
+
+    it("the headset didn't open, or they pressed Done in there: the same, and Done is nothing to warn about", async () => {
+      const { said, again } = await twice();
+      headset.fail = "no headset";
+      again();
+      await waitFor(() => expect(document.getElementById("xr-note")?.textContent).toContain("no headset"));
+      expect(offered()).toContain("One round isn’t saved yet.");
+      headset.fail = null;
+      fireEvent.click(await start());
+      await waitFor(() => expect(headset.given).toBeTruthy());
+      act(() => headset.given!.onEnd({ rounds: 0, cut: false, done: true }));
+      await waitFor(() => expect(offered()).toContain("One round isn’t saved yet."));
+      expect(document.getElementById("xr-note")).toBeNull();
+      await seen(said);
+    });
+
+    it("the browser dropped the page in the middle of the second round: it says that one is gone, and offers the first", async () => {
+      const { kept, said, again } = await twice();
+      again();
+      await waitFor(() => expect(headset.given).toBeTruthy());
+      act(() => { headset.given!.deal(false).start(100); });
+      dropped();
+      await open();
+      await start();
+      expect(document.getElementById("xr-note")!.textContent).toBe(XR.en.lost);
+      expect(offered()).toContain("One round isn’t saved yet.");
+      await seen(said);
+      expect(played().map((s) => s.sessionId)).toEqual([kept.sessionId]);
+      cleanup();
+      await open();
+      await start();
+      expect(document.getElementById("xr-note"), "said once").toBeNull();
+    });
+
+    it("dropped in the second round of one sitting: the first comes back by itself, and it says that the second is gone", async () => {
+      const o = await enter();
+      play(o, 3, 0);
+      act(() => { o.felt("fine"); o.deal(false).start(100); });
+      dropped();
+      await open();
+      await waitFor(() => expect(document.getElementById("result-h")).toBeTruthy());
+      expect(document.getElementById("xr-lost")!.textContent).toBe(XR.en.lost);
+    });
+  });
+
+  it("a check the therapist asked for is still to be done after somebody else tried it", async () => {
+    localStorage.setItem("purna.familyKey", "k".repeat(40));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ patient: { name: "Dad" }, sessions: [], shares: [], notes: [], plan: { preset: "standard", hintDelayS: 4, check: true, setAt: "2026-12-22T09:00:00.000Z" } }), { status: 200, headers: { "content-type": "application/json" } })));
+    fakeXr(["immersive-ar"]);
+    await open();
+    expect(await screen.findByRole("heading", { level: 1, name: "Time for a check." })).toBeTruthy();
+    fireEvent.click(await start());
+    await waitFor(() => expect(headset.given).toBeTruthy());
+    const o = headset.given!;
+    expect(o.set()).toMatchObject({ check: true, theirs: true });
+    play(o, 3, 0);
+    act(() => { o.felt("fine"); });
+    play(o, 3, 100);
+    act(() => { o.felt("fine"); o.onEnd({ rounds: 2, cut: false }); });
+    const button = () => document.getElementById("play-again")!.textContent;
+    await waitFor(() => expect(document.getElementById("save-not")).toBeTruthy());
+    expect(button()).toBe("Another round");
+    fireEvent.click(document.getElementById("save-not")!);             // the usual one first, then the check before it
+    await waitFor(() => expect(document.getElementById("save-when")).toBeTruthy());
+    expect(button()).toBe("Play a usual round instead");
+    fireEvent.click(document.getElementById("save-not")!);
+    await waitFor(() => expect(button()).toBe("Start the check"));
+    fireEvent.click(document.getElementById("play-again")!);
+    expect(await screen.findByRole("heading", { level: 1, name: "Time for a check." })).toBeTruthy();
+    expect(document.getElementById("play-chosen")!.textContent).toContain("Your therapist asked for this check.");
+    expect(o.set()).toMatchObject({ check: true, theirs: true });
+  });
+
   it("closed before anyone was asked: the page asks, once", async () => {
     const o = await enter();
     play(o, 1, 0);

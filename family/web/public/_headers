@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://purna.byharsh.cv wss://purna.dualmindlab.tech; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://purna.byharsh.cv wss://purna.tech wss://purna.dualmindlab.tech; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), xr-spatial-tracking=(self)
@@ -32,10 +32,16 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), xr-spatial-tracking=(self)
 
+# Pages with a key in their address, or somebody's rounds on them. "no-transform": nobody adds a script of theirs on the way, Cloudflare
+# included, whatever is switched on for the domain. They're small enough to go uncompressed, which is what else it means.
 /join
-  Cache-Control: no-store
+  Cache-Control: no-store, no-transform
 /doctor
-  Cache-Control: no-store
+  Cache-Control: no-store, no-transform
+/family
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/along
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 # What keeps a round working without the internet. Always asked for again, so a new one is found at once.
 /sw.js

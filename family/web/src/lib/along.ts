@@ -11,6 +11,13 @@ export const LENGTH = 6;
 export const WATCHERS = 5;
 /** A room lasts this long at most, and this long after the page that made it is gone without a word (ms). */
 export const ROOM_MS = 2 * 3600_000, LOST_MS = 2 * 60_000;
+/** A line can go silent without anybody being told, for minutes: wifi out of reach, a phone in a lift. So while somebody watches,
+ *  the page that plays says something at least every `BEAT_MS`, and whoever has heard nothing for `SILENT_MS` asks the room. It
+ *  answers by itself, without waking up for it (room.ts). No answer in `ANSWER_MS`, and it's one's own line that's gone (ms). */
+export const BEAT_MS = 5000, SILENT_MS = 12_000, ANSWER_MS = 4000;
+export const PING = "ping", PONG = "pong";
+/** What a page closes a line with that went silent, before it opens a new one. Never a goodbye: that would end the room. */
+export const SILENT = 4000;
 /** How much one message may hold (characters), and how many a second: from the page that plays, and from one that watches. */
 export const OWN = { size: 4096, often: 30 }, WATCH = { size: 64, often: 4 };
 /** Why the room closed a line. Browsers give a page these numbers, and nothing else about it. It says them out loud first

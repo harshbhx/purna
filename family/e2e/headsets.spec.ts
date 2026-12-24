@@ -56,12 +56,12 @@ async function toRound(page: Page, info: TestInfo, d: Device, more: Visit = {}) 
 }
 /** Before the first round they try it: the whole one stands on the side they notice, and once it's picked there's a button to go on. */
 async function tryIt(me: Person, side: "L" | "R" = "L", hand?: "left" | "right") {
-  const way = side === "R" ? -1 : 1, all = (await me.things()).filter((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5), at = async (to: 1 | -1) => { const it = all.find((t) => t.x * way * to > 4); if (!it) throw new Error(`nothing stands on ${to > 0 ? "the side they notice" : "the other side"}`); return me.onTable(it.x, 2.5, it.z); };
+  const way = side === "R" ? -1 : 1, asks = async () => (await me.words()).pills.filter((id) => id !== "finish"), all = (await me.things()).filter((t) => t.seen > 0.5 && Math.abs(t.lift) < 1.5), at = async (to: 1 | -1) => { const it = all.find((t) => t.x * way * to > 4); if (!it) throw new Error(`nothing stands on ${to > 0 ? "the side they notice" : "the other side"}`); return me.onTable(it.x, 2.5, it.z); };
   await me.press(await at(-1), hand);
   await me.run(1.3);
-  expect((await me.words()).pills, "after the broken one there's nothing to go on with yet").toEqual([]);
-  for (let i = 0; i < 3 && !(await me.words()).pills.includes("ok"); i++) { await me.press(await at(1), hand); await me.run(1.6); }
-  expect((await me.words()).pills, "after the whole one there's a button to go on").toEqual(["ok"]);
+  expect(await asks(), "after the broken one there's nothing to go on with yet").toEqual([]);
+  for (let i = 0; i < 3 && !(await asks()).includes("ok"); i++) { await me.press(await at(1), hand); await me.run(1.6); }
+  expect(await asks(), "after the whole one there's a button to go on").toEqual(["ok"]);
 }
 const lamp = (me: Person, it: Spot, up = 1.2) => me.onTable(it.x, up, it.u);
 /** How many are found, by what it says: in Hindi the whole number comes first, "8 में से 1 मिले". */
@@ -76,7 +76,7 @@ async function light(me: Person, it: Spot, how: "press" | "take" | "stare" = "pr
 async function ended(me: Person, info: TestInfo, all = false) { await me.says(SAYS.feel); if (all) info.annotations.push({ type: "round" }); }
 /** Everything on the shelf can be seen without moving the head, no two buttons touch, and the one to press first (`main`) is in the very middle. */
 async function fits(me: Person, main?: string) {
-  const shelf = await me.shelf(), on = (await me.words()).screen === "round" ? [] : await me.buttons();
+  const shelf = await me.shelf(), on = await me.onShelf();
   expect(await me.fills(shelf), "the shelf, as a share of what can be seen at once").toBeLessThanOrEqual(1);
   if (!on.length) return;
   const x = [0, 1, 2].map((i) => on[0].corners[1][i] - on[0].corners[0][i]), y = [0, 1, 2].map((i) => on[0].corners[3][i] - on[0].corners[0][i]), along = (p: number[], a: number[]) => (p[0] * a[0] + p[1] * a[1] + p[2] * a[2]) / Math.hypot(...a);
@@ -128,7 +128,9 @@ for (const d of DEVICES) test.describe(d.name, () => {
     await step("there are things to choose from, with Start over them", async () => {
       await me.says(SAYS.choose);
       await me.run(0.9);
-      expect((await me.words()).pills).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
+      const { pills } = await me.words();
+      expect(pills.filter((id) => id !== "finish")).toEqual(["start", "side", ...(seesRoom ? ["move"] : [])]);
+      if (points || phone) expect(pills.includes("finish"), "a way out before the first round: on the table, or on a phone the page's own").toBe(points);
       if (!phone) await me.picture("choose", (await me.shelf()).at);
       await me.picture("choose-things", await me.onTable(0, 0, 0));
     });

@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Course, Facing, leftShare, Pace, places } from "@/components/clinic/course";
+import { FirstLook } from "@/components/clinic/first-look";
 import { practiceOf } from "@/lib/checks";
 import { exampleToday, type ExampleClinic } from "@/lib/clinic";
 import type { SessionJson } from "@/lib/types";
@@ -113,5 +114,22 @@ describe("seconds to find one", () => {
     expect(screen.getByText("none found")).toBeTruthy();
     rerender(<Pace sessions={[]} />);
     expect(screen.queryByRole("img")).toBeNull();
+  });
+});
+
+describe("the two flowers at the top", () => {
+  const text = () => document.getElementById("first-look")!.textContent!;
+  it("stand for the start and for now only when both were played the same way; until then, the latest and how many more like it", () => {
+    const ten = papa.sessions.slice(0, 10), { rerender } = render(<FirstLook sessions={ten} />);
+    expect(text()).toContain("First 3 rounds");
+    const moved = (n: number) => ten.map((s, i) => (i < n ? { ...s, lensVersion: "0.1.0-webxr" } : s));
+    rerender(<FirstLook sessions={moved(1)} />);
+    expect(text()).toContain("The latest round");
+    expect(text()).toContain("3 more rounds like it, and the start can be compared with now");
+    rerender(<FirstLook sessions={moved(3)} />);
+    expect(text()).toContain("One more round like it, and the start can be compared with now");
+    expect(text()).not.toContain("First 3 rounds");
+    rerender(<FirstLook sessions={moved(4)} />);
+    expect(text()).toContain("First 2 rounds in a headset");
   });
 });

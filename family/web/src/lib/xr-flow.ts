@@ -1,7 +1,8 @@
 // The way through a sitting in the headset, from one screen to the next, with nothing drawn and nothing timed here:
 //   place -> choose -> (the first time: learn) -> round -> feel -> flower -> another round, or done
 // Opening the headset's menu during a round pauses it. Feeling dizzy ends the sitting. Their own table can be set down again
-// before a round and from its pause, and then it goes on from there.
+// before a round and from its pause, and then it goes on from there. Whoever changes their mind before the first round can stop
+// there as well: Finish leads out from the moment the table is set.
 // And through a test of the headset itself, which tries one part of Purna after another:
 //   place -> see -> reach -> stand -> hear -> well -> done
 
@@ -30,8 +31,8 @@ export function after(now: Screen, step: Step, is: Sitting): Screen {
   const begin: Screen = is.learn ? "learn" : "round";
   const ways: Record<Screen, Partial<Record<Step, Screen>>> = {
     place: { set: is.trying ? "see" : is.mid ? "paused" : "choose", finish: is.mid ? "feel" : undefined },
-    choose: { start: begin, move: "place" },
-    learn: { ok: "round" },
+    choose: { start: begin, move: "place", finish: "done" },
+    learn: { ok: "round", finish: "done" },
     round: { finish: "feel", over: "feel", menu: "paused" },
     paused: { on: "round", finish: "feel", move: "place" },
     feel: { fine: "flower", tired: "flower", dizzy: "dizzy" },

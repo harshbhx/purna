@@ -35,7 +35,7 @@ Purna is practice between your visits, for someone with spatial neglect you're a
 
 ## Choosing the next round
 
-Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with three or more hints, goes down one. After a Dense round that was too much, it goes back to the level from before. A tired round stays where it was, and a dizzy one goes back to Easy.
+Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with two or more hints, goes down one. After a Dense round that was too much, it goes back to the level from before. A tired round stays where it was, and a dizzy one goes back to Easy.
 
 You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) and whether it follows their pace, how the hint arrives, how loud the bell is, what they see at the end, and the side. Your choice is used once, for their next round. The family can still play the usual one.
 

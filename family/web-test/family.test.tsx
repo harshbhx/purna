@@ -355,11 +355,12 @@ describe("Whether it's changing", () => {
   const open = async (list: SessionJson[], lang = "en") => { cleanup(); setKey(KEY); localStorage.setItem("purna.lang", lang); history.replaceState(null, "", "/family#rounds"); fakeServer(() => meOf(list)); render(<SiteProvider><Family /></SiteProvider>); return (await waitFor(() => { const e = document.querySelector("#change, #of-four"); expect(e).not.toBeNull(); return e!; })).textContent!; };
   const up = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4].map((n): [number] => [n]);
 
-  it("never says more from the rounds before a headset came, and shows the last three there were", async () => {
+  it("never says more from the rounds before a headset came, nor sets their numbers beside the new ones", async () => {
     const headset = { lensVersion: "0.1.0-webxr" };
     expect(await open(rounds(...up))).toMatch(/^Finding more on the left than at the start\.4 of 12 in the first three rounds, 11 of 12 in the last three\./);
     const said = await open(rounds(...up, [0, headset], [1, headset], [0, headset]));
-    expect(said).toMatch(/^No clear change on the left yet\.4 of 12 in the first three rounds, 1 of 12 in the last three\./);
+    expect(said).toMatch(/^No clear change on the left yet\.Nani’s/);
+    expect(said).not.toMatch(/of 12/);
     expect(said).toContain("Only rounds played the same way are compared.");
   });
   it("says which rounds it counted, when the level has gone up since", async () => {
