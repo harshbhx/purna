@@ -104,7 +104,7 @@ describe("the numbers it gives", () => {
     expect(read("family/web/src/content/docs/privacy.md")).toMatch(/log of every request\. We've switched that off/);
     // Every line the server writes, and nothing in one that says who asked or what they sent.
     const lines = ["api.ts", "room.ts", "worker.ts", "cleanup.ts"].flatMap((f) => read(`family/src/${f}`).match(/console\.\w+\(.*/g) ?? []);
-    expect(lines).toHaveLength(4);
+    expect(lines).toHaveLength(5);
     for (const l of lines) expect(l).not.toMatch(/\bip\b|callerIp|headers|req\b|body|url/i);
   });
   it("a round's limits are the engine's", () => {

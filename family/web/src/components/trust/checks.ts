@@ -16,7 +16,7 @@ export const CHECKS: { when: string; b: string; list: { t: string; b: string; pr
   {
     when: "After every release, and once a day", b: "The same questions go to the site everyone uses. If the daily run fails, GitHub writes to Harsh.",
     list: [
-      { t: "Does it answer?", b: "Its health, its pages, and the headers that tell a browser what’s allowed.", proof: [[".github/workflows/live.yml", "Every page answers"], [".github/workflows/live.yml", "Security headers are in place"], [".github/workflows/live.yml", "GitHub sends an email"], [".github/workflows/live.yml", "schedule:"]] },
+      { t: "Does it answer?", b: "Its health, which asks the database, its pages, and the headers that tell a browser what’s allowed.", proof: [[".github/workflows/live.yml", "\"db\":\"ok\""], ["family/src/api.ts", "SELECT EXISTS (SELECT 1 FROM patients)"], [".github/workflows/live.yml", "Every page answers"], [".github/workflows/live.yml", "Security headers are in place"], [".github/workflows/live.yml", "GitHub sends an email"], [".github/workflows/live.yml", "schedule:"]] },
       { t: "Does a round work?", b: "A real browser plays one, as a phone and as a laptop. It sends nothing, so a test never lands among people’s rounds.", proof: [[".github/workflows/live.yml", "play a round, send nothing"], [".github/workflows/live.yml", "on: [phone, laptop]"]] },
     ],
   },

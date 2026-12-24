@@ -10,10 +10,18 @@ type J = Record<string, any>;
 const body = async (r: Response) => (await r.json()) as J;
 
 describe("health and routing", () => {
-  it("answers /health", async () => {
-    const r = await call("/api/v1/health");
-    expect(r.status).toBe(200);
-    expect(await body(r)).toMatchObject({ ok: true });
+  it("answers /health by asking the database: whether it's there, and whether anybody's page is in it", async () => {
+    const ask = async (more: object = {}) => { const r = await handleApi(new Request("https://purna.byharsh.cv/api/v1/health", { headers: { "cf-connecting-ip": "203.0.113.5" } }), { ...env, ...more } as unknown as Env); return [r.status, await body(r)]; };
+    const none = { DB: { prepare: () => env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients WHERE 0) AS pages") } };
+    expect(await ask(none)).toEqual([200, { ok: true, db: "empty", version: "1.0.0" }]);
+    await paired();
+    expect(await ask()).toEqual([200, { ok: true, db: "ok", version: "1.0.0" }]);
+    const wrote = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await ask({ DB: { prepare: () => env.DB.prepare("SELECT 1 FROM no_such_table") } })).toEqual([503, { ok: false, db: "down", version: "1.0.0" }]);
+    expect(wrote).toHaveBeenCalledOnce();
+    wrote.mockRestore();
+    // It also says when nobody can be told apart, because then every limit is off.
+    expect((await exports.default.fetch(new Request("https://purna.byharsh.cv/api/v1/health"))).status).toBe(403);
   });
 
   it("404s unknown API routes with a JSON error", async () => {
@@ -76,7 +84,7 @@ describe("POST /sessions (from the Lens)", () => {
   });
 
   it("answers only over HTTPS, except on the computer it's being worked on", async () => {
-    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`));
+    const at = (origin: string) => exports.default.fetch(new Request(`${origin}/api/v1/health`, { headers: { "cf-connecting-ip": "203.0.113.5" } }));
     expect((await at("http://purna.byharsh.cv")).status).toBe(403);
     expect((await body(await at("http://purna.byharsh.cv"))).error.code).toBe("https_only");
     expect((await at("https://purna.byharsh.cv")).status).toBe(200);

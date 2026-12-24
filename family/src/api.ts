@@ -612,6 +612,22 @@ async function openLine(req: Request, room: string, own: boolean, env: Env): Pro
   return env.ROOMS.getByName(room).fetch(req);
 }
 
+// ---------- health ----------
+
+/** Whether Purna can do its work: callers can be told apart (callerIp says no if not), and the database answers with its
+ *  tables in it. "empty": nobody has a page there. That's how it is on a computer it's being worked on, and on the live site
+ *  it would mean the wrong database. */
+async function health(req: Request, env: Env): Promise<Response> {
+  callerIp(req);
+  try {
+    const r = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM patients) AS pages").first<{ pages: number }>();
+    return json(200, { ok: true, db: r?.pages ? "ok" : "empty", version: API_VERSION });
+  } catch (e) {
+    console.error("purna-family database", e instanceof Error ? e.message : String(e));
+    return json(503, { ok: false, db: "down", version: API_VERSION });
+  }
+}
+
 // ---------- router ----------
 
 export async function handleApi(req: Request, env: Env): Promise<Response> {
@@ -623,7 +639,7 @@ export async function handleApi(req: Request, env: Env): Promise<Response> {
   try {
     // A key or a round never crosses the internet in the open. (A copy being worked on answers on this computer's own address.)
     if (url.protocol === "http:" && !LOCAL.test(url.hostname)) throw new HttpError(403, "https_only", "Purna only answers over HTTPS.");
-    if (path === "/api/v1/health" && m === "GET") return json(200, { ok: true, version: API_VERSION });
+    if (path === "/api/v1/health" && m === "GET") return await health(req, env);
     if (isSessions && m === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (isSessions && m === "POST") return await postSession(req, env);
     if (deviceNext && m === "GET") return await getDeviceNext(deviceNext[1], env);
