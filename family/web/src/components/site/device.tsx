@@ -18,7 +18,8 @@ export function Device({ kind, src, alt, className, eager = false }: { kind: key
           <img src={`/media/shots/${src}.webp`} alt={alt} width={s.w} height={s.h} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("block h-auto w-full", s.inner)} />
         </picture>
       </div>
-      {kind === "laptop" && <div aria-hidden="true" className="mx-[-5.5%] h-[13px] rounded-b-2xl bg-[linear-gradient(#cdbfe0,#a898bd)] dark:bg-[linear-gradient(#5b4675,#3b2a52)]"><div className="mx-auto h-[5px] w-[15%] rounded-b-lg bg-[#8b7aa3] dark:bg-[#2a1c3d]" /></div>}
+      {/* Its foot is wider than its screen. On a narrow page it stays inside the page's own margin of 20 px. */}
+      {kind === "laptop" && <div aria-hidden="true" className="mx-[max(-5.5%,-18px)] h-[13px] rounded-b-2xl bg-[linear-gradient(#cdbfe0,#a898bd)] md:mx-[-5.5%] dark:bg-[linear-gradient(#5b4675,#3b2a52)]"><div className="mx-auto h-[5px] w-[15%] rounded-b-lg bg-[#8b7aa3] dark:bg-[#2a1c3d]" /></div>}
     </div>
   );
 }
