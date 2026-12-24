@@ -2,7 +2,6 @@
 // the other, and what was said has to be true: nothing lost, nothing twice, and never "something went wrong on our side".
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { newSecret } from "../src/lib/crypto";
 import { call, deviceId, during, paired, request, session } from "./helpers";
 
 type J = Record<string, any>;
@@ -115,33 +114,6 @@ describe("a page that's deleted while something is on its way to it", () => {
 });
 
 describe("an answer that got lost", () => {
-  const show = async () => (await body(await call("/api/v1/sessions", { body: { deviceId: deviceId(), session: session() } })))!.pairCode as string;
-  const type = (code: string, key?: unknown, name = "Nani") => call("/api/v1/pair", { body: { code, name, key } });
-  it("to a code: the page that typed it asks again with the same key, and gets in. Nobody else does", async () => {
-    const code = await show(), key = newSecret(), made = await body(await type(code, key));
-    expect(made).toEqual({ familyKey: key, patient: { name: "Nani" } });
-    expect(await body(await type(code, key, "Naani"))).toEqual(made);
-    expect((await call("/api/v1/me", { auth: key })).status).toBe(200);
-    for (const other of [undefined, newSecret(), "", 7, null]) expect((await type(code, other)).status).toBe(409);
-  });
-  it("to a code, asked for again while the first is still on its way: one page, one key", async () => {
-    let at = 0;
-    for (;;) {
-      const code = await show(), key = newSecret(), r = await during(++at, () => request("/api/v1/pair", { body: { code, name: "Nani", key } }), () => type(code, key));
-      if (!r) break;
-      expect([await body(r.first), await body(r.second)], `before question ${at}`).toEqual(Array(2).fill({ familyKey: key, patient: { name: "Nani" } }));
-    }
-  });
-  it("a key that opens a page already never opens a second one", async () => {
-    const { key } = await paired("Papa"), code = await show();
-    expect((await type(code, key)).status).toBe(503);
-    expect((await body(await call("/api/v1/me", { auth: key })))!.patient.name).toBe("Papa");
-    expect((await type(code)).status).toBe(200);
-  });
-  it("a key that isn't one is passed over, and the page gets one from here", async () => {
-    for (const odd of ["short", "x".repeat(44), "é".repeat(43), { a: 1 }]) expect((await body(await type(await show(), odd)))!.familyKey).toMatch(/^[A-Za-z0-9_-]{43}$/);
-  });
-
   it("to a note: the same words again are the same note, and so is the word that it was taken back", async () => {
     const { key } = await paired(), a = await link(key), b = await link(key), say = (token: string, text: string) => call("/api/v1/doctor/notes", { auth: token, body: { text } });
     const first = await say(a.token, "Two rounds on Friday."), again = await say(a.token, "Two rounds on Friday."), { id } = (await body(first))!;
