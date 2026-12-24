@@ -30,7 +30,7 @@ describe("the film's pictures", () => {
   it("come a few at a time, in the order they're needed", async () => {
     void film.want(["rest"], 2);
     void film.want(PLATES, 2);
-    expect(asked).toEqual(["rest", "turned", "clean", "t030"]);
+    expect(asked).toEqual(["rest", "turned", "clean", "turn030"]);
     await arrive("rest");
     expect(film.ready).toBe(true);
     expect(changed).toBe(1);
@@ -54,12 +54,12 @@ describe("the film's pictures", () => {
     void film.want(["rest"], 2);
     await arrive("rest");
     expect(at(scrollForAngle(95))).toEqual(["rest 95 - 95 0.2"]);
-    void film.want(["t060"], 2);
-    await arrive("t060");
-    expect(at(scrollForAngle(95))).toEqual(["t060 35 - 35 0.2"]);
-    void film.want(["t090", "t120"], 2);
-    await arrive("t090", "t120");
-    expect(at(scrollForAngle(95))).toEqual(["t090 5 t120 -25 0.2"]);
+    void film.want(["turn060"], 2);
+    await arrive("turn060");
+    expect(at(scrollForAngle(95))).toEqual(["turn060 35 - 35 0.2"]);
+    void film.want(["turn090", "turn120"], 2);
+    await arrive("turn090", "turn120");
+    expect(at(scrollForAngle(95))).toEqual(["turn090 5 turn120 -25 0.2"]);
   });
 
   it("the home is never missing: a few dots of it are in the page's own script", async () => {
