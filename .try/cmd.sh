@@ -1,2 +1,2 @@
-# 4
-node .try/b.mjs
+# 1
+time node .try/home.mjs
