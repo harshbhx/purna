@@ -523,9 +523,9 @@ export function Play() {
       {(stage === "intro" || stage === "result") && (
         <header className="absolute inset-x-0 top-0 z-30">
           <div className="wrap flex h-[72px] items-center justify-between gap-4 md:h-[84px]">
-            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px]" /></a>
+            <a href="/" aria-label={site.nav.home} className="rounded-xl no-underline"><Logo tone="night" className="h-[34px] md:h-[38px] tiny:h-[26px]" /></a>
             <div className="flex items-center gap-3">
-              <Button id="play-settings" variant="night" onClick={() => setSheet(true)}><SlidersHorizontal />{t.settings}</Button>
+              <Button id="play-settings" variant="night" className="tiny:w-11 tiny:px-0" onClick={() => setSheet(true)}><SlidersHorizontal /><span className="tiny:sr-only">{t.settings}</span></Button>
               {/* The Start by the words is on the left of a wide screen, where someone who misses the left may never see it. Only for the eye: everyone else has that one. */}
               {stage === "intro" && set.side === "L" && <Button id="play-start-too" variant="flame" className="h-12 px-7 max-sm:hidden" aria-hidden="true" tabIndex={-1} onClick={begin}>{checking ? t.check.start : t.start}</Button>}
             </div>
@@ -588,14 +588,14 @@ export function Play() {
         {playing && (
           <>
             <h1 className="sr-only">{t.h[set.theme]}</h1>
-            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5", (!words || paused) && "opacity-0")}>
-              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38", set.large ? "text-[clamp(23px,2.6vw,31px)]" : "text-[clamp(19px,2vw,24px)]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
+            <p id="play-says" aria-live="assertive" className={cn("pointer-events-none absolute z-10 m-0 flex text-center", ended ? "inset-0 animate-[fade-in_.3s_ease-out] flex-col items-center justify-center gap-2 bg-[rgb(23_10_38/0.84)] px-6 tiny:px-3" : "inset-x-4 top-[78px] justify-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", (!words || paused) && "opacity-0")}>
+              {ended ? sentences(words).map((s) => <Fragment key={s}><span className="display text-[clamp(34px,5vw,56px)] leading-tight text-balance tiny:text-[26px]">{s}</span> </Fragment>) : words && <span className={cn("flex max-w-[34rem] items-center gap-2.5 rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5 tiny:leading-tight", set.large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{cue !== "none" && <Bell className="size-5 shrink-0 text-flame" aria-hidden="true" />}<span>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span></span>}
             </p>
             {!paused && !over && (
               <>
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
-                <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5", mirrored ? "left-4 sm:left-5" : "right-4 flex-row-reverse sm:right-5", "sideways:flex-col")}>
+                <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
                   {stage === "practice" ? !lit.size && <Button id="play-skip" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" onClick={startRound}>{t.skip}</Button>
                     : <Button id="play-pause" variant="night" size="lg" className="bg-[rgb(23_10_38/0.72)]" aria-keyshortcuts="P" onClick={togglePause}><Pause className="!size-5" />{t.pause}</Button>}
                   {stage === "task" && checking && <Button id="play-done" variant="flame" size="lg" className="-order-1" onClick={finish}>{t.check.done}</Button>}
@@ -610,7 +610,7 @@ export function Play() {
                   const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
                   return (
                     <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)}
-                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring", s === "L" ? "left-4 sm:left-5" : "right-4 sm:right-5", end && "opacity-35")}>
+                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
                   );
