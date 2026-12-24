@@ -13,6 +13,7 @@ import { forgetHere } from "@/lib/here";
 import { HERE, ownName } from "@/lib/own";
 import type { PlayText } from "@/lib/play-text";
 import { forgetPlayed, markSaved } from "@/lib/session";
+import { pageHere, type Goes } from "@/lib/in-a-row";
 import type { Me, SessionJson } from "@/lib/types";
 import { addRound as addTo, isAway, keepUnsent, letGo, makePage, pageToBe, sendUnsent, useUnsent, whereIs } from "@/lib/unsent";
 
@@ -22,12 +23,13 @@ const SWITCH = "switch [--flame:#2a1140] checked:before:!bg-white";
 /** `known`: the name on the family page this device has, when it's already been asked for. `also`: the rounds before this one
  *  that aren't saved yet; they go with it, unless the switch that `alsoSays` stands by is off. `onTried`: it wasn't a round of
  *  the person whose page it is. A daughter tries it on her father's phone, and his page and his therapist would take it for his.
- *  `when`: when it was played, for a round that isn't the one just over. `onSaved`: they're on a page, or wait here to go there. */
-export function SaveCard({ session, t, h = t.saveH, when, known, also = [], alsoSays, onTried, onSaved }: { session: SessionJson; t: PlayText; h?: string; when?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void; onSaved?: () => void }) {
+ *  `when`: when it was played, for a round that isn't the one just over. `onSaved`: they're on a page, or wait here to go there, and
+ *  which page that is. `goesOn`: a sitting can follow, and its rounds go there too (lib/in-a-row). */
+export function SaveCard({ session, t, h = t.saveH, when, known, also = [], alsoSays, onTried, onSaved, goesOn = false }: { session: SessionJson; t: PlayText; h?: string; when?: string; known?: string; also?: SessionJson[]; alsoSays?: string; onTried?: () => void; onSaved?: (to: Goes) => void; goesOn?: boolean }) {
   // "asking": there's a page on this device and its name is on the way. "away": it couldn't be reached just now.
   // "shut": the server doesn't know this device's key. That can be its own mistake, so a new page takes the place of that one only
   // when somebody says so. `at`: what opened the page this card speaks of.
-  const [page, setPage] = useState(() => goes(known)), at = useRef(here());
+  const [page, setPage] = useState(() => goes(known)), at = useRef(pageHere()), went = useRef<Goes | null>(null);
   const [typed, setTyped] = useState(""), [only, setOnly] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState<"no" | "room" | "part" | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -55,8 +57,9 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   useEffect(() => {
     if (kept === null || whereIs(session.sessionId) === "here") return;
     setKept(null);
-    if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); }
-    else if (kept) setSaved(kept);
+    if (whereIs(session.sessionId) === "refused") { markSaved(all.map((s) => s.sessionId), false); setFailed("no"); return; }
+    if (went.current && !went.current.key) { went.current = { ...went.current, key: pageHere() }; onSaved?.(went.current); }   // their page has been made meanwhile
+    if (kept) setSaved(kept);
     else void look().then((n) => setSaved(n ?? ""), () => setSaved(""));
   }, [kept, waiting]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -66,7 +69,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     if (!earlier) forgetPlayed(also.map((s) => s.sessionId));
   }
   const safe = saved !== null || kept !== null;
-  useEffect(() => { if (safe) onSaved?.(); }, [safe]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (safe && went.current) onSaved?.(went.current); }, [safe]); // eslint-disable-line react-hooks/exhaustive-deps
   function leaveOut() {
     forgetPlayed([session.sessionId]);
     setTried(true);
@@ -79,7 +82,7 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
     setBusy(true);
     setFailed(null);
     // Another page was opened on this device since, in another tab: say whose it is before a round goes there.
-    const now = here();
+    const now = pageHere();
     if (now !== at.current) {
       const next = goes();
       at.current = now;
@@ -115,14 +118,15 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
       for (const s of all.slice(1)) await addRound(s);
       if (left) letGo(all);                      // it wasn't closed after all, only put aside
       settled();
+      went.current = { key: to, name };
       setSaved(name);
     } catch (e) {
       if (page.is !== "none" && e instanceof ApiError && e.status === 401) setPage({ is: "shut", name: "" });
       // What waits here is tied to the key that's here, so it can't wait for a new page while there's an old one.
-      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent(all, name, to)) { settled(); setKept(name); }
+      else if (!only && isAway(e) && (page.is !== "none" || !now) && keepUnsent(all, name, to)) { settled(); went.current = { key: to, name }; setKept(name); }
       // A page on this device needs nothing but its own code. When that didn't come, only the page opened anew asks for it again.
       else setFailed(e instanceof ApiError && e.code === "no_room" ? "room" : (only || to === HERE) && isAway(e) ? "part" : "no");
-    } finally { window.removeEventListener("pagehide", leaving); at.current = here(); setBusy(false); }
+    } finally { window.removeEventListener("pagehide", leaving); at.current = pageHere(); setBusy(false); }
   }
 
   // What Save does is said before anything is typed or pressed. (The privacy page opens beside this one: the round is only in this tab
@@ -137,10 +141,11 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
       {saved !== null ? (
         <div role="status" className="flex flex-col items-start gap-4">
           <p className="m-0 flex items-center gap-2.5 text-[19px] font-semibold"><Check className="size-6 shrink-0" aria-hidden="true" strokeWidth={2.6} />{t.saved(saved)}</p>
+          {goesOn && <p id="save-next" className="m-0 text-[17px] leading-snug">{t.goAlong}</p>}
           <Button asChild size="lg"><a href="/family">{t.open}</a></Button>
         </div>
       ) : kept !== null ? (
-        <p id="save-kept" role="status" className="m-0 flex items-start gap-3 text-[19px] leading-normal font-semibold"><Clock className="mt-0.5 size-6 shrink-0" aria-hidden="true" strokeWidth={2.4} />{t.kept(kept)}</p>
+        <p id="save-kept" role="status" className="m-0 flex items-start gap-3 text-[19px] leading-normal font-semibold"><Clock className="mt-0.5 size-6 shrink-0" aria-hidden="true" strokeWidth={2.4} />{t.kept(kept)}{goesOn && ` ${t.goAlong}`}</p>
       ) : (
         <form onSubmit={save} className="flex flex-col gap-3.5">
           {fresh && (
@@ -178,13 +183,8 @@ export function SaveCard({ session, t, h = t.saveH, when, known, also = [], also
   );
 }
 
-/** What opens the page this device has: its key, or the word for a page of its own. None when there isn't one. */
-function here(): string | null {
-  const k = getKey();
-  return k && k !== HERE ? k : ownName() === null ? null : HERE;
-}
 /** Where a round goes, as far as that's known without asking. */
 function goes(known?: string): { is: "none" | "asking" | "known" | "away" | "shut"; name: string } {
-  const k = here(), name = known ?? (k === HERE ? ownName() : null);
+  const k = pageHere(), name = known ?? (k === HERE ? ownName() : null);
   return !k ? { is: "none", name: "" } : name ? { is: "known", name } : { is: "asking", name: "" };
 }

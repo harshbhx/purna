@@ -147,6 +147,12 @@ for (const scheme of ["light", "dark"] as const) {
         await page.locator("#play-finish").click();
         await expect(page.locator("#feel-h")).toBeVisible();
         await scan(page, `${view}: how it felt`);
+        await page.locator("#comfort-fine").click();
+        await page.locator("#play-again").click();
+        await page.locator("#play-pause").click();
+        await page.locator("#play-finish").click();
+        await expect(page.locator("#feel-found")).toBeVisible();
+        await scan(page, `${view}: between two rounds`);
         await page.locator("#comfort-dizzy").click();
         await scan(page, `${view}: feeling dizzy`);
         await page.locator("#play-see").click();

@@ -1,8 +1,11 @@
 // /play: a round in the browser, on the same engine the Lens runs (Assets/Scripts/Core). One thing on the screen at a
 // time: a real table, a Start button and what to put on the table; the first time, three to learn the rule; the round; how
-// it felt; then the round's flower, one petal for each one found, and your search on the same table from above. Everything a
-// therapist may want to change is in Settings, and nothing leaves the browser unless you press Save or let someone watch
-// along. With a family page on this device, the round a therapist chose there comes first, and the level goes on from the
+// it felt; then the round's flower, one petal for each one found, and your search on the same table from above. From "Another
+// round" on they follow each other: the flower and the question stand on one screen, and "Fine" sets the next table, until today's
+// ten minutes are done or somebody has had enough (lib/in-a-row).
+//
+// Everything a therapist may want to change is in Settings, and nothing leaves the browser unless you press Save or let someone
+// watch along. With a family page on this device, the round a therapist chose there comes first, and the level goes on from the
 // rounds saved there.
 //
 // /play?check, or a therapist who asked for one, makes it a check (Core/Check.ts): one of four fixed tables, no bell, and a
@@ -15,6 +18,7 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type Keyboard
 import { ShareAlong, WatchedSign } from "@/components/along/share";
 import { useOwn } from "@/components/along/use-own";
 import { useFollowing } from "@/components/purna/follow";
+import { Flower } from "@/components/brand/flower";
 import { Feel } from "@/components/purna/play/feel";
 import { HeadsetDoor } from "@/components/purna/headset-door";
 import { AloudSwitch, HearIt } from "@/components/purna/play/hear-it";
@@ -42,17 +46,19 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { mayFinish } from "@/lib/along";
 import { ALONG } from "@/lib/along-text";
 import { useBack } from "@/lib/back";
+import { flowerOf } from "@/lib/flower";
 import { LangContext, presetName } from "@/lib/i18n";
 import { REACH, yawFor } from "@/lib/look";
 import { keepWorking } from "@/lib/offline";
 import { OBJECTS } from "@/lib/objects";
 import { forCheck, keepSettings, readSettings, stepAfter, withPlan, type PlaySettings } from "@/lib/play-settings";
-import { nameOfItem, PLAY, sentences } from "@/lib/play-text";
+import { nameOfItem, PLAY, sentenceOf, sentences } from "@/lib/play-text";
 import { checkBefore, tableNext } from "@/lib/checks";
 import { addActive, pastDrift, readActive, recordOf, setTable } from "@/lib/round";
 import { lesson, shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { secondFinger } from "@/lib/second-finger";
-import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
+import { isKept, readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
+import { goAlong, slipBack, stillToGo, type Goes } from "@/lib/in-a-row";
 import { feelAloud, resultAloud } from "@/lib/spoken";
 import { asksForCheck } from "@/lib/start";
 import type { Plan, SessionJson } from "@/lib/types";
@@ -113,6 +119,9 @@ export function Play() {
   const [session, setSession] = useState<SessionJson | null>(null);
   const [comfort, setComfort] = useState<Comfort | null>(null);
   const [older, setOlder] = useState(false), [due, setDue] = useState(false);     // the round that's shown is from before; a check was somebody else's try, so it's still to be done
+  // Somebody pressed Another round, so they follow each other now; where they go by themselves, once it's been said whose they are; and
+  // "That's enough for today", pressed between two of them.
+  const [sitting, setSitting] = useState(false), goes = useRef<Goes | null>(null), [enoughToday, setEnoughToday] = useState(false);
   /** The round a therapist chose, once it's been played, and what they had asked for. */
   const asked = useRef<{ id: string; plan: Plan } | null>(null);
   const [place, setPlace] = useState<Overhead | null>(null);
@@ -141,6 +150,8 @@ export function Play() {
   const played = stage === "result" ? session?.settings : undefined, shown = { theme: played?.theme ?? set.theme, side: played?.side ?? set.side }, ob = OBJECTS[shown.theme], lamps = set.theme === "lamps";
   // Rounds that this tab still has and no page: after a reload, or Back from the flower, they can be seen and saved from here.
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
+  /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
+  const flows = sitting && !checking && set.neglect === "off";
   const isFirst = (s: string) => [t.first, t.firstOther, t.head.first, t.head.firstOther, t.check.first].includes(s);
 
   const change = (patch: Partial<PlaySettings>) => setKept((s) => {
@@ -276,13 +287,16 @@ export function Play() {
     if (last) aloud(last);
     setOver(true);
     // Everything found: a moment to see the last lamp catch before the question.
-    later(last ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...feelAloud(t)); });
+    later(last ? ENDED_MS : all ? 1400 : 200, () => { setStage("feel"); after(...(flows ? resultAloud(t, s) : []), ...feelAloud(t)); });
   }
 
   /** They say they're done, or leave from the pause. */
   const finish = () => { engine.current?.finish(now()); endRound(); };
   /** The first screen again. A round left from its pause isn't kept, and one the therapist chose goes on waiting. */
   function home() {
+    setSitting(false);
+    setEnoughToday(false);
+    goes.current = null;
     if (stage === "result") { if (!due) setPicked("practice"); } else if (stage === "task") { family.giveBack(); follow.dropped(); }
     voice().hush();
     clear(SHOW[shape], "intro");
@@ -505,14 +519,36 @@ export function Play() {
     savePlayed(s, true);
     setSession(s);
     setComfort(c);
+    if (flows) goAlong(s, goes.current, c === "dizzy");
     if (c === "dizzy") { aloud(t.dizzyB); return; }
-    aloud(...resultAloud(t, s), ...(c === "tired" ? [t.tiredB] : readActive() >= BREAK_AFTER_S ? [t.rest] : []));
+    if (c === "fine" && goesOn) { begin(); return; }
+    aloud(...(flows ? [] : resultAloud(t, s)), ...(c === "tired" ? [t.tiredB] : readActive() >= BREAK_AFTER_S ? [t.rest] : []));
+    setStage("result");
+  }
+  /** Another round, from the page after one: from here on they follow each other. */
+  function again() {
+    setSitting(true);
+    setEnoughToday(false);
+    begin();
+  }
+  /** Enough for today, between two rounds. It needs no reason, so how this one felt stays open. */
+  function stopHere() {
+    if (!session) return;
+    voice().hush();
+    goAlong(session, goes.current);
+    setEnoughToday(true);
+    setStage("result");
+  }
+  /** From the advice after "Dizzy": that was the answer, so the round goes where the others went. */
+  function see() {
+    if (session && flows) goAlong(session, goes.current);
     setStage("result");
   }
 
   /** Dizzy was a slip of the finger: the question once more. */
   function slipped() {
     if (!session) return;
+    if (flows) slipBack(session);
     setSession(unfelt(session));
     setComfort(null);
     aloud(...feelAloud(t));
@@ -551,7 +587,8 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = stage === "result" && !family.waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
+  const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions);           // there's room for another round today
+  const step = (stage === "result" || goesOn) && !family.waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   // The check before this one, played in this tab or saved on the family's page.
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
@@ -733,7 +770,14 @@ export function Play() {
           </>
         )}
 
-        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={() => setStage("result")} onSlip={slipped} />}
+        {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={felt} onSee={see} onSlip={slipped} next={goesOn ? t.again : undefined} onEnough={goesOn ? stopHere : undefined}
+          over={flows && session && (
+            <>
+              <div className="w-[clamp(88px,21svh,230px)] sideways:w-[40svh]"><Flower petals={flowerOf(session)} blooms={!calm} className="aspect-square" /></div>
+              <p id="feel-found" className="m-0 max-w-[30ch] text-[clamp(20px,2.2vw,26px)] leading-snug font-semibold text-balance">{sentenceOf(t, session)}</p>
+              {step && <p id="feel-step" className="m-0 -mt-2 text-[17px] text-night-muted">{step === "more" ? t.more : t.fewer}</p>}
+            </>
+          )} />}
 
         {stage === "check" && check && (
           <Over id="sound-check" lang="en">
@@ -752,7 +796,8 @@ export function Play() {
         )}
 
         {stage === "result" && session && (
-          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} calm={calm} onAgain={due ? home : checking ? practise : begin} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} calm={calm} onAgain={due ? home : checking ? practise : again} went={flows && !older && session && goes.current && isKept(session.sessionId) ? goes.current.name : undefined} done={enoughToday}
+            onKept={older || checking || set.neglect !== "off" ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
             note={set.neglect !== "off" && (

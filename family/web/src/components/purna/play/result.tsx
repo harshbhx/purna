@@ -6,7 +6,7 @@
 // A sitting is a few rounds: about ten minutes, on most days. So once it's kept, another round is the thing to press, with how much of
 // today's ten there has been, and right under it the way to stop, which needs no reason and asks when the next one is. After
 // "tired", or ten minutes, that question comes first. Nothing counts days in a row, and a first day may be one round.
-import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
+import { Check, ChevronRight, Clock, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
 import { Alert } from "@/components/ui/alert";
@@ -21,8 +21,10 @@ import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
+import type { Goes } from "@/lib/in-a-row";
 import { TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
+import { whereIs } from "@/lib/unsent";
 import { XR } from "@/lib/xr-text";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
 import { BackToList } from "@/components/clinic/back-to-list";
@@ -30,7 +32,7 @@ import { newcomer } from "@/lib/new-person";
 import { NextOne } from "./next-one";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, saved, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, older = false, due = false }: {
+export function Result({ session, comfort, step, lang, known, saved, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, onKept, went, done = false, older = false, due = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has, and the rounds saved there. */
   known?: string; saved?: SessionCard[]; calm: boolean; onAgain: () => void;
@@ -44,6 +46,12 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   onTried: (s: SessionJson) => void;
   /** Turns the page to a round before it, which is asked about next. */
   onSee: (s: SessionJson) => void;
+  /** Somebody has said whose round it is, and that's where it went: so do the next ones of this sitting (lib/in-a-row). */
+  onKept?: (to: Goes) => void;
+  /** The page this sitting's rounds have gone to by themselves since, by its name. */
+  went?: string;
+  /** "That's enough for today" was pressed between two rounds. */
+  done?: boolean;
   /** This one is from before, not the round that has just been played. */
   older?: boolean;
   /** A check was somebody else's try, so it's still to be done: that comes next. */
@@ -55,15 +63,16 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const none = n.leftHits + n.rightHits === 0;
   // The rounds before it that aren't saved yet go with it. When this one has nothing to keep, the card is about those alone, and
   // when it was somebody else's, the page turns to the one before it: what's asked about is always what's shown, or says when it was.
-  const [toKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return worthKeeping(session, !!known) ? [session, ...before] : before; });
+  const [toKeep] = useState(() => { const before = unsaved(!!known).filter((s) => s.sessionId !== session.sessionId); return !went && worthKeeping(session, !!known) ? [session, ...before] : before; });
   const [keep, ...also] = toKeep;
   const tried = () => { setKept(true); onTried(keep); if (also.length) onSee(also[0]); };
   // Until the card has done its work, it's the one thing to press.
-  const [kept, setKept] = useState(false), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
+  const [kept, setKept] = useState(!!went), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
   /** Somebody a therapist has just started with: their page is made on the therapist's own, not as a page of this device, and what's
    *  left of today, or tomorrow, isn't settled here. */
   const [fresh, setFresh] = useState(newcomer);
-  const [enough, setEnough] = useState(false), stop = enough || ten || comfort === "tired";
+  const waits = !!went && whereIs(session.sessionId) === "here";                          // no internet: they go oldest first, so this one is the last to leave
+  const [enough, setEnough] = useState(done), stop = enough || ten || comfort === "tired";
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(known ?? null)}\n${SITE}/play`)) === "saved"); };
   return (
@@ -88,8 +97,14 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
           {comfort === "dizzy" && <Alert variant="danger">{t.dizzyB}</Alert>}
           {ten && comfort !== "dizzy" && <Alert id="break-due">{t.rest}</Alert>}
           {note}
+          {went && !fresh && (
+            <div id="went" className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[19px]">
+              <p role="status" className="m-0 flex items-start gap-2.5 font-semibold">{waits ? <Clock className="mt-0.5 size-6 shrink-0" aria-hidden="true" strokeWidth={2.4} /> : <Check className="size-6 shrink-0 text-marigold" aria-hidden="true" strokeWidth={2.6} />}{waits ? t.kept(went) : t.saved(went)}</p>
+              <Button asChild size="lg" variant="night"><a href="/family">{t.open}</a></Button>
+            </div>
+          )}
           {fresh && <BackToList name={fresh.name} onNobody={() => setFresh(null)} />}
-          {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} onSaved={() => setKept(true)} />}
+          {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} goesOn={!!onKept && !stop} onSaved={(to) => { setKept(true); onKept?.(to); }} />}
           {stop && !fresh && comfort !== "dizzy" && <NextOne lang={lang} asked={enough} />}
           {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={stop || fresh || (keep && !kept) ? "night" : "flame"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
           {!stop && !fresh && comfort !== "dizzy" && (

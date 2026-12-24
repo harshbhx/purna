@@ -32,14 +32,14 @@ function server(given: Partial<Record<string, () => Response>> = {}) {
   });
   return came;
 }
-/** From the first screen or a flower to the next flower, with this many found. */
+/** From the first screen or a flower to the next flower, with this many found. After another round that's where the sitting ends. */
 async function play(found: number) {
   await click(stage() === "intro" ? "play-start" : "play-again");
   if (id("play-skip")) await click("play-skip");                        // a check shows the rule every time
   for (const lamp of within(id("play-table")!).getAllByRole("button", { name: "Whole" }).slice(0, found)) await act(async () => { fireEvent.click(lamp); });
   if (id("play-done")) await click("play-done"); else { await click("play-pause"); await click("play-finish"); }
   await waitFor(() => expect(stage()).toBe("feel"));
-  await click("comfort-fine");
+  await click(id("feel-enough") ? "feel-enough" : "comfort-fine");
 }
 async function save(name = "Ramesh") {
   if (id("save-name")) fireEvent.change(id("save-name")!, { target: { value: name } });
@@ -66,10 +66,9 @@ describe("rounds nobody has saved yet", () => {
     await save();
     expect(came).toEqual([["POST /sessions", third], ["POST /pair", undefined], ["POST /me/import", second], ["POST /me/import", first]]);
     came.length = 0;
-    await play(1);
-    expect(id("save-also")).toBeNull();
-    await save();
-    expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]);
+    await play(1);                                                      // and the one after it goes there by itself
+    expect([id("save"), id("went")!.textContent]).toEqual([null, "It’s on Ramesh’s page.Open the page"]);
+    await waitFor(() => expect(came.filter(([path]) => path !== "GET /me")).toEqual([["POST /me/import", played()[0].sessionId]]));
   });
 
   it("are still there after a reload or Back: the first screen says so, and one press shows the flower with its Save", async () => {
@@ -142,12 +141,16 @@ describe("whose round it was", () => {
     expect(came[1][0]).toBe("POST /me/import");
   });
 
-  it("isn't asked where the page is only being made: they've just typed the name", async () => {
+  it("isn't asked where the page is only being made, they've just typed the name, but once in every sitting after that", async () => {
     server();
     await open();
     await play(1);
     expect([id("save-whose"), id("save-not")]).toEqual([null, null]);
     await save();
+    await play(1);
+    expect(id("save-whose")).toBeNull();
+    cleanup();
+    await open();
     await play(1);
     expect(text("save-whose")).toBe("Was this Ramesh’s round?");
   });
