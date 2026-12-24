@@ -16,10 +16,10 @@ let page: AbortController;
 function open() {
   page?.abort();
   page = new AbortController();
-  const signal = page.signal, listen = Object.getPrototypeOf(window).addEventListener ?? EventTarget.prototype.addEventListener;
-  vi.spyOn(window, "addEventListener").mockImplementation((k: string, f: unknown, o?: unknown) => listen.call(window, k, f, { ...(typeof o === "object" ? o : { capture: !!o }), signal }));
+  const { signal } = page, listen = window.addEventListener.bind(window), spy = vi.spyOn(window, "addEventListener");
+  spy.mockImplementation((k: string, f: unknown, o?: unknown) => listen(k, f as EventListener, { ...(typeof o === "object" ? o : { capture: !!o }), signal }));
   new Function("location", script)({ href: "https://purna.byharsh.cv/play", origin: "https://purna.byharsh.cv", protocol: "https:", hostname: "purna.byharsh.cv", pathname: "/play", search: "", replace: vi.fn() });
-  vi.mocked(window.addEventListener).mockRestore();
+  spy.mockRestore();
 }
 /** What Android does: the browser is closed, and the tab comes back with its history alone. */
 const comesBack = () => { sessionStorage.clear(); open(); };
