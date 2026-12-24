@@ -3,9 +3,10 @@
 // that nobody plays on past it, and the card keeps the rounds before it too if nobody has saved those. The person who played
 // sees the flower first; the rest is for whoever sits with them.
 //
-// A sitting is a few rounds: about ten minutes, on most days. So once it's kept, another round is the thing to press, with how much of
-// today's ten there has been, and right under it the way to stop, which needs no reason and asks when the next one is. After
-// "tired", or ten minutes, that question comes first. Nothing counts days in a row, and a first day may be one round.
+// A sitting is a few rounds: about ten minutes, on most days, or what their therapist suggests (`amount`). So once it's kept, another
+// round is the thing to press, with how much of today's amount there has been, and right under it the way to stop, which needs no
+// reason and asks when the next one is. After "tired", or all of the amount, that question comes first. A rest is suggested after ten
+// minutes, whatever the amount. Nothing counts days in a row, and a first day may be one round.
 import { ChevronRight, Play as PlayIcon, RotateCcw, Send, Stethoscope } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { RoundFlower } from "@/components/brand/round-flower";
@@ -21,7 +22,7 @@ import { PLAY, sentenceOf } from "@/lib/play-text";
 import { readActive } from "@/lib/round";
 import { bisectWords, measures, readPlayed, toCard, unsaved, worthKeeping } from "@/lib/session";
 import { shareFlower } from "@/lib/share-flower";
-import { TEN, today } from "@/lib/ten-minutes";
+import { amountFor, TEN, today } from "@/lib/ten-minutes";
 import type { SessionCard, SessionJson } from "@/lib/types";
 import { XR } from "@/lib/xr-text";
 import type { Comfort } from "../../../../../../Assets/Scripts/Core/PurnaTypes";
@@ -30,10 +31,10 @@ import { newcomer } from "@/lib/new-person";
 import { NextOne } from "./next-one";
 import { SaveCard } from "./save-card";
 
-export function Result({ session, comfort, step, lang, known, saved, calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, older = false, due = false }: {
+export function Result({ session, comfort, step, lang, known, saved, amount = amountFor(), calm, onAgain, things, checkBefore, table, replay, missed, note, onTried, onSee, older = false, due = false }: {
   session: SessionJson; comfort: Comfort | null; step: "more" | "fewer" | null; lang: Lang;
   /** The name on the family page this device has, and the rounds saved there. */
-  known?: string; saved?: SessionCard[]; calm: boolean; onAgain: () => void;
+  known?: string; saved?: SessionCard[]; /** How much is suggested, and by whom. */ amount?: ReturnType<typeof amountFor>; calm: boolean; onAgain: () => void;
   /** What the next round's table can hold, to choose from. */
   things?: ReactNode;
   /** After a check: the one before it, null when there wasn't one. */
@@ -59,11 +60,12 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
   const [keep, ...also] = toKeep;
   const tried = () => { setKept(true); onTried(keep); if (also.length) onSee(also[0]); };
   // Until the card has done its work, it's the one thing to press.
-  const [kept, setKept] = useState(false), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN;
+  const [kept, setKept] = useState(false), [day] = useState(() => { const d = today([...readPlayed().map(toCard), ...(saved ?? [])]); return { ...d, minutes: Math.max(d.minutes, Math.floor(readActive() / 60)) }; }), ten = day.minutes >= TEN, all = day.minutes >= amount.minutes;
   /** Somebody a therapist has just started with: their page is made on the therapist's own, not as a page of this device, and what's
    *  left of today, or tomorrow, isn't settled here. */
   const [fresh, setFresh] = useState(newcomer);
-  const [enough, setEnough] = useState(false), stop = enough || ten || comfort === "tired";
+  const [enough, setEnough] = useState(false), stop = enough || all || comfort === "tired";
+  const minutes = amount.days ? t.minutesSet(day.minutes, amount.minutes, amount.days) : t.minutes(day.minutes);
   const [sent, setSent] = useState(false);
   const share = async () => { setSent((await shareFlower(petals, sentence, fmtDate(session.startedAt, { weekday: "long", day: "numeric", month: "long" }, lang), STRINGS[lang].round.notTest, `${t.shareLine(known ?? null)}\n${SITE}/play`)) === "saved"); };
   return (
@@ -90,14 +92,15 @@ export function Result({ session, comfort, step, lang, known, saved, calm, onAga
           {note}
           {fresh && <BackToList name={fresh.name} onNobody={() => setFresh(null)} />}
           {keep && !fresh && <SaveCard key={keep.sessionId} session={keep} t={t} h={keep !== session ? t.unsaved(toKeep.length) : none ? t.saveRound : undefined} known={known} when={older || keep !== session ? fmtWhen(keep.startedAt, lang) : undefined} also={also} alsoSays={XR[lang].also(also.length)} onTried={tried} onSaved={() => setKept(true)} />}
+          {all && amount.theirs && !older && comfort !== "dizzy" && <p id="play-done-today" className="m-0 text-[17px] leading-snug text-night-muted">{minutes}</p>}
           {stop && !fresh && comfort !== "dizzy" && <NextOne lang={lang} asked={enough} />}
           {comfort !== "dizzy" && <Button id="play-again" size="xl" variant={stop || fresh || (keep && !kept) ? "night" : "flame"} className="max-sm:w-full" onClick={onAgain}><RotateCcw className="!size-5" />{due ? t.check.start : checkBefore !== undefined ? t.check.usual : t.again}</Button>}
           {!stop && !fresh && comfort !== "dizzy" && (
             <div className="flex w-full flex-col items-start gap-4">
               {day.first ? <p id="play-today" className="m-0 text-[17px] text-night-muted">{t.firstDay}</p> : day.minutes > 0 && !older && (
                 <div id="play-today" className="w-full max-w-[360px]">
-                  <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-white/14"><div className="h-full rounded-full bg-marigold" style={{ width: `${(100 * day.minutes) / TEN}%` }} /></div>
-                  <p className="m-0 mt-2.5 text-[17px] leading-snug text-night-muted">{t.minutes(day.minutes)}</p>
+                  <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-white/14"><div className="h-full rounded-full bg-marigold" style={{ width: `${(100 * day.minutes) / amount.minutes}%` }} /></div>
+                  <p className="m-0 mt-2.5 text-[17px] leading-snug text-night-muted">{minutes}</p>
                 </div>
               )}
               <Button id="play-stop" size="lg" variant="night" className="max-sm:w-full" onClick={() => setEnough(true)}>{t.enough}</Button>

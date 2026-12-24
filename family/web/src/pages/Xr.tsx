@@ -35,6 +35,7 @@ import { readPlayed, savePlayed, toCard, unfelt, unsaved } from "@/lib/session";
 import { shapeNow, SHOW, SHOW_LIT } from "@/lib/show-table";
 import { leftOver, newSitting, playedInThere, roundOff, roundOn, sawSitting, wentWithTheRound } from "@/lib/sitting";
 import { asksForCheck } from "@/lib/start";
+import { amountFor } from "@/lib/ten-minutes";
 import { SITE } from "@/lib/facts";
 import type { Plan, SessionJson } from "@/lib/types";
 import { useFamily } from "@/lib/use-family";
@@ -59,7 +60,6 @@ const ASK_FOR = 1500;
 /** What the next one will be: what was picked here, or what the therapist asked for. A plan for the other kind waits. */
 type Picked = "check" | "practice" | null;
 const isCheck = (picked: Picked, plan: Plan | null) => (picked ? picked === "check" : !!plan?.check);
-const planFor = (check: boolean, plan: Plan | null) => (plan && !!plan.check === check ? plan : null);
 /** A button that reads as a link: another way to do the same thing. */
 const PLAIN = "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left text-link underline underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -96,7 +96,7 @@ export function Xr() {
   // session has to be asked for straight from the click.
   const runner = useRef<Promise<Runner> | null>(null);
   const { unlock, context } = useSounds(), { voice, talking } = useVoice(context, lang);
-  const checking = isCheck(picked, family.waiting), waiting = planFor(checking, family.waiting);
+  const checking = isCheck(picked, family.once), waiting = useMemo(() => family.next(checking), [family.turn, checking, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
   const own = withPlan(kept, stage === "start" ? waiting : family.playing), set = checking ? forCheck(own) : own;
   // Every Android phone offers a virtual room, for a cardboard viewer. Where that's all it has, it's a phone without a headset,
   // and the viewer is a link for the few who have one: to anybody else it's their screen split in two.
@@ -154,7 +154,7 @@ export function Xr() {
 
   /** What the next round will be played with: this device's settings, with the therapist's choices for it on top. */
   function coming() {
-    const { kept, family, picked } = latest.current, check = isCheck(picked, family.waiting), plan = planFor(check, family.waiting), use = withPlan(kept, plan);
+    const { kept, family, picked } = latest.current, check = isCheck(picked, family.once), plan = family.next(check), use = withPlan(kept, plan);
     return { check, plan, use: check ? forCheck(use) : use, saved: family.page?.sessions };
   }
   function nextSet(): XrSet {
@@ -169,9 +169,8 @@ export function Xr() {
   /** Keeps a round the moment it ends, inside the headset or with it. A round the therapist chose is used up by then. */
   function keep(e: PurnaEngine, startedAt: string, at: number): SessionJson {
     // The next round may be dealt before this page draws itself again. After a check, it's a usual one.
-    const { family } = latest.current, asked = planFor(!!e.settings.check, family.waiting);
-    if (asked || !family.waiting) family.take();
-    latest.current = { ...latest.current, picked: "practice", family: asked ? { ...family, waiting: null } : family };
+    const { family } = latest.current, asked = family.take(!!e.settings.check);
+    latest.current = { ...latest.current, picked: "practice" };
     setPicked("practice");
     const s = recordOf(e, startedAt, makeSessionId(Date.now(), Math.random()), "webxr");
     addActive(e.activeSeconds(at));
@@ -354,7 +353,7 @@ export function Xr() {
                   )}
                   {ready && !trying && (waiting || checking) && (
                     <p id="play-chosen" className="m-0 mt-5 text-[17px] leading-normal">
-                      {waiting && <>{checking ? t.check.asked : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
+                      {waiting && <>{checking ? t.check.asked : waiting.eased ? t.eased : t.chosen(presetName(waiting.preset, lang), waiting.hintDelayS)}{" "}</>}
                       <button id="play-usual" type="button" className={PLAIN} onClick={() => { if (checking) setPicked("practice"); else family.drop(); document.getElementById("xr-start")?.focus(); }}>{checking ? t.check.usual : t.usual}</button>
                     </p>
                   )}
@@ -393,7 +392,7 @@ export function Xr() {
         {stage === "feel" && <Feel t={t} comfort={comfort} onFelt={answered} onSee={() => setStage("result")} onSlip={slipped} />}
 
         {stage === "result" && session && (
-          <Result key={session.sessionId} session={session} comfort={comfort} step={waiting ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} calm={calm} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
+          <Result key={session.sessionId} session={session} comfort={comfort} step={waiting || family.once ? null : stepAfter(kept.level, readPlayed(), family.page?.sessions)} lang={lang} known={family.page?.patient.name} amount={amountFor(family.page)} calm={calm} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain} note={gone && <Alert id="xr-lost">{x.lost}</Alert>}
             onAgain={() => { setStage("start"); if (here && !due) void start(); }} missed={missed} replay={() => setAgain((n) => n + 1)}
             table={session.settings.feedback === "simple" ? null : <div id="xr-replay"><SearchOnTable session={session} playKey={again} className="rounded-3xl md:rounded-[40px]" /></div>} />
         )}

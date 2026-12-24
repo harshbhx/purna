@@ -1,33 +1,59 @@
-// The family page on this device, if there is one, for a round about to be played: its name, the rounds saved there, and
-// the round their therapist chose. That choice is for one round, so it's either waiting, being played, or gone.
-import { useEffect, useState } from "react";
+// The family page on this device, if there is one, for a round about to be played: its name, the rounds saved there, how much
+// practice is suggested, and what their therapist chose. A choice for one round is either waiting, being played, or gone. One that
+// stands is there for every round of practice, and comes after it.
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { api, getKey } from "./api";
+import { dizzySince } from "./follow";
+import { readHere } from "./here";
 import { newcomer } from "./new-person";
+import { recent } from "./play-settings";
+import { readPlayed } from "./session";
+import { feltLike } from "./standing";
 import type { Me, Plan } from "./types";
+import { readUnsent } from "./unsent";
+import { standingNow, UNWELL_MS } from "../../../../Assets/Scripts/Core/Next";
+
+/**
+ * The choice that stands, for a round of practice about to be played here, or null for Purna's own. The page has said what it knew when
+ * it was asked, at `asked`. This adds the rounds it can't know of: played in this tab, waiting to be sent, or never saved.
+ */
+export function standingHere(page: Me, asked: number, now = Date.now()): Plan | null {
+  if (!page.standing) return null;
+  const { aside, unwell, ...plan } = page.standing, key = getKey(), here = new Map([...readUnsent().filter((u) => u.auth === key).map((u) => u.session), ...readPlayed()].map((s) => [s.sessionId, s])), rounds = [...here.values()];
+  // This device's clock may be wrong. Whatever was played after the page was asked came after the choice on it, whatever the clock says.
+  const since = Math.min(Date.parse(plan.setAt), asked), at = (when?: string) => Date.parse(when ?? "") >= since;
+  const dizzy = !!aside || at(readHere().dizzy) || dizzySince(new Date(since).toISOString()) || rounds.some((s) => at(s.startedAt) && feltLike(s, "dizzy"));
+  return standingNow(plan, { dizzy, unwell: !!unwell || rounds.some((s) => now - Date.parse(s.startedAt) < UNWELL_MS && feltLike(s, "tired", "dizzy")) }, recent(rounds, page.sessions));
+}
 
 export function useFamily() {
-  const [page, setPage] = useState<Me | null>(null);
-  const [chosen, setChosen] = useState<{ plan: Plan; used: boolean } | null>(null);
+  const [turn, draw] = useReducer((n: number) => n + 1, 0);
+  // Read from here and not from the last drawing: a headset deals the next round before this page has drawn itself again.
+  const is = useRef<{ page: Me | null; asked: number; /** For one round, still waiting. */ once: Plan | null; playing: Plan | null; /** They'd rather have the usual rounds, this time. */ usual: boolean }>({ page: null, asked: 0, once: null, playing: null, usual: false });
+  const put = useCallback((x: Partial<typeof is.current>) => { is.current = { ...is.current, ...x }; draw(); }, []);
   useEffect(() => {
     const auth = newcomer() ? null : getKey();                     // somebody new at a therapist's isn't the family whose page is here
-    if (auth) api<Me>("/me", { auth }).then((me) => { setPage(me); if (me.plan) setChosen({ plan: me.plan, used: false }); }, () => { /* offline, or the page is gone: the usual round */ });
+    if (auth) api<Me>("/me", { auth }).then((me) => { put({ page: me, asked: Date.now(), once: me.plan && !me.plan.stands ? me.plan : null }); }, () => { /* offline, or the page is gone: the usual round */ });
     // Signed out in another tab, or another page opened there: a round isn't saved under this one's name any more.
-    const on = () => { if (getKey() !== auth) setPage(null); };
+    const on = () => { if (getKey() !== auth && is.current.page) put({ page: null }); };
     window.addEventListener("storage", on);
     window.addEventListener("pageshow", on);
     return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
-  }, []);
-  const waiting = chosen && !chosen.used ? chosen.plan : null;
+  }, [put]);
+  /** What the therapist chose for the next round, if it's a check or if it's practice. */
+  const next = useCallback((check: boolean): Plan | null => { const { page, asked, once, usual } = is.current; return once && !!once.check === check ? once : check || usual || !page ? null : standingHere(page, asked); }, []);
   return {
-    page, waiting,
+    page: is.current.page, next, /** Goes up whenever `next` may say something else. */ turn,
+    /** What they chose for one round, while it waits. A check comes first of all. */
+    once: is.current.once,
     /** The therapist's choice for the round now on the table. */
-    playing: chosen?.used ? chosen.plan : null,
-    /** Starts a round: a waiting choice becomes the one being played, and one already played is gone. */
-    take: () => setChosen(waiting && { plan: waiting, used: true }),
+    playing: is.current.playing,
+    /** Starts a round, and says what was chosen for it. A choice for one round is used up; one for the other kind goes on waiting. */
+    take: (check: boolean): Plan | null => { const plan = next(check); put({ playing: plan, ...(plan === is.current.once && { once: null }) }); return plan; },
     /** Its round was left before anything was kept, or was somebody else's try: it goes on waiting. `plan`: another round has
-     *  been played since, so this one says which it was. */
-    giveBack: (plan?: Plan) => setChosen((c) => (plan ? { plan, used: false } : c && { ...c, used: false })),
+     *  been played since, so this one says which it was. One that stands is always there. */
+    giveBack: (plan: Plan | null = is.current.playing) => put({ playing: null, ...(plan && !plan.stands && { once: plan }) }),
     /** Sets the choice aside, for the usual round. */
-    drop: () => setChosen(null),
+    drop: () => put(is.current.once ? { once: null } : { usual: true }),
   };
 }

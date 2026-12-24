@@ -60,7 +60,9 @@ function ThisWeek({ className }: { className?: string }) {
   const { days, count, before } = useMemo(() => weekOf(me.sessions.map((s) => s.startedAt)), [me.sessions]);
   const first = me.sessions.length === 1 && count === 1, never = !me.sessions.length;
   const line = never ? w.never : first ? w.first : count ? w.days(count) : before ? w.fresh : w.none;
-  const more = never ? w.neverB : count ? w.each : before ? w.before(before) : w.few;
+  const theirs = me.amount && t.amount(me.amount.minutes, me.amount.days);        // what the therapist suggests, in place of Purna's own words for how much
+  const more = never ? w.neverB : count ? w.each : before ? w.before(before) : theirs ? null : w.few;
+  const set = asked ? t.check.planned : me.plan ? (me.plan.eased ? t.planEased : (me.plan.stands ? t.planStands : t.planSet)(presetName(me.plan.preset, lang), me.plan.hintDelayS)) : me.standing?.aside ? t.planAside : null;
   const short = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "short" }).replace(/\.$/, ""), long = (d: Date) => d.toLocaleDateString(locale(lang), { weekday: "long" });
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
@@ -74,12 +76,12 @@ function ThisWeek({ className }: { className?: string }) {
               <h2 id="week-h" className="m-0 font-sans text-[19px] font-semibold tracking-normal text-night-muted">{w.h}</h2>
               <p id="week-line" className="display m-0 mt-2 text-[clamp(34px,4vw,56px)] leading-[1.02] text-balance">{line}</p>
             </div>
-            <p className="m-0 mt-4 max-w-[32ch] text-[18px] leading-normal text-night-muted lg:col-start-1 lg:row-start-2 lg:mt-1">{more}</p>
+            <p className="m-0 mt-4 max-w-[32ch] text-[18px] leading-normal text-night-muted lg:col-start-1 lg:row-start-2 lg:mt-1">{theirs && <b id="amount-note" className="mb-2 block font-semibold text-white">{theirs}</b>}{more}</p>
           </div>
           <div className="flex w-full flex-col items-start gap-4 lg:col-start-1 lg:row-start-3 lg:mt-5 lg:[&_a]:whitespace-nowrap">
-            {me.plan && (
+            {set && (
               <p id="plan-note" className="m-0 flex items-start gap-3 rounded-2xl bg-night-raised px-4 py-3 text-[17px] leading-snug">
-                <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{asked ? t.check.planned : t.planSet(presetName(me.plan.preset, lang), me.plan.hintDelayS)}
+                <Stethoscope aria-hidden="true" className="mt-0.5 size-[21px] shrink-0 text-marigold" />{set}
               </p>
             )}
             <Button asChild size="xl" className="max-sm:w-full"><a id="start-round" href={asked ? checkHref() : startHref()}>{asked ? t.check.start : t.start}</a></Button>

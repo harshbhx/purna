@@ -19,6 +19,8 @@ export interface Here {
   ask?: number[];
   /** When the therapist's notes were last looked at. */
   notesSeen?: string;
+  /** When the last round began that felt dizzy and that nobody has saved (lib/session.ts). */
+  dizzy?: string;
 }
 const owner = () => (getKey() ?? "").slice(0, 8);
 

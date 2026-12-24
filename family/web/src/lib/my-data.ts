@@ -40,8 +40,14 @@ export async function everyRound(me: Me, have: Map<string, SessionJson>, auth: s
   return out;
 }
 
-export const everything = (me: Me, noticed: NoticedDay[], sessions: SessionJson[], made = new Date()): string =>
-  JSON.stringify({ from: "Purna", made: made.toISOString(), name: me.patient.name, started: me.patient.createdAt ?? null, rounds: sessions, noticed, notesFromTherapist: me.notes, nextRound: me.plan ?? null }, null, 2) + "\n";
+export function everything(me: Me, noticed: NoticedDay[], sessions: SessionJson[], made = new Date()): string {
+  // What the therapist set, as they set it. Whether it's followed just now is worked out from the rounds again.
+  const { aside: _, unwell: _u, ...every } = me.standing ?? {};
+  return JSON.stringify({
+    from: "Purna", made: made.toISOString(), name: me.patient.name, started: me.patient.createdAt ?? null, rounds: sessions, noticed, notesFromTherapist: me.notes,
+    nextRound: me.plan?.stands ? null : me.plan ?? null, everyRound: me.standing ? every : null, amount: me.amount ?? null,
+  }, null, 2) + "\n";
+}
 
 /** Hands a file made here to the browser's downloads. */
 export function saveFile(name: string, type: string, content: string): void {

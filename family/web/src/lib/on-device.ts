@@ -3,19 +3,22 @@
 // The page is one entry and each round another, so saving a round writes that round alone. A page's rounds carry its own mark in
 // their names, so what belongs to one page is never taken for another's.
 import { HttpError } from "../../../src/lib/http";
-import { cleanPlan } from "../../../src/lib/plan";
+import { cleanAmount, cleanPlan } from "../../../src/lib/plan";
 import { LISTED } from "../../../src/lib/round";
 import { cleanName, cleanNote, cleanNoticed, NOTICED, validateSession } from "../../../src/lib/validate";
 import { ApiError, getKey, setKey } from "./api";
 import { HERE, ownName, PAGE } from "./own";
 import { toCard } from "./session";
-import type { DoctorData, Me, Note, NoticedDay, NoticedKind, Plan, SessionJson } from "./types";
+import { nextOf } from "./standing";
+import type { Amount, DoctorData, Me, Note, NoticedDay, NoticedKind, Plan, SessionJson } from "./types";
 
 type Obj = Record<string, unknown>;
 interface Own {
   name: string; createdAt: string; notes: Note[]; plan: Plan | null; noticed: Record<string, NoticedKind[]>;
   /** The therapist's last choice once a round has used it, and which: it waits again if that round is deleted. */
   used?: { by: string; plan: Plan };
+  /** What the therapist chose for every round, and how much they suggest. */
+  standing?: Plan; amount?: Amount;
   /** The mark in the names of its rounds. The first pages made here had none. */
   mark?: string;
   /** When it was opened from a file. Anyone can write one, so what came with it says where it's from. */
@@ -38,7 +41,7 @@ const byNewest = <T>(at: (x: T) => string) => (a: T, b: T) => Date.parse(at(b)) 
 function own(): Own {
   const v = JSON.parse(localStorage.getItem(PAGE) ?? "null") as Partial<Own> | null;
   if (!v || typeof v.name !== "string") return no(401, "no_page", "There's no page on this device.");
-  return { name: v.name, createdAt: v.createdAt ?? new Date().toISOString(), notes: v.notes ?? [], plan: v.plan ?? null, noticed: v.noticed ?? {}, used: v.used, mark: v.mark, copiedAt: v.copiedAt };
+  return { name: v.name, createdAt: v.createdAt ?? new Date().toISOString(), notes: v.notes ?? [], plan: v.plan ?? null, noticed: v.noticed ?? {}, used: v.used, standing: v.standing, amount: v.amount, mark: v.mark, copiedAt: v.copiedAt };
 }
 const keep = (o: Own) => localStorage.setItem(PAGE, JSON.stringify(o));
 const entries = (start: string) => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).filter((k) => k.startsWith(start));
@@ -60,13 +63,17 @@ function put(o: Own, all: SessionJson[] = []): void {
   } catch (e) { for (const k of wrote) localStorage.removeItem(k); throw e; }
 }
 
+/** What a therapist set: what comes next, what stands, and how much. */
+const set = (o: Own, all = rounds(o)) => ({ ...nextOf(o.plan, o.standing ?? null, all), amount: o.amount ?? null });
 /** Written on this device, so it can be taken back here. One that came with a copy wasn't. */
 const here = (n: Note) => !(n as { file?: boolean }).file;
 function routes(method: string, path: string, body: Obj): unknown {
   const o = own(), ask = `${method} ${path}`, ROUND = roundOf(o);
   switch (ask) {
-    case "GET /me":
-      return { patient: { name: o.name, createdAt: o.createdAt }, sessions: rounds(o).map(toCard), notes: o.notes, shares: [], ended: [], plan: o.plan, noticed: lately(o), copiedAt: o.copiedAt } satisfies Me;
+    case "GET /me": {
+      const all = rounds(o);
+      return { patient: { name: o.name, createdAt: o.createdAt }, sessions: all.map(toCard), notes: o.notes, shares: [], ended: [], ...set(o, all), noticed: lately(o), copiedAt: o.copiedAt } satisfies Me;
+    }
     case "POST /me/import": {
       const s = validateSession(body.session), k = ROUND + s.sessionId;
       if (localStorage.getItem(k) !== null) return { sessionId: s.sessionId, duplicate: true };
@@ -84,19 +91,34 @@ function routes(method: string, path: string, body: Obj): unknown {
       if (cleanName(body.confirm)?.toLowerCase() !== o.name.toLowerCase()) no(400, "confirm_mismatch", `Type "${o.name}" to confirm.`);
       forget();
       return null;
-    case "GET /doctor":
-      return { patient: { name: o.name }, expiresAt: NO_END, sessions: rounds(o), notes: o.notes, plan: o.plan, noticed: lately(o), copiedAt: o.copiedAt } satisfies DoctorData;
+    case "GET /doctor": {
+      const all = rounds(o);
+      return { patient: { name: o.name }, expiresAt: NO_END, sessions: all, notes: o.notes, ...set(o, all), noticed: lately(o), copiedAt: o.copiedAt } satisfies DoctorData;
+    }
     case "POST /doctor/notes": {
       const text = cleanNote(body.text) ?? no(400, "bad_note", "A note is 1 to 1000 characters."), note: Note = { id: newId("n"), text, createdAt: new Date().toISOString() };
       keep({ ...o, notes: [note, ...o.notes] });
       return { id: note.id, createdAt: note.createdAt };
     }
     case "POST /doctor/plan": {
-      const plan: Plan = { ...cleanPlan(body), setAt: new Date().toISOString() };
-      keep({ ...o, plan, used: undefined });
-      return { plan };
+      const { stands, ...choice } = cleanPlan(body), plan: Plan = { ...choice, setAt: new Date().toISOString() }, now: Own = stands ? { ...o, standing: plan } : { ...o, plan, used: undefined };
+      keep(now);
+      const { plan: next, standing } = set(now);
+      return { plan: next, standing };
     }
-    case "DELETE /doctor/plan": keep({ ...o, plan: null }); return null;
+    case "DELETE /doctor/plan": {
+      // Without a word, it's the one that comes next.
+      const now: Own = body.stands ?? !o.plan ? { ...o, standing: undefined } : { ...o, plan: null };
+      keep(now);
+      const { plan, standing } = set(now);
+      return { plan, standing };
+    }
+    case "PUT /doctor/amount": {
+      const amount: Amount = { ...cleanAmount(body), setAt: new Date().toISOString() };
+      keep({ ...o, amount });
+      return { amount };
+    }
+    case "DELETE /doctor/amount": keep({ ...o, amount: undefined }); return null;
   }
   const back = /^DELETE \/doctor\/notes\/(.+)$/.exec(ask);
   if (back) {
@@ -166,8 +188,10 @@ export function openCopy(text: string): string {
       if (typeof d?.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && kinds.length) noticed[d.day] = kinds;
     }
     const notes = list(c.notesFromTherapist).flatMap((n): Note[] => { const words = cleanNote(n?.text), at = date(n?.createdAt); return words && at ? [{ id: newId("n"), text: words, createdAt: at, file: true }] : []; }).sort(byNewest((n) => n.createdAt));
-    const next = c.nextRound as Obj | null, set = date(next?.setAt), plan: Plan | null = next && set ? { ...cleanPlan(next), setAt: set } : null;
-    put({ name, createdAt: date(c.started) ?? all.map((s) => s.startedAt).sort()[0] ?? new Date().toISOString(), notes, plan, noticed, copiedAt: new Date().toISOString() }, all);
+    // One that stands is kept without that word, because its place says so.
+    const choice = (v: unknown): Plan | null => { const p = v as Obj | null | undefined, at = date(p?.setAt), { stands: _, ...rest } = p ?? {}; return p && at ? { ...cleanPlan(rest), setAt: at } : null; };
+    const a = c.amount as Obj | null | undefined, since = date(a?.setAt), amount: Amount | undefined = a && since ? { ...cleanAmount(a), setAt: since } : undefined;
+    put({ name, createdAt: date(c.started) ?? all.map((s) => s.startedAt).sort()[0] ?? new Date().toISOString(), notes, plan: choice(c.nextRound), standing: choice(c.everyRound) ?? undefined, amount, noticed, copiedAt: new Date().toISOString() }, all);
     settle();
     return name;
   });
