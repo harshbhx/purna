@@ -65,8 +65,8 @@ export const family: Dict = {
   noticed: {
     h: { today: "Qu’avez-vous remarqué aujourd’hui ?", yesterday: "Qu’avez-vous remarqué hier ?" },
     when: { today: "Aujourd’hui", yesterday: "Hier", label: "Quel jour" },
-    b: "Touchez ce que vous avez vu. Le thérapeute le voit à côté des séances.", bNobody: "Touchez ce que vous avez vu. Quand vous partagerez cette page, le thérapeute le verra à côté des séances.",
-    own: "Ce sont vos propres notes, pas un test.",
+    b: "Touchez ce que vous avez vu. Purna n’envoie de message à personne. Le thérapeute ne le voit qu’en ouvrant votre page, alors si c’est important, appelez-le.", bNobody: "Touchez ce que vous avez vu. Purna n’envoie de message à personne. Quand vous partagerez cette page, le thérapeute ne le verra qu’en l’ouvrant, alors si c’est important, appelez-le.",
+    own: "Ce sont vos propres notes, pas un test.", pillsB: "Ne doublez pas la prochaine dose. Appelez le pharmacien ou le médecin aujourd’hui.",
     kinds: { plate: "De la nourriture laissée d’un côté", bumped: "Un choc, ou quelque chose de renversé", person: "Quelqu’un ou quelque chose d’oublié de ce côté", dressing: "Une manche ou la moitié du visage oubliée", reading: "Des mots sautés en lisant", pills: "Des médicaments oubliés", none: "Rien" },
     none: { today: "Rien aujourd’hui", yesterday: "Rien hier" },
     said: { saving: "Enregistrement…", saved: "Enregistré.", kept: "Gardé sur cet appareil pour l’instant. Ce sera envoyé quand la connexion reviendra.", refused: "Rien n’a été enregistré, tout est redevenu comme avant. Merci de réessayer.", example: "C’est un exemple : rien n’est enregistré." },
@@ -85,7 +85,7 @@ export const family: Dict = {
   newNote: "Un mot du thérapeute", allNotes: "Tous ses messages",
 
   check: {
-    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Laissez la personne le faire sans aide.", start: "Commencer un contrôle",
+    h: "Le contrôle", b: "Le même genre de table à chaque fois, et sans cloche, pour pouvoir comparer l’un avec le suivant. Restez à ses côtés, sans aider pour celui-ci.", start: "Commencer un contrôle",
     first: "Le bon moment pour le premier, c’est après quelques séances d’entraînement.", from: (day) => `Le prochain vaut la peine à partir du ${day}.`, due: "C’est le moment du prochain.",
     key: "Chaque point est une lampe entière, du bout gauche de la table au bout droit. Celles qui brillent ont été trouvées.",
     chance: "Un petit changement peut être dû au hasard. Personne ne sait encore de combien un contrôle varie tout seul.",
@@ -222,7 +222,7 @@ export const play: PlayText = {
   lede: "Allumez toutes les lampes entières et laissez les cassées. Regardez des deux côtés de la table.", ledeOther: "Touchez tout ce qui est entier et laissez le reste. Regardez des deux côtés de la table.",
   onTable: "Sur la table", sideH: "Quel côté est oublié ?", sideB: "Vous ne savez pas ? Laissez sur Gauche.", left: "Gauche", right: "Droite",
   start: "Commencer", starting: "La table se prépare…", sound: (s) => `Mettez le son si vous pouvez. Si ça bloque, une cloche sonne à ${side(s, "gauche", "droite")}.`,
-  care: "Vous vous entraînez après un AVC ? Demandez à quelqu’un de rester avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
+  care: "Après un AVC ? Demandez d’abord au thérapeute, et au médecin si vous avez déjà eu une crise d’épilepsie ou un malaise. Que quelqu’un reste avec vous.", careLink: "À lire d’abord (en anglais)", settings: "Réglages",
   chosen: (level, s) => `Votre thérapeute a choisi cette séance : niveau ${level.toLowerCase()}, avec un indice après ${s} secondes.`, usual: "Faire plutôt la séance habituelle",
   ask: "Un seul de ces objets est entier. Touchez-le.", no: "Là, il manque un morceau. Essayez-en un autre.", yes: "C’est ça. Maintenant, trouvez-les tous.", skip: "Passer",
   first: "Allumez toutes les lampes entières. Faites glisser pour regarder autour.", firstOther: "Touchez tout ce qui est entier. Faites glisser pour regarder autour.",

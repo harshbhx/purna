@@ -64,7 +64,9 @@ Purna doesn't watch for any of these, and a result can never rule a stroke in or
 >
 > **Pale or sweating?** Stop and stay with them. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number.
 
-At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice straight away, tells the therapist if the round is saved, and makes the next round an easy one. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
+At the end, Purna asks how it felt: **Fine, Tired or Dizzy**. Dizzy shows this advice straight away, and makes the next round an easy one. **Sudden** dizziness, especially with any of the signs above, is an emergency: call your emergency number.
+
+**Purna doesn't send anybody a message.** The therapist sees how a round felt, and what you noticed at home, only when they open your page. If it matters, call them.
 
 **If anyone has a seizure, loses awareness, or has eye or muscle twitching,** stop and call your emergency number. Help them to the floor and onto their side. Don't hold them down, and put nothing in their mouth. Don't use Purna again unless their doctor says it's safe.
 

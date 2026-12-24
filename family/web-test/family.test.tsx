@@ -121,6 +121,20 @@ describe("After the very first round", () => {
     expect(document.getElementById("noticed")!.textContent).toContain("When you share this page");
   });
 
+  it("says that nobody gets a message, and what to do when pills were missed", async () => {
+    fakeServer(() => meOf(roundsUntil(0, 1), { shares: [{ id: "sh_9", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 1e8).toISOString() }] }));
+    render(<Family />);
+    await opened();
+    const noticed = document.getElementById("noticed")!, tap = (kind: string) => press(noticed.querySelector(`[data-kind=${kind}]`)!);
+    await waitFor(() => expect(noticed.textContent).toContain("Purna doesn’t send anybody a message. The therapist sees it only when they open your page, so if it matters, call them."));
+    await tap("plate");
+    expect(document.getElementById("noticed-pills")).toBeNull();
+    await tap("pills");
+    expect(document.getElementById("noticed-pills")!.textContent).toBe("Don’t double the next dose. Call the pharmacist or the doctor today.");
+    await tap("pills");
+    expect(document.getElementById("noticed-pills")).toBeNull();
+  });
+
   it("the list ticks what's been done, and can be put away for good", async () => {
     fakeServer(() => meOf(roundsUntil(0, 1), { shares: [{ id: "sh_9", createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 1e8).toISOString() }] }));
     const { unmount } = render(<Family />);

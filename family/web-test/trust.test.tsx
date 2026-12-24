@@ -169,7 +169,8 @@ describe("the risks", () => {
     expect(PLAY_EN.dizzyB).toMatch(/signs of a stroke/);
     expect(PLAY_EN.dizzyB).toMatch(/emergency number/);
     expect(en.footer.emergency).toMatch(/emergency number/);
-    expect(PLAY_EN.care).toMatch(/sit with you/);
+    expect(PLAY_EN.care).toMatch(/Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout\. Have someone sit with you/);
+    for (const says of [EN.noticed.b, EN.noticed.bNobody]) expect(says).toMatch(/doesn’t send anybody a message.*only when they open (your page|it), so if it matters, call them/);
     expect(EN.notDiagnosis).toMatch(/not a diagnosis/);
     expect(EN.round.notTest).toBe("A round of practice, not a test.");
     expect(EN.rounds.why.all()).toMatch(/don’t mean it’s gone.*Driving and being alone are still for the doctor to decide/);

@@ -56,8 +56,8 @@ export const EN = {
   noticed: {
     h: { today: "What did you notice today?", yesterday: "What did you notice yesterday?" },
     when: { today: "Today", yesterday: "Yesterday", label: "Which day" },
-    b: "Tap anything you saw. The therapist sees it next to the rounds.", bNobody: "Tap anything you saw. When you share this page, the therapist sees it next to the rounds.",
-    own: "These are your own notes, not a test.",
+    b: "Tap anything you saw. Purna doesn’t send anybody a message. The therapist sees it only when they open your page, so if it matters, call them.", bNobody: "Tap anything you saw. Purna doesn’t send anybody a message. When you share this page, the therapist sees it only when they open it, so if it matters, call them.",
+    own: "These are your own notes, not a test.", pillsB: "Don’t double the next dose. Call the pharmacist or the doctor today.",
     kinds: { plate: "Left food on one side", bumped: "Bumped or knocked something", person: "Missed someone or something on that side", dressing: "Missed a sleeve or half the face", reading: "Missed words when reading", pills: "Missed pills", none: "Nothing" },
     none: { today: "Nothing today", yesterday: "Nothing yesterday" },
     said: { saving: "Saving…", saved: "Saved.", kept: "Kept on this device for now. It goes out when you’re back online.", refused: "That didn’t save, so it’s back the way it was. Please try again.", example: "This is an example, so it isn’t saved." },
@@ -77,7 +77,7 @@ export const EN = {
 
   // The check, on Today and under Rounds
   check: {
-    h: "The check", b: "The same kind of table every time, with no bell, so one can be laid beside the next. Let them do it by themselves.", start: "Start a check",
+    h: "The check", b: "The same kind of table every time, with no bell, so one can be laid beside the next. Stay with them, and don’t help with this one.", start: "Start a check",
     first: "A good moment for the first one is after a few rounds of practice.", from: (day: string) => `The next one is worth doing from ${day}.`, due: "It’s time for the next one.",
     key: "Each dot is a whole lamp, from the far left of the table to the far right. The bright ones were found.",
     chance: "A small change can be chance. Nobody knows yet how much a check moves by itself.",
@@ -198,7 +198,7 @@ export const PLAY_EN: PlayText = {
   lede: "Light every whole lamp and leave the broken ones. Look on both sides of the table.", ledeOther: "Tap every whole one and leave the rest. Look on both sides of the table.",
   onTable: "On the table", sideH: "Which side gets missed?", sideB: "Not sure? Leave it on Left.", left: "Left", right: "Right",
   start: "Start", starting: "Getting the table ready…", sound: (s) => `Turn the sound on if you can. If you’re stuck, a bell rings from the ${side(s, "left", "right")}.`,
-  care: "Practising after a stroke? Have someone sit with you.", careLink: "Read this first", settings: "Settings",
+  care: "Practising after a stroke? Ask your therapist first, and your doctor if you’ve ever had a fit or a blackout. Have someone sit with you.", careLink: "Read this first", settings: "Settings",
   chosen: (level, s) => `Your therapist chose this round: ${level}, with a hint after ${s} seconds.`, usual: "Play the usual round instead",
   ask: "One of these is whole. Tap it.", no: "That one has a piece missing. Try another one.", yes: "That’s it. Now find them all.", skip: "Skip",
   first: "Light every whole lamp. Drag to look around.", firstOther: "Tap every whole one. Drag to look around.",

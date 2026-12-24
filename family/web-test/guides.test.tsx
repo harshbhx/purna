@@ -51,6 +51,13 @@ describe("the guides", () => {
     expect(all(guide("practising-at-home"))).toMatch(/onto their side\. Don’t hold them down, and put nothing in their mouth/);
   });
 
+  it("keeps a hand near at a door, and says when to call again after a blow to the head", () => {
+    const doors = all(guide("doorways-and-wheelchairs"));
+    expect(doors).toMatch(/Stay on the side he misses, close enough to steady him\. Where two don’t fit, stand just behind that shoulder/);
+    expect(doors).toMatch(/Go ahead only if his physiotherapist says he’s steady without you/);
+    for (const id of ["doorways-and-wheelchairs", "a-safer-home"]) expect(all(guide(id)), id).toMatch(/Say if (he takes|they take) a blood thinner\. If (he gets|they get) sleepy, confused or sick, or (his|their) head hurts more, in the days after, call again/);
+  });
+
   it("puts what they may swallow first on both pages about eating, and says what to do when somebody chokes", () => {
     for (const id of ["meals-pills-and-reading", "eating-half-the-plate"]) {
       const g = guide(id), text = all(g);

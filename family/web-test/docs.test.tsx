@@ -36,6 +36,8 @@ describe("what the help pages say", () => {
     // The three signs the usual list leaves out, among the others and before "Time to call".
     const table = s.slice(s.indexOf("| Sign |"), s.indexOf("| **T**ime |"));
     for (const must of ["The worst headache they've ever had, out of nowhere", "Sudden numbness, a weak leg, or confusion", "They suddenly stop noticing one side"]) expect(table.includes(must), must).toBe(true);
+    expect(s).not.toMatch(/tells the therapist/);
+    expect(s.includes("Purna doesn't send anybody a message.")).toBe(true);
     for (const must of ["onto their side", "Don't hold them down, and put nothing in their mouth"]) expect(s.includes(must), must).toBe(true);
     for (const id of ["safety", "carers"]) expect(raw(id), id).toMatch(/[Pp]ale or sweating.*[Ss]top and stay with them\. If it hasn't passed in a few minutes, or they have chest pain or seem confused, call your emergency number/);
   });

@@ -78,7 +78,7 @@ A round of practice follows the person. The table is new every time, the level g
 - It's the same kind of table every time: twenty whole lamps among twenty broken ones, on one of four fixed tables. They're used in turn, so nobody learns one by heart.
 - There's no bell, no light and no level. The rule is shown first, every time.
 - It ends when they press **Done**, when everything is found, or after five minutes.
-- Let them do it by themselves. If you sit with them, don't help with this one.
+- Stay with them, and don't help with this one.
 
 So "4 of 10 on the left" and, two weeks later, "7 of 10 on the left" were asked the same question. Purna suggests the first check after four rounds and one every two weeks after that, which is our choice and not from a study. A therapist can ask for one at any time.
 

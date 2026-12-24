@@ -148,6 +148,7 @@ function Noticed({ className }: { className?: string }) {
           );
         })}
       </ul>
+      {on.indexOf("pills") >= 0 && <p id="noticed-pills" role="status" className="m-0 mt-4 rounded-2xl bg-danger-bg px-4 py-3 text-[17px] leading-snug text-danger">{n.pillsB}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button type="button" data-kind="none" aria-pressed={none} onClick={() => noticed.tap(day, "none")}
           className={cn("inline-flex min-h-[54px] cursor-pointer items-center gap-2.5 rounded-full border-[3px] bg-card px-6 text-[18px] font-semibold text-foreground outline-none transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring", none ? "border-marigold" : "border-transparent hover:border-petal-line")}>

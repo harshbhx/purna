@@ -22,7 +22,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "A seizure", level: 4, who: ["family"],
         how: "In one large review, [about 1 in 10 people](https://doaj.org/article/61eb6837ea194f9a896517436d04e9a0) developed epilepsy after a stroke. Flashing light can bring a seizure on in some people.",
         worst: "An injury, or a seizure that doesn’t stop.",
-        does: ["Nothing changes brightness more than three times a second, [the limit that protects people](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) whose seizures come from light. A hint is one slow swell.", "The safety page asks anyone who has ever had a seizure to see their doctor before the first round, and says what to do if one comes."],
+        does: ["Nothing changes brightness more than three times a second, [the limit that protects people](https://www.w3.org/WAI/WCAG20/Understanding/three-flashes-or-below-threshold) whose seizures come from light. A hint is one slow swell.", "The first screen of a round and the safety page ask anyone who has ever had a seizure to see their doctor first. The safety page says what to do if one comes."],
         left: "A seizure can come by itself, with or without a screen.",
       },
       {
@@ -36,7 +36,7 @@ export const RISKS: { h: string; list: Risk[] }[] = [
         title: "Dizziness, sickness or a sore neck", level: 3, who: ["family", "harsh"],
         how: "A view that moves can make people dizzy, most of all in a headset, and a headset is a weight on the neck.",
         worst: "A fall, or a day of feeling ill.",
-        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, suggests an easy one next, and shows on the therapist’s page.", "In a headset the table and the room stand still, and nothing is fixed to the head.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who should ask a doctor before putting one on, and the [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
+        does: ["Every round ends with one question: fine, tired or dizzy. “Dizzy” says to stop for today, offers no other round, and suggests an easy one next. The therapist sees it when they open the page.", "In a headset the table and the room stand still, and nothing is fixed to the head.", "On a screen the arrows do it all, with no turn of the head.", "The [safety page](/docs/safety#with-a-headset-or-glasses) says who should ask a doctor before putting one on, and the [headset page](/docs/headsets#before-the-very-first-time) has a first minute with nothing on it."],
         left: "The headset and glasses versions have only been tested on a computer, so nobody knows how they feel. Until that’s tested, they aren’t for someone who has neglect.",
       },
       {

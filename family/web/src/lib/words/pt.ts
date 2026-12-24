@@ -60,8 +60,8 @@ export const family: Dict = {
   noticed: {
     h: { today: "O que você notou hoje?", yesterday: "O que você notou ontem?" },
     when: { today: "Hoje", yesterday: "Ontem", label: "Que dia" },
-    b: "Toque no que você viu. O terapeuta vê isso ao lado das rodadas.", bNobody: "Toque no que você viu. Quando você compartilhar esta página, o terapeuta vai ver isso ao lado das rodadas.",
-    own: "São anotações suas, não uma prova.",
+    b: "Toque no que você viu. O Purna não manda mensagem para ninguém. O terapeuta só vê isso quando abre a sua página, então, se for importante, ligue para ele.", bNobody: "Toque no que você viu. O Purna não manda mensagem para ninguém. Quando você compartilhar esta página, o terapeuta só vai ver isso ao abrir, então, se for importante, ligue para ele.",
+    own: "São anotações suas, não uma prova.", pillsB: "Não dobre a próxima dose. Ligue hoje para o farmacêutico ou o médico.",
     kinds: { plate: "Deixou comida de um lado", bumped: "Esbarrou em algo ou derrubou", person: "Não notou alguém ou algo daquele lado", dressing: "Esqueceu uma manga, ou metade do rosto", reading: "Pulou palavras ao ler", pills: "Deixou comprimidos sem tomar", none: "Nada" },
     none: { today: "Hoje, nada", yesterday: "Ontem, nada" },
     said: { saving: "Salvando…", saved: "Salvo.", kept: "Por enquanto, fica neste aparelho. Vai ser enviado quando a conexão voltar.", refused: "Não foi salvo, então tudo continua como estava. Tente de novo.", example: "Isto é um exemplo, então nada é salvo." },
@@ -80,7 +80,7 @@ export const family: Dict = {
   newNote: "Um recado do terapeuta", allNotes: "Todos os recados",
 
   check: {
-    h: "A checagem", b: "O mesmo tipo de mesa todas as vezes, e sem sino, para poder comparar uma com a próxima. Deixe a pessoa fazer sem ajuda.", start: "Começar uma checagem",
+    h: "A checagem", b: "O mesmo tipo de mesa todas as vezes, e sem sino, para poder comparar uma com a próxima. Fique ao lado da pessoa, mas não ajude nesta.", start: "Começar uma checagem",
     first: "Um bom momento para a primeira é depois de algumas rodadas de prática.", from: (day) => `A próxima vale a pena a partir de ${day}.`, due: "Está na hora da próxima.",
     key: "Cada ponto é uma lamparina inteira, da ponta esquerda da mesa até a ponta direita. As que brilham foram encontradas.",
     chance: "Uma mudança pequena pode ser acaso. Ninguém sabe ainda quanto uma checagem varia por si só.",
@@ -219,7 +219,7 @@ export const play: PlayText = {
   lede: "Acenda todas as lamparinas inteiras e deixe as quebradas. Olhe dos dois lados da mesa.", ledeOther: "Toque em tudo que está inteiro e deixe o resto. Olhe dos dois lados da mesa.",
   onTable: "Na mesa", sideH: "Que lado escapa?", sideB: "Não sabe? Deixe em Esquerda.", left: "Esquerda", right: "Direita",
   start: "Começar", starting: "Preparando a mesa…", sound: (s) => `Ligue o som, se puder. Se você travar, um sino toca do lado ${side(s, "esquerdo", "direito")}.`,
-  care: "Vai praticar depois de um AVC? Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
+  care: "Vai praticar depois de um AVC? Pergunte antes ao terapeuta, e ao médico se já teve convulsão ou desmaio. Peça para alguém ficar com você.", careLink: "Leia isto antes (em inglês)", settings: "Ajustes",
   chosen: (level, s) => `Seu terapeuta escolheu esta rodada: nível ${level.toLowerCase()}, com uma dica depois de ${s} segundos.`, usual: "Fazer a rodada de sempre",
   ask: "Uma destas peças está inteira. Toque nela.", no: "Falta um pedaço nessa. Tente outra.", yes: "Isso mesmo. Agora encontre todas.", skip: "Pular",
   first: "Acenda todas as lamparinas inteiras. Arraste para olhar em volta.", firstOther: "Toque em tudo que está inteiro. Arraste para olhar em volta.",

@@ -6,7 +6,7 @@ art: bump
 ground: night
 description: Why the shoulder catches the frame, why it isn't always the side they miss, what helps at a door, and four places to look before you push a wheelchair.
 published: 2026-12-23
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 related: [a-safer-home, forgetting-one-side-of-the-body, driving-with-neglect]
 keywords: bump bumps bumping door frame doorway corridor hallway walls wheelchair wheel brake footplate hand spokes shoulder bruises walking veers drifts powered
 ---
@@ -33,7 +33,7 @@ Tell his therapist which side the bruises are on. It means something to them.
 ## What helps at a door
 
 1. **Stop before it, not in it.** Both feet still, one breath, then through.
-2. **Be on the side he misses.** Where two don't fit, go first, turn round, and talk him through the middle.
+2. **Stay on the side he misses,** close enough to steady him. Where two don't fit, stand just behind that shoulder and talk him through. Go ahead only if his physiotherapist says he's steady without you.
 3. **Say what's there.** "There's a door frame by your arm" helps more than "Left! Left!"
 4. **Make the gap wider.** Move the coat stand. Open the door all the way, or take it off its hinges.
 5. **Light it before he goes,** above all at night.
@@ -66,6 +66,8 @@ If he wheels himself, ask the therapist to watch him do it at home, through your
 > **After a fall**
 >
 > If he hit his head, can't get up, is in a lot of pain or seems confused, don't move him, and call your local emergency number. Call it too for a drooping face, a weak arm, or sudden trouble speaking or seeing.
+>
+> Say if he takes a blood thinner. If he gets sleepy, confused or sick, or his head hurts more, in the days after, call again, even if he was sent home.
 
 ## Sources
 
