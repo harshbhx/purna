@@ -3,7 +3,7 @@ import { launch, open, say, state, record, places, wait, keep } from "./lib.mjs"
 const b = await launch(), only = process.argv[2];
 const cases = [];
 const it = (name, f) => { if (!only || name.includes(only)) cases.push([name, f]); };
-const start = async (o = {}) => { const p = await open(b, { calm: true, clock: true, settings: { view: "drawing", level: "easy", ...o.settings }, path: "/play?seed=7", ...o }); await p.page.locator("#play-start").click(); return p; };
+const start = async (o = {}) => { const p = await open(b, { calm: true, clock: true, path: "/play?seed=7", ...o, settings: { view: "drawing", level: "easy", ...o.settings } }); await p.page.locator("#play-start").click(); return p; };
 const press = async (page, kind = "Whole") => page.evaluate((k) => { const e = [...document.querySelectorAll('#play-table [role=button]')].find((x) => x.getAttribute("aria-label").startsWith(k) && x.getAttribute("aria-pressed") !== "true"); e?.dispatchEvent(new MouseEvent("click", { bubbles: true })); return e?.getAttribute("aria-label"); }, kind);
 const sounds = (page) => page.evaluate(() => window.__snd.map((s) => ({ ...s })));
 const brief = (s) => s && { t: s.durationS, ended: s.near.endedBy, L: `${s.near.leftHits}/${s.near.leftTotal}`, R: `${s.near.rightHits}/${s.near.rightTotal}`, rest: s.rest, h: [s.cues.hint1, s.cues.hint2], ev: s.near.events.map((e) => e.t + e.r[0]).join(" "), at: s.startedAt };
@@ -126,6 +126,59 @@ it("the last one found, and the page is left at that moment", async () => {
   await page.evaluate(() => window.__show());
   await page.clock.runFor(3000);
   say("  back", JSON.stringify(await state(page)), JSON.stringify(brief(await record(page))));
+  await close();
+});
+it("sound: the context is suspended for a while, as after a call, with two hints in it", async () => {
+  const { page, close } = await start({ settings: { aloud: false } });
+  await page.clock.runFor(1000);
+  await page.evaluate(() => window.__ctx.forEach((c) => c.suspend()));
+  // An iPhone lets nobody but a touch wake it: resume() from anywhere else waits.
+  await page.evaluate(() => { const r = AudioContext.prototype.resume; window.__may = false; for (const c of window.__ctx) c.resume = () => (window.__may ? r.call(c) : new Promise(() => {})); });
+  await page.clock.runFor(13000);
+  const before = await sounds(page);
+  await page.evaluate(() => { window.__may = true; });
+  await press(page);
+  await wait(3000);
+  say("  before the touch", JSON.stringify(before)); say("  after", JSON.stringify(await sounds(page)));
+  await close();
+});
+it("voice: the context is suspended while it reads, then a pause and on", async () => {
+  const { page, close } = await start({ settings: { aloud: true } });
+  await page.clock.runFor(300);
+  await page.evaluate(() => { const r = AudioContext.prototype.resume; window.__may = false; for (const c of window.__ctx) { c.resume = () => (window.__may ? r.call(c) : new Promise(() => {})); void c.suspend(); } });
+  await page.clock.runFor(13000);
+  await page.locator("#play-pause").click(); await page.clock.runFor(1000);
+  await page.locator("#play-resume").click(); await page.clock.runFor(8000);
+  await page.evaluate(() => { window.__may = true; });
+  await press(page);
+  await wait(6000);
+  say("  ", JSON.stringify(await sounds(page)));
+  await close();
+});
+it("hidden for an hour, with the clock looked at", async () => {
+  const { page, close } = await start();
+  const clock = () => page.evaluate(() => [Math.round(performance.now()), Math.round(window.__t0.current), Date.now() % 1e8]);
+  await page.clock.runFor(3000); const a = await clock();
+  await page.evaluate(() => window.__hide()); const h = await clock();
+  await page.clock.fastForward(3_600_000); const f = await clock();
+  await page.evaluate(() => window.__show()); await page.clock.runFor(200);
+  say("  ", JSON.stringify([a, h, f, await clock()]), JSON.stringify(await state(page)));
+  await close();
+});
+it("Fine, and the page is left at once; and left while the round is over", async () => {
+  const { page, close } = await start({ settings: { aloud: false } });
+  await page.clock.runFor(1000);
+  for (let i = 0; i < 8; i++) { await press(page); await page.clock.runFor(700); }
+  await page.clock.runFor(2500); await page.locator("#comfort-fine").click(); await page.clock.runFor(500);
+  await page.locator("#play-again").click(); await page.clock.runFor(1500);
+  for (let i = 0; i < 12; i++) { await press(page); await page.clock.runFor(500); }
+  await page.clock.runFor(3000);
+  say("  second", JSON.stringify(await state(page)));
+  await page.locator("#comfort-fine").click();
+  await page.evaluate(() => window.__hide());
+  await page.clock.fastForward(1_200_000);
+  await page.evaluate(() => window.__show()); await page.clock.runFor(300);
+  say("  third", JSON.stringify(await state(page)));
   await close();
 });
 for (const [name, f] of cases) { say("# " + name); try { await f(); } catch (e) { say("  FAILED", String(e).slice(0, 400)); } }
