@@ -51,7 +51,7 @@ They can press **Pause**, and from the pause **Carry on** or **Finish**. Only th
 - Help them tap how it felt. **Tired:** rest now. The next round stays at the same level. **Dizzy:** stop for the day. Sudden dizziness, or any [sign of a stroke](safety.md#emergencies), is an emergency.
 - Look at their search together. The line is the order they looked in, and the rings are the ones still waiting. Many people don't know they miss one side, and this is a gentle way to see it.
 - Praise the trying, not the number. Some days are better than others.
-- **Another round, or enough for today?** For a first day, one round is plenty. After that Purna suggests about ten minutes, on most days, and shows how much of today's there has been. **That's enough for today** is always the right answer when they're tired. It asks when the next one is, and puts it into your own calendar.
+- **Another round, or enough for today?** For a first day, one round is plenty. After that Purna suggests about ten minutes, on most days, and shows how much of today's there has been. From **Another round** on they follow each other: the flower and the question about how it felt come together, and **Fine** sets the next table. They're saved on the same page as the first one, so there's nothing more to press. Need a rest? Just don't press yet, the next one waits. **That's enough for today** is always the right answer when they're tired. It asks when the next one is, and puts it into your own calendar.
 - **Send the flower** makes a picture for the family's chat: the flower, one sentence, the day, and that it's a round of practice and not a test. It's drawn on your device, and it goes only where you send it.
 
 ## The check, every two weeks
