@@ -505,7 +505,7 @@ D1 enforces foreign keys; `DELETE /me` still deletes child rows explicitly in on
 ### 6.4 Validation and limits
 
 - Body ≤ 64 KB; `Content-Type: application/json`.
-- `session.schema === "purna.session.v1"`; ≤ 64 items and ≤ 600 events per field; every number finite; strings ≤ 300 chars; `preset` in the enum; `startedAt` parses as a date. One that's more than a day ahead, from a tablet whose clock is wrong, is replaced by the time the round arrived.
+- `session.schema === "purna.session.v1"`; ≤ 64 items and ≤ 600 events per field; every number finite; strings ≤ 300 chars; `preset` in the enum; `startedAt` parses as a date. One that's more than a day ahead, or from before November 2026, when nobody could have played yet (`FIRST_ROUNDS`), comes from a tablet whose clock is wrong, and is replaced by the time the round arrived.
 - `deviceId` = 32 hex chars. `name` 1–40 chars, trimmed. Note text 1–1000 chars.
 - `POST /sessions` allows CORS `*` (no cookies are ever used). All other routes are same-origin.
 - Retention (`src/cleanup.ts`, daily cron `17 3 * * *`): sessions from glasses never paired are deleted 30 days after arriving; unpaired glasses with no sessions and an expired code are deleted; doctor links are deleted 30 days after the day they were due to end, also when they were stopped before it (notes stay; what the link had set for every round, and the amount, go: when it's stopped at once, and otherwise with its record). Addresses on the `notify` list and reports about headsets are deleted after two years. Paired families' data stays until they delete a round, or everything.

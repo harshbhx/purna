@@ -3,6 +3,7 @@
 
 import type { SessionJson } from "../../../Assets/Scripts/Core/Report";
 import { HttpError } from "./http";
+import { FIRST_ROUNDS } from "./round";
 
 export const SCHEMA = "purna.session.v1";
 const PRESETS = ["easy", "standard", "hard", "dense", "challenge"];
@@ -129,9 +130,9 @@ function field(v: unknown, path: string): void {
   });
 }
 
-/** Throws HttpError(400) with a readable reason, or returns the session typed. A tablet's clock can be years ahead. A round that
- *  says it's from later than tomorrow is dated the moment it arrived: turned away it would be lost, and as it is it would stay
- *  "the latest round" for years. */
+/** Throws HttpError(400) with a readable reason, or returns the session typed. A tablet's clock can be years off. A round that says
+ *  it's from later than tomorrow, or from before there was a Purna, is dated the moment it arrived: turned away it would be lost, and
+ *  as it is it would stay "the latest round" for years, or never be it. */
 export function validateSession(v: unknown): SessionJson {
   walk(v, "session", 0);
   const s = obj(v, "session");
@@ -238,8 +239,8 @@ export function validateSession(v: unknown): SessionJson {
     oneOf(sc, "suggested", "session.soundCheck", ["both", "sound", "light"]);
   }
   if (typeof s.summary !== "string" || s.summary.trim().length === 0) bad("session.summary", "must be text");
-  const now = Date.now();
-  return (Date.parse(s.startedAt) > now + DAY_MS ? { ...s, startedAt: new Date(now).toISOString() } : s) as unknown as SessionJson;
+  const now = Date.now(), at = Date.parse(s.startedAt);
+  return (at > now + DAY_MS || at < FIRST_ROUNDS ? { ...s, startedAt: new Date(now).toISOString() } : s) as unknown as SessionJson;
 }
 
 export function validDeviceId(v: unknown): v is string {
