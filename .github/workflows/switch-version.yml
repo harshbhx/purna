@@ -20,7 +20,7 @@ concurrency: switch-version
 jobs:
   switch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, one exact version: this job may write to the repository
         with:
@@ -37,4 +37,15 @@ jobs:
           git config user.email "bhanushaliharsh434@gmail.com"
           git commit -am "Show everyone the $VERSION version of the site"
           git push origin main
-          echo "Done. The site shows \"$VERSION\" in about two minutes: https://purna.byharsh.cv" | tee -a "$GITHUB_STEP_SUMMARY"
+          # A push from here starts no other workflow, so this one looks for itself.
+          sha=$(git rev-parse HEAD)
+          for i in $(seq 1 60); do
+            [ "$(curl -sS https://purna.byharsh.cv/commit.txt | head -c 40)" = "$sha" ] && break
+            [ "$i" = 60 ] && { echo "::error::Fifteen minutes on, that commit isn't live. Look at the last build on Cloudflare: Workers, purna-family, Builds"; exit 1; }
+            sleep 15
+          done
+          # Today's site answers for itself. A saved one is reached through its own folder.
+          at=$(curl -sS -o /dev/null -w '%{redirect_url}' https://purna.byharsh.cv/)
+          if [ "$VERSION" = today ]; then want=""; else want="https://purna.byharsh.cv/$VERSION/"; fi
+          [ "$at" = "$want" ] || { echo "::error::The front page leads to \"$at\", not to \"$want\""; exit 1; }
+          echo "Done. Everyone sees \"$VERSION\" now: https://purna.byharsh.cv" | tee -a "$GITHUB_STEP_SUMMARY"

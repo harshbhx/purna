@@ -1,6 +1,7 @@
 // Nothing goes live unless its tests pass: on Cloudflare the build runs them first, and ends at the first that fails.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { stamp } from "../scripts/stamp";
 import { around, FIRST, testsFirst } from "../scripts/tests-first";
 
 afterEach(() => { vi.unstubAllEnvs(); });
@@ -20,6 +21,12 @@ describe("a build on Cloudflare", () => {
   });
   it("doesn't tell the tests that they stand in a build for production: they'd fail there, and nothing would go live again", () => {
     expect(around({ WORKERS_CI: "1", NODE_ENV: "production", PATH: "/bin" })).toEqual({ PATH: "/bin" });
+  });
+  it("says which commit it was made from, where the workflows that look at the live site read it", () => {
+    const wrote: unknown[] = [], at = (commit?: string) => { (stamp(commit).generateBundle as () => void).call({ emitFile: (f: unknown) => { wrote.push(f); } }); return wrote.pop(); };
+    expect(at("0123456789abcdef0123456789abcdef01234567")).toEqual({ type: "asset", fileName: "commit.txt", source: "0123456789abcdef0123456789abcdef01234567\n" });
+    expect(at("")).toMatchObject({ fileName: "commit.txt", source: expect.not.stringMatching(/^[0-9a-f]{40}/) });
+    for (const flow of ["live", "switch-version"]) expect(readFileSync(`../.github/workflows/${flow}.yml`, "utf8"), flow).toContain("https://purna.byharsh.cv/commit.txt");
   });
   it("is a plain build everywhere else", () => {
     vi.stubEnv("WORKERS_CI", ""); const ran = vi.fn();
