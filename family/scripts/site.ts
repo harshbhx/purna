@@ -16,6 +16,12 @@ const TMP = resolve(__dirname, "../.tmp/prerender");
 /** What web/src/prerender.tsx can draw, once site() has built it for Node: a page by its file, a guide or help page by its address. */
 export const drawing = () => import(`${pathToFileURL(join(TMP, "prerender.mjs")).href}?${Date.now()}`) as Promise<{ draw: (file: string) => string | null; drawRound: () => string; drawLate: () => string; drawReading: (path: string) => string }>;
 export const intoRoot = (html: string, drawn: string) => html.replace('<div id="root"></div>', () => `<div id="root">${drawn}</div>`);
+/** How a page looks comes before what it does. Nothing shows until its styles are here, and over an older connection (HTTP/1.1, as through many a
+ *  hospital's network) a browser asks for six things at a time, in the order they stand in: behind fifty scripts, the styles came last. */
+export function looksFirst(html: string): string {
+  const styles = html.match(/^[ \t]*<link rel="stylesheet"[^>]*>\n/gm) ?? [], at = html.search(/^[ \t]*<script type="module"/m);
+  return at < 0 ? html : styles.reduce((rest, l) => rest.replace(l, ""), html).replace(/^[ \t]*<script type="module"/m, (first) => styles.join("") + first);
+}
 
 /** `more`: addresses other plugins add (the guides), for the sitemap. */
 export function site(more: () => Address[] = () => []): Plugin {
@@ -44,7 +50,7 @@ export function site(more: () => Address[] = () => []): Plugin {
         const file = join(out, p.file);
         if (!existsSync(file)) continue;
         // Where there are no words until the scripts have run, the letters don't hold those up on a weak line.
-        let html = readFileSync(file, "utf8").replace("</head>", `  ${fontLinks(out, !p.drawn && !p.early)}\n</head>`);
+        let html = looksFirst(readFileSync(file, "utf8")).replace("</head>", `  ${fontLinks(out, !p.drawn && !p.early)}\n</head>`);
         const drawn = p.drawn ? draw(p.file) : null;
         // A page that can only be drawn where it runs says what's going on while it doesn't (components/site/late.tsx).
         html = drawn ? intoRoot(html, drawn) : html.replace('<div id="root"></div>', () => `<div id="root">${p.early ? `<div data-early>${drawRound()}</div>` : ""}</div>\n  ${drawLate()}`);
