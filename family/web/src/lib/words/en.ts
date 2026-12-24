@@ -35,6 +35,20 @@ export const EN = {
   signedOut: "Signed out on this device. Use your invite link to come back.",
   deleted: "Everything is deleted. To start again, play a round and press Save.",
   keyGone: "This family link isn’t valid any more. Ask your family for a new invite link, or play a round and press Save to start a new page.",
+  // A link opened on a device that has a page already, and a page that doesn't open
+  invite: {
+    h: (name: string) => `This device already has ${name}’s page`, hSome: "This device already has a page", hGone: "The page on this device doesn’t open any more",
+    b: (name: string) => `The link you opened is for ${name}’s page.`, bSame: (name: string) => `The link you opened is for another page, also called ${name}.`,
+    stay: (name: string) => `Keep ${name}’s page`, stayHere: "Keep the page that’s here", notNow: "Not now", open: (name: string) => `Open ${name}’s page`, other: "Open the other page",
+    forgets: "If you open the other page, this device forgets the one it has. To come back to it, you need its invite.",
+    keeps: "If you open the other page, this one stays on the device. To see it again, sign out of the other.",
+    deadH: "That link doesn’t work any more", deadB: "Ask for a new one. Nothing has changed on this device.",
+  },
+  shut: {
+    h: "Your page didn’t open", b: "The key on this device didn’t open it. That can be our mistake, so nothing here has been deleted. Try again in a few minutes.",
+    gone: "Has somebody in the family deleted the page? Then let this device forget it, along with anything still waiting here to be sent.", forget: "Forget this page",
+  },
+  unkept: (family: string, show: string) => `This browser won’t remember this page. Before you close it, press “${family}”, then “${show}”, and send the invite to yourself.`,
   copyThis: "Copy this:", copied: "Copied",
   close: "Close",
 
@@ -235,6 +249,7 @@ export const PLAY_EN: PlayText = {
   },
   saveH: "Keep this flower", saveRound: "Keep this round", saveB: "Make a private page for the whole family. Every round is saved there, on any phone, and you don’t need an account.", saveName: "What does the family call you?", saveNameEx: "For example, Dad", save: "Save it on a new page", saving: "Saving…",
   saveTo: (n) => `Save it on ${n}’s page`, saved: (n) => `It’s on ${n}’s page.`, kept: (n) => (n ? `Kept on this device for now. It goes to ${n}’s page when you’re back online.` : "Kept on this device for now. It goes to the family’s page when you’re back online."), open: "Open the page", saveFail: "That didn’t save. Check your connection and try again.",
+  shut: "The page on this device didn’t open. Try again in a moment. Or save this on a new page: this device then forgets the old one.", retry: "Try again",
   only: "Only on this device", onlyB: "Make a page on this device alone. Nothing is sent, nobody can open it anywhere else, and if this browser is cleared, it’s gone.", onlyNo: "This browser won’t keep anything. Open Purna in an ordinary window, or switch off “Only on this device”.",
 };
 

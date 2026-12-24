@@ -39,6 +39,19 @@ export const family: Dict = {
   signedOut: "Você saiu neste aparelho. Para voltar, use o seu link de convite.",
   deleted: "Tudo foi apagado. Para começar de novo, faça uma rodada e toque em Salvar.",
   keyGone: "Este link da família não vale mais. Peça à família um novo link de convite, ou faça uma rodada e toque em Salvar para começar outra página.",
+  invite: {
+    h: (name) => `Este aparelho já tem a página de ${name}`, hSome: "Este aparelho já tem uma página", hGone: "A página deste aparelho não abre mais",
+    b: (name) => `O link que você abriu é da página de ${name}.`, bSame: (name) => `O link que você abriu é de outra página, que também se chama ${name}.`,
+    stay: (name) => `Ficar com a página de ${name}`, stayHere: "Ficar com a que está aqui", notNow: "Agora não", open: (name) => `Abrir a página de ${name}`, other: "Abrir a outra página",
+    forgets: "Se você abrir a outra página, este aparelho esquece a que ele tem. Para voltar a ela, você vai precisar do convite dela.",
+    keeps: "Se você abrir a outra página, esta continua no aparelho. Para ver esta de novo, saia da outra.",
+    deadH: "Esse link não funciona mais", deadB: "Peça um novo. Nada mudou neste aparelho.",
+  },
+  shut: {
+    h: "Sua página não abriu", b: "A chave guardada neste aparelho não abriu a página. Pode ser um erro nosso, então nada foi apagado aqui. Tente de novo daqui a alguns minutos.",
+    gone: "Alguém da família apagou a página? Então deixe este aparelho esquecer dela, junto com o que ainda está aqui para enviar.", forget: "Esquecer esta página",
+  },
+  unkept: (family, show) => `Este navegador não vai lembrar desta página. Antes de fechá-la, toque em “${family}”, depois em “${show}”, e mande o convite para você.`,
   copyThis: "Copie isto:", copied: "Copiado",
   close: "Fechar",
 
@@ -256,6 +269,7 @@ export const play: PlayText = {
   },
   saveH: "Guarde esta flor", saveRound: "Guarde esta rodada", saveB: "Crie uma página privada para a família toda. Todas as rodadas ficam salvas lá, ela abre em qualquer celular e não precisa de conta.", saveName: "Como a família chama você?", saveNameEx: "Por exemplo, Pai", save: "Salvar e criar nossa página", saving: "Salvando…",
   saveTo: (n) => `Salvar na página de ${n}`, saved: (n) => `Já está na página de ${n}.`, kept: (n) => (n ? `Por enquanto, fica neste aparelho. Vai para a página de ${n} quando a conexão voltar.` : "Por enquanto, fica neste aparelho. Vai para a página da família quando a conexão voltar."), open: "Abrir a página", saveFail: "Não foi salvo. Confira sua conexão e tente de novo.",
+  shut: "A página deste aparelho não abriu. Tente de novo daqui a pouco. Ou salve isto em uma página nova: aí este aparelho esquece a antiga.", retry: "Tentar de novo",
   only: "Só neste aparelho", onlyB: "Crie uma página só neste aparelho. Nada é enviado, ninguém consegue abri-la em outro lugar e, se os dados deste navegador forem apagados, ela se perde.", onlyNo: "Este navegador não guarda nada. Abra o Purna em uma janela comum ou desative “Só neste aparelho”.",
 };
 

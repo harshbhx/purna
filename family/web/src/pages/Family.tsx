@@ -1,21 +1,26 @@
 // /family: the family's own page. With a key it opens (pages/FamilyApp); #example opens the same page for a made-up family;
 // otherwise it says the two ways in, an invite or the code from a headset or glasses, and asks for the code. A page that's
 // kept on this device alone (lib/on-device.ts) opens here too, and so does a copy of one, from a file.
+//
+// The key on this device may be the only one there is. So it goes only when somebody signs out, deletes the page, or chooses
+// another one after its page has opened: never because of a link that was tapped, or of anything the server says.
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent, type ComponentProps } from "react";
 import { Mark } from "@/components/brand/flower";
+import { Refused, WhichPage, type Answer, type Two } from "@/components/family/which-page";
 import { CodeForm } from "@/components/site/code-form";
 import { SiteFrame, useSite } from "@/components/site/site";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ApiError, api, clearKey, getKey, onDevice, setKey, takeFragment } from "@/lib/api";
+import { ApiError, api, clearKey, getKey, onDevice, setKey } from "@/lib/api";
 import { usePlace } from "@/lib/family-place";
 import { forgetHere } from "@/lib/here";
 import { STRINGS } from "@/lib/i18n";
+import { dropInvite, takeInvite } from "@/lib/invite";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
 import type { Me, SessionJson } from "@/lib/types";
-import { forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
+import { askAgain, forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
 import type { FamilyApp as App } from "@/pages/FamilyApp";
 
 /** Purna, or a part of this page, can't be reached. The rounds are safe where they are. */
@@ -39,26 +44,31 @@ const openAnew = () => location.reload();
 // The page itself loads after pairing or for the example, not with the form.
 const FamilyApp = part<ComponentProps<typeof App>>(() => import("@/pages/FamilyApp").then((m) => ({ default: m.FamilyApp })), (p) => <Away onAgain={openAnew} onSignOut={p.demo ? undefined : p.onSignOut} />);
 
-type View = { kind: "code" } | { kind: "loading" } | { kind: "away" } | { kind: "open"; me: Me; demo: boolean };
+type View = { kind: "code" } | { kind: "loading" } | { kind: "away" } | { kind: "refused" } | ({ kind: "which" } & Two) | { kind: "open"; me: Me; demo: boolean };
+const ask = (key: string) => api<Me | null>("/me", { auth: key }).then((me): Answer => (me?.patient ? me : "away"), (e: unknown): Answer => (e instanceof ApiError && e.status === 401 ? "refused" : "away"));
 
 export function Family() {
   const { t, lang } = useSite(), words = STRINGS[lang];
-  const [key, setFamilyKey] = useState<string | null>(() => {
-    const k = takeFragment("k");
-    if (k) setKey(k);
-    return getKey();
-  });
+  // The key of a link waits in `invite` until it's clear what this device does with it. `key` opens the page that's here.
+  const [invite, setInvite] = useState(takeInvite), [key, setFamilyKey] = useState(getKey);
+  /** False when this browser won't keep the key: then its page is open for this visit alone. */
+  const [kept, setKept] = useState(true);
   const [place, go] = usePlace();
-  const [view, setView] = useState<View>(() => (place.demo || key ? { kind: "loading" } : { kind: "code" }));
+  const [view, setView] = useState<View>(() => (place.demo || key || invite ? { kind: "loading" } : { kind: "code" }));
   const [flash, setFlash] = useState<{ kind: "success" | "danger"; is: "signedOut" | "deleted" | "keyGone" } | null>(null);
   // Every round fetched in full, so it's fetched once. The example has its own.
   const full = useRef(new Map<string, SessionJson>()), example = useRef(new Map<string, SessionJson>());
+  /** A page that has answered already, so it isn't asked for twice. */
+  const answered = useRef<{ key: string; me: Me } | null>(null);
+  const now = useRef({ key, invite });
+  now.current = { key, invite };
 
   const leave = useCallback((is: "signedOut" | "deleted" | "keyGone") => {
     clearKey();
     forgetHere();
     forgetUnsent();
     full.current.clear();
+    setKept(true);
     setFamilyKey(null);
     go("");
     setView({ kind: "code" });
@@ -66,23 +76,51 @@ export function Family() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [go]);
 
+  /** Opens the page of a key. If it takes another's place, what was kept here for that page goes with it. */
+  const enter = useCallback((k: string, me: Answer = "away") => {
+    const before = getKey(), took = before === k || setKey(k);
+    if (took && before && before !== k) forgetHere();
+    full.current.clear();
+    answered.current = typeof me === "string" ? null : { key: k, me };
+    dropInvite();
+    setInvite(null);
+    setKept(took);
+    setFlash(null);
+    setView({ kind: "loading" });
+    setFamilyKey(k);
+  }, []);
+  /** Looks behind a link. On a device without a page it simply opens. One that has a page asks first, and keeps its own. */
+  const look = useCallback(async (k: string) => {
+    await sendUnsent();
+    const have = getKey() ?? (ownName() === null ? null : HERE), [theirs, mine] = await Promise.all([ask(k), have ? ask(have) : null]);
+    if (now.current.invite !== k) return;
+    if (mine && !(have === HERE && mine === "refused")) setView({ kind: "which", theirs, mine, own: have === HERE });
+    else if (theirs !== "refused") enter(k, theirs);
+    else { dropInvite(); setInvite(null); setFlash({ kind: "danger", is: "keyGone" }); }
+  }, [enter]);
+
   /** Gets the page. Once it's open, a refresh that fails leaves it as it is. */
   const load = useCallback(async (k: string) => {
-    try {
-      await sendUnsent();                                          // rounds that waited here for the internet come first
-      const me = await api<Me>("/me", { auth: k });
-      setView({ kind: "open", me, demo: false });
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) leave("keyGone");
-      else setView((v) => (v.kind === "open" && !v.demo ? v : { kind: "away" }));
-    }
-  }, [leave]);
+    await sendUnsent();                                            // rounds that waited here for the internet come first
+    const me = await ask(k);
+    if (now.current.key !== k || now.current.invite) return;       // another page was chosen, or is being asked about, meanwhile
+    if (me === "away") setView((v) => (v.kind === "open" && !v.demo ? v : { kind: "away" }));
+    else if (me !== "refused") setView({ kind: "open", me, demo: false });
+    else if (k !== HERE) setView({ kind: "refused" });
+    else { clearKey(); setFamilyKey(null); }                       // the page that was only on this device isn't on it any more
+  }, []);
   const reload = useCallback(() => (key ? load(key) : Promise.resolve()), [key, load]);
 
   useEffect(() => keepWorking(lang), [lang]);
-  // A round that waited here for the internet has just gone out: show it.
+  // A round that waited here for the internet has just gone out: show it. It may have made this device's first page.
   const waiting = useUnsent(), had = useRef(waiting);
-  useEffect(() => { if (waiting < had.current && !place.demo) void reload(); had.current = waiting; }, [waiting, place.demo, reload]);
+  useEffect(() => { if (waiting < had.current && !place.demo) { if (key) void reload(); else setFamilyKey(getKey()); } had.current = waiting; }, [waiting, place.demo, key, reload]);
+  // A link pasted over this page's own address.
+  useEffect(() => {
+    const on = () => { const k = takeInvite(); if (k) setInvite(k); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
   useEffect(() => {
     let mine = true;
@@ -92,19 +130,25 @@ export function Family() {
         example.current = new Map(ex.sessions.map((s) => [s.sessionId, s]));
         setView({ kind: "open", demo: true, me: ex.me });
       }, () => { if (mine) setView({ kind: "away" }); });
-    } else if (key) { setView({ kind: "loading" }); void load(key); } else setView({ kind: "code" });
+    } else if (invite) { setView({ kind: "loading" }); void look(invite); } else if (key) {
+      const had = answered.current;
+      answered.current = null;
+      if (had?.key === key) setView({ kind: "open", me: had.me, demo: false }); else { setView({ kind: "loading" }); void load(key); }
+    } else setView({ kind: "code" });
     return () => { mine = false; };
-  }, [place.demo, key, load]);
+  }, [place.demo, invite, key, look, load]);
 
   if (view.kind === "loading") return <Opening word={t.code.opening} />;
   if (view.kind === "open") {
     return (
       <Suspense fallback={<Opening word={t.code.opening} />}>
-        <FamilyApp key={view.demo ? "example" : "own"} me={view.demo ? { ...view.me, patient: { ...view.me.patient, name: words.exampleName } } : view.me} demo={view.demo} familyKey={view.demo ? null : key} place={place} go={go} full={view.demo ? example.current : full.current}
+        <FamilyApp key={view.demo ? "example" : "own"} me={view.demo ? { ...view.me, patient: { ...view.me.patient, name: words.exampleName } } : view.me} demo={view.demo} unkept={!view.demo && !kept && key !== HERE} familyKey={view.demo ? null : key} place={place} go={go} full={view.demo ? example.current : full.current}
           onReload={reload} onSignOut={() => leave("signedOut")} onDeleted={() => leave("deleted")} />
       </Suspense>
     );
   }
+  if (view.kind === "which" && invite) return <WhichPage {...view} onOpen={(me) => enter(invite, me)} onStay={() => enter(getKey() ?? HERE, view.mine)} onAgain={() => { setView({ kind: "loading" }); void look(invite); }} />;
+  if (view.kind === "refused") return <Refused onAgain={() => { askAgain(); setView({ kind: "loading" }); void reload(); }} onForget={() => leave("keyGone")} />;
   if (view.kind === "away") return <Away onAgain={() => { if (place.demo) openAnew(); else { setView({ kind: "loading" }); void reload(); } }} onSignOut={key ? () => leave("signedOut") : undefined} />;
   return (
     <SiteFrame plain>
@@ -116,7 +160,7 @@ export function Family() {
           <h2 id="invited-h" className="m-0 mt-10 text-[clamp(24px,2.4vw,30px)] leading-tight">{t.code.inviteH}</h2>
           <p id="invited" className="m-0 mt-2.5 max-w-[48ch] text-[18px] leading-normal text-muted-foreground">{t.code.inviteB(words.tabs.family, words.family.show)}</p>
         </section>
-        <CodeForm onPaired={(k) => { setKey(k); setFlash(null); setView({ kind: "loading" }); setFamilyKey(k); }} />
+        <CodeForm onPaired={enter} />
         <section className="lg:col-span-2 lg:mt-2">
           <p id="no-page" className="m-0 max-w-[56ch] text-[18px] leading-normal font-semibold">{t.code.noCode}</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -124,7 +168,7 @@ export function Family() {
             <Button asChild variant="outline" size="lg"><a href="#example">{t.code.example}</a></Button>
           </div>
         </section>
-        <Own onOpen={() => { setKey(HERE); setFlash(null); setView({ kind: "loading" }); setFamilyKey(HERE); }} />
+        <Own onOpen={() => enter(HERE)} />
       </div>
     </SiteFrame>
   );

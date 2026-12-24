@@ -7,7 +7,7 @@ import { SaveCard } from "@/components/purna/play/save-card";
 import { setKey } from "@/lib/api";
 import { PLAY } from "@/lib/play-text";
 import type { SessionJson } from "@/lib/types";
-import { forgetUnsent, keepUnsent, pageToBe, readUnsent, sendUnsent, whereIs } from "@/lib/unsent";
+import { askAgain, forgetUnsent, keepUnsent, pageToBe, readUnsent, sendUnsent, whereIs } from "@/lib/unsent";
 import demoJson from "../web/public/demo/sessions.json";
 import { named, OFFLINE_PAGES, ownFiles, reached } from "../scripts/offline";
 
@@ -64,17 +64,33 @@ describe("rounds that wait", () => {
     expect(readUnsent()).toHaveLength(1);
   });
 
-  it("stop at trouble on Purna's side, and let go of what it refuses", async () => {
+  it("stop at trouble on Purna's side, and let go of what it will never take", async () => {
     setKey(KEY);
     keepUnsent(rounds, "Papa");
     answer = () => ({ status: 503, body: {} });
     await sendUnsent();
     expect(calls).toHaveLength(1);
     expect(readUnsent()).toHaveLength(3);
-    answer = () => ({ status: 401, body: { error: { code: "bad_key", message: "no" } } });
+    answer = () => ({ status: 400, body: { error: { code: "bad_session", message: "no" } } });
     await sendUnsent();
     expect(readUnsent()).toEqual([]);
     expect(whereIs("off_2")).toBe("refused");
+  });
+
+  it("stay when the server says it doesn't know the key, and are asked about once each until somebody tries again", async () => {
+    setKey(KEY);
+    keepUnsent(rounds, "Papa");
+    answer = () => ({ status: 401, body: { error: { code: "bad_key", message: "no" } } });
+    await sendUnsent();
+    await sendUnsent();
+    expect(calls).toHaveLength(3);
+    expect(readUnsent().map((u) => [u.session.sessionId, u.auth])).toEqual(rounds.map((s) => [s.sessionId, KEY]));
+    expect(whereIs("off_2")).toBe("here");
+    answer = () => ({ status: 201, body: {} });
+    askAgain();
+    await sendUnsent();
+    expect(calls).toHaveLength(6);
+    expect(readUnsent()).toEqual([]);
   });
 
   it("aren't kept for ever, or without end, and go when someone signs out", async () => {
@@ -133,6 +149,10 @@ describe("Save without the internet", () => {
     await press("Save it on Papa’s page");
     expect(screen.getByRole("status").textContent).toContain("Kept on this device");
     answer = () => ({ status: 401, body: {} });
+    await back();
+    expect(screen.getByRole("status").textContent).toContain("Kept on this device");
+    askAgain();
+    answer = () => ({ status: 400, body: {} });
     await back();
     expect(screen.getByRole("alert").textContent).toBe(t.saveFail);
   });

@@ -92,6 +92,7 @@ const NEEDS: Record<string, unknown[][]> = {
   "week.days": [[1], [3], [7]], "week.before": [[1], [3]], "week.aria": [["", "X"], ["X", "Y"]],
   "rounds.since": [[1, "X"], [4, "X"]], "rounds.missed": SIDES, "rounds.band": NAME, "rounds.counts": [[5, 18, 14, 18, 3]],
   "rounds.change.all": SIDES, "rounds.change.same": SIDES, "rounds.change.more": SIDES, "rounds.change.less": SIDES, "rounds.why.all": NAME, "rounds.why.same": NAME, "rounds.why.more": NAME, "rounds.why.less": NAME,
+  "invite.h": NAME, "invite.b": NAME, "invite.bSame": NAME, "invite.stay": NAME, "invite.open": NAME, unkept: [["X", "Y"]],
   "round.line": NAME, "therapist.readyB": [["X"]], "therapist.line": [["Ana", "X"]], "therapist.subject": NAME, "therapist.until": [["X"]], "therapist.askCopy": [[0], [1], [3], [5]], "family.line": NAME, "family.since": [["Ana", "X"]],
   // a round
   broken: SIDES, sound: SIDES, bell: SIDES, light: SIDES, chosen: [["X", 4]], result: [[3, 4, 2, 4]], simple: [[0, false], [3, false], [8, true]], saveTo: NAME, saved: NAME, shareLine: [[null], ["Ana"]],
