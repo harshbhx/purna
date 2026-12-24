@@ -194,8 +194,8 @@ export default function FollowStage({ side, theme, large, dwell, lang, drawn, pl
         </div>
         {(phase === "wait" || phase === "on") && (
           <>
-            <p id="follow-says" aria-live="assertive" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center text-center lg:top-5 sideways:top-5 tiny:inset-x-1.5 tiny:top-[60px]", !words && "opacity-0")}>
-              {words && <span className={cn("max-w-[34rem] rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5", large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span>}
+            <p id="follow-says" aria-live="assertive" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center text-center lg:top-5 sideways:top-5 zoomed:top-[72px] tiny:inset-x-1.5 tiny:top-[60px]", !words && "opacity-0")}>
+              {words && <span className={cn("max-w-[34rem] rounded-3xl bg-[rgb(23_10_38/0.86)] px-6 py-3.5 leading-snug font-semibold text-balance lg:mx-76 sideways:mx-38 zoomed:mx-0 zoomed:px-4 zoomed:py-1.5 zoomed:leading-tight tiny:rounded-2xl tiny:px-2.5 tiny:py-1.5", large ? "text-[clamp(23px,2.6vw,31px)] tiny:text-[18px]" : "text-[clamp(19px,2vw,24px)] tiny:text-[16px]")}>{sentences(words).map((s, i) => <Fragment key={s}>{i > 0 && " "}<span className="inline-block">{s}</span></Fragment>)}</span>}
             </p>
             {/* On the side they notice, as in a round. */}
             <div className={cn("absolute top-4 z-20 flex gap-2 sm:top-5 tiny:top-1.5 sideways:flex-col", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5")}>

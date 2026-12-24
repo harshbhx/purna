@@ -25,6 +25,8 @@
 
 /* A phone held sideways: wide enough, and hardly any height. */
 @custom-variant sideways (@media (orientation: landscape) and (max-height: 500px));
+/* A laptop zoomed to 400 percent: hardly any height either, and no wider than a phone held upright. It comes after `sideways`, so it wins. */
+@custom-variant zoomed (@media (orientation: landscape) and (max-width: 519px));
 /* A phone with the page made one and a half times as large, or twice: a table has to fit in 180 px, with the words over it. */
 @custom-variant tiny (@media (max-width: 280px));
 /* Dark mode follows the system unless the footer switch chose one (data-theme on <html>, set by public/theme.js). */
