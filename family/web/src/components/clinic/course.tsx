@@ -1,8 +1,10 @@
-// Over time: one column for each round, the same in every chart, so an eye going down reads one round and an eye going
-// across reads the weeks. Point at a round, or move along the slider under the charts, and its numbers are written above.
+// Over time: one column for each day of practice, the same in every chart, so an eye going down reads one day and an eye going
+// across reads the weeks. A day is all its rounds together (lib/days). Point at a day, or move along the slider under the charts, and its
+// numbers are written above.
 import { useEffect, useMemo, useState, type PointerEvent, type ReactNode } from "react";
 import { Term } from "@/components/purna/term";
 import { Button } from "@/components/ui/button";
+import { type DayRound, dayRounds, inDays, levelsOf } from "@/lib/days";
 import { COMPARE } from "@/lib/findings";
 import { fix, fmtDate, fmtWhen, signed, titleCase } from "@/lib/format";
 import { COMFORT_WORDS, dayToDay, lookStats } from "@/lib/session";
@@ -30,13 +32,13 @@ export function places(starts: string[], least: number): number[] {
 }
 
 export function Course({ sessions, side, name, onSee }: { /** Newest first. */ sessions: SessionJson[]; side: Side; name: string; onSee: (round: string) => void }) {
-  const [skip, setSkip] = useState(false), any = sessions.some(hard);
-  const list = useMemo(() => sessions.filter((s) => !(skip && hard(s))).reverse(), [sessions, skip]);
+  const [skip, setSkip] = useState(false), any = sessions.some(hard), rounds = useMemo(() => new Map(inDays(sessions).map((d) => [d.rounds[0].sessionId, d.rounds])), [sessions]);
+  const list = useMemo(() => dayRounds(sessions).filter((s) => !(skip && hard(s))).reverse(), [sessions, skip]);
   const [picked, setPicked] = useState<number | null>(null), [ref, width] = useWidth<HTMLDivElement>(860);
   useEffect(() => setPicked(null), [list]);
   const n = list.length, i = picked === null || picked >= n ? n - 1 : picked, at = list[i];
   if (!sessions.length) return null;
-  if (sessions.length === 1) return <p id="trend" className="m-0 rounded-[24px] bg-surface p-6 text-[17px]"><b className="font-semibold">1 of {COMPARE} rounds before Purna compares.</b> A chart starts with the second one.</p>;
+  if (rounds.size === 1) return <p id="trend" className="m-0 rounded-[24px] bg-surface p-6 text-[17px]"><b className="font-semibold">1 of {COMPARE} days before Purna compares.</b> A chart starts with the second one.</p>;
 
   const L = 52, R = width < 560 ? 18 : 104, inner = Math.max(120, width - L - R), pad = Math.min(26, inner / (n * 2)), xs = places(list.map((s) => s.startedAt), Math.min(26, inner / Math.max(1, n)) / (inner - 2 * pad)).map((v) => L + pad + v * (inner - 2 * pad));
   const step = Math.max(1, Math.ceil((n * 58) / inner)), dates = list.map((s, k) => ({ k, words: fmtDate(s.startedAt) })).filter(({ k }) => (n - 1 - k) % step === 0);
@@ -47,7 +49,7 @@ export function Course({ sessions, side, name, onSee }: { /** Newest first. */ s
   // The same choice as pointing, for a finger or the keyboard: it slides from the first round to the last.
   const slider = n > 1 && at && (
     <div style={{ paddingLeft: xs[0], paddingRight: width - xs[n - 1] }}>
-      <input id="course-round" type="range" min={0} max={n - 1} step={1} value={i} onChange={(e) => setPicked(Number(e.target.value))} aria-label="Round" aria-valuetext={`${fmtDate(at.startedAt, { day: "numeric", month: "long" })}: ${at.near.leftHits} of ${at.near.leftTotal} left, ${at.near.rightHits} of ${at.near.rightTotal} right, Centre of Cancellation ${fix(at.near.coc)}`} className="cl-range cc-slider" />
+      <input id="course-round" type="range" min={0} max={n - 1} step={1} value={i} onChange={(e) => setPicked(Number(e.target.value))} aria-label="Day" aria-valuetext={`${fmtDate(at.startedAt, { day: "numeric", month: "long" })}: ${at.near.leftHits} of ${at.near.leftTotal} left, ${at.near.rightHits} of ${at.near.rightTotal} right, Centre of Cancellation ${fix(at.near.coc)}`} className="cl-range cc-slider" />
     </div>
   );
   return (
@@ -56,10 +58,10 @@ export function Course({ sessions, side, name, onSee }: { /** Newest first. */ s
         {any && (
           <label className="mb-4 flex min-h-9 w-fit items-center gap-3 text-[16px]"><input id="skip-tired" type="checkbox" className="switch" checked={skip} onChange={(e) => setSkip(e.target.checked)} />Leave out rounds that felt tired or dizzy</label>
         )}
-        {at && <Reading s={at} side={side} onSee={onSee} />}
+        {at && <Reading s={at} rounds={rounds.get(at.sessionId)!} side={side} onSee={onSee} />}
 
-        <Chart title={`Found on each side`} h={width < 560 ? 190 : 232} {...shared} label={`Found on each side in ${n} rounds. ${WORD[side]}: ${pct(main[0])} at first, ${pct(main[n - 1])} now. ${WORD[side === "R" ? "L" : "R"]}: ${pct(other[0])} at first, ${pct(other[n - 1])} now.`}
-          foot={band ? <span id="band-note">{points ? `The band is ${name}’s usual change from one round to the next, about ${points} points either way. A change inside it may be chance.` : `${name}’s score hardly moves from one round to the next, so there’s no band to draw.`}</span> : <span id="band-note">{main.filter((v) => v !== null).length} of {COMPARE} rounds before Purna draws their usual ups and downs.</span>}>
+        <Chart title={`Found on each side`} h={width < 560 ? 190 : 232} {...shared} label={`Found on each side on ${n} days. ${WORD[side]}: ${pct(main[0])} at first, ${pct(main[n - 1])} now. ${WORD[side === "R" ? "L" : "R"]}: ${pct(other[0])} at first, ${pct(other[n - 1])} now.`}
+          foot={band ? <span id="band-note">{points ? `The band is ${name}’s usual change from one day to the next, about ${points} points either way. A change inside it may be chance.` : `${name}’s score hardly moves from one day to the next, so there’s no band to draw.`}</span> : <span id="band-note">{main.filter((v) => v !== null).length} of {COMPARE} days before Purna draws their usual ups and downs.</span>}>
           {(y) => {
             const line = (vs: (number | null)[], s: Side) => { const p = vs.map((v, k) => [xs[k], v] as const).filter((q): q is readonly [number, number] => q[1] !== null); return <>{p.length > 1 && <polyline points={p.map(([x, v]) => `${x},${y(v)}`).join(" ")} fill="none" strokeWidth={s === side ? 2.75 : 2} strokeLinejoin="round" strokeLinecap={s === "R" ? "butt" : "round"} strokeDasharray={s === "R" ? "7 5" : undefined} className={s === "L" ? "stroke-side-l" : "stroke-side-r"} />}{p.map(([x, v], k) => <circle key={k} cx={x} cy={y(v)} r={s === side ? 5 : 4} strokeWidth="2" className={cn("stroke-background", s === "L" ? "fill-side-l" : "fill-side-r")} />)}</>; };
             const a = main[n - 1] ?? 0, b = other[n - 1] ?? 0, close = Math.abs(y(a) - y(b)) < 20, up = a >= b ? -1 : 1, clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -77,7 +79,7 @@ export function Course({ sessions, side, name, onSee }: { /** Newest first. */ s
         <p className="m-0 mt-1 mb-7 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-muted-foreground"><Key side="L" words="Left, solid" /><Key side="R" words="Right, dashed" /></p>
 
         {cued && (
-          <Chart title={`How the ${WORD[side]} ones were found`} h={112} {...shared} low={0} label={`How whole ones on the ${WORD[side]} were found, round by round: ${list.map((s) => { const [h, t] = mine(s, side), c = side === "R" ? s.near.cuedFinds!.right : s.near.cuedFinds!.left; return `${fmtDate(s.startedAt)}: ${h - c} on their own, ${c} after a hint, ${t - h} not found`; }).join("; ")}.`}
+          <Chart title={`How the ${WORD[side]} ones were found`} h={112} {...shared} low={0} label={`How whole ones on the ${WORD[side]} were found, day by day: ${list.map((s) => { const [h, t] = mine(s, side), c = side === "R" ? s.near.cuedFinds!.right : s.near.cuedFinds!.left; return `${fmtDate(s.startedAt)}: ${h - c} on their own, ${c} after a hint, ${t - h} not found`; }).join("; ")}.`}
             foot={<span className="flex flex-wrap gap-x-5 gap-y-1"><Swatch kind="own" side={side} words="On their own" /><Swatch kind="hint" side={side} words="After a hint" /><Swatch kind="never" side={side} words="Not found" /></span>}>
             {(y) => list.map((s, k) => {
               const [h, t] = mine(s, side), c = side === "R" ? s.near.cuedFinds!.right : s.near.cuedFinds!.left, w = Math.min(24, Math.max(6, (n > 1 ? Math.min(...xs.slice(1).map((x, q) => x - xs[q])) : 40) - 4)), x = xs[k] - w / 2;
@@ -87,7 +89,7 @@ export function Course({ sessions, side, name, onSee }: { /** Newest first. */ s
           </Chart>
         )}
 
-        <Marks className="mt-7" title={<Term slug="hint">Hints</Term>} xs={xs} width={width} i={i} words={list.map((s) => String(s.cues.hint1 + s.cues.hint2))} />
+        <Marks className="mt-7" title={<><Term slug="hint">Hints</Term>{list.some((s) => s.many > 1) && " a round"}</>} xs={xs} width={width} i={i} words={list.map((s) => hintsOf(s))} />
         {any && !skip && <Marks className="mt-4" title={<Term slug="comfort-check">Felt</Term>} xs={xs} width={width} i={i} words={list.map((s) => (s.comfort === "tired" ? "Tired" : s.comfort === "dizzy" ? "Dizzy" : ""))} rest="Fine, where nothing is written" />}
 
         <Chart className="mt-7" title={<><Term slug="centre-of-cancellation">Centre of Cancellation</Term></>} h={116} {...shared} low={-down} high={up} label={`Centre of Cancellation, from −1 on the left to +1 on the right: ${fix(cocs[0])} at first, ${fix(cocs[n - 1])} now.`}
@@ -124,18 +126,21 @@ function Marks({ title, xs, width, i, words, rest, className }: { title: ReactNo
 const Key = ({ side, words }: { side: Side; words: string }) => <span className="inline-flex items-center gap-2"><svg width="30" height="10" aria-hidden="true"><line x1="1" x2="29" y1="5" y2="5" strokeWidth="2.75" strokeLinecap="round" strokeDasharray={side === "R" ? "7 5" : undefined} className={side === "L" ? "stroke-side-l" : "stroke-side-r"} /></svg>{words}</span>;
 const Swatch = ({ kind, side, words }: { kind: "own" | "hint" | "never"; side: Side; words: string }) => <span className="inline-flex items-center gap-2"><svg width="16" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" className={`cc-${kind}`} style={{ "--c": side === "R" ? "var(--right)" : "var(--left)" } as React.CSSProperties} /></svg>{words}</span>;
 
-/** The numbers of the round pointed at. Always there, so nothing hides behind a pointer. */
-function Reading({ s, side, onSee }: { s: SessionJson; side: Side; onSee: (round: string) => void }) {
-  const n = s.near, before = foundBeforeHint(s), hints = s.cues.hint1 + s.cues.hint2;
+/** Hints in a round, on average over the day's. */
+const hintsOf = (s: SessionJson) => { const v = s.cues.hint1 + s.cues.hint2; return Number.isInteger(v) ? String(v) : v.toFixed(1); };
+
+/** The numbers of the day pointed at. Always there, so nothing hides behind a pointer. */
+function Reading({ s, rounds, side, onSee }: { s: DayRound; /** The day's, the first one first. */ rounds: SessionJson[]; side: Side; onSee: (round: string) => void }) {
+  const n = s.near, some = rounds.map(foundBeforeHint), before = some.every((b) => b) ? { found: some.reduce((a, b) => a + b!.found, 0), total: some.reduce((a, b) => a + b!.total, 0) } : null, levels = levelsOf(rounds).map(titleCase);
   const cells: [ReactNode, string][] = [
     [<><SideDot side="L" className="size-2.5" /> Left</>, `${n.leftHits} of ${n.leftTotal}`], [<><SideDot side="R" className="size-2.5 border-2" /> Right</>, `${n.rightHits} of ${n.rightTotal}`],
-    ...(before ? [[`${side === "R" ? "Right" : "Left"} before a hint`, `${before.found} of ${before.total}`] as [string, string]] : []), ["Hints", String(hints)], ["CoC", fix(n.coc)], ...(s.comfort ? [["Felt", COMFORT_WORDS[s.comfort]] as [string, string]] : []),
+    ...(before ? [[`${side === "R" ? "Right" : "Left"} before a hint`, `${before.found} of ${before.total}`] as [string, string]] : []), [s.many > 1 ? "Hints a round" : "Hints", hintsOf(s)], ["CoC", fix(n.coc)], ...(s.comfort ? [["Felt", COMFORT_WORDS[s.comfort]] as [string, string]] : []),
   ];
   return (
     <div id="course-reading" className="mb-5 flex flex-wrap items-center gap-x-7 gap-y-2 rounded-[20px] bg-surface px-5 py-3.5">
-      <p className="m-0 min-w-[150px] text-[16px] leading-snug"><b className="block font-semibold">{fmtWhen(s.startedAt)}</b><span className="text-muted-foreground">{titleCase(s.settings.preset)}</span></p>
+      <p className="m-0 min-w-[150px] text-[16px] leading-snug"><b className="block font-semibold">{s.many > 1 ? fmtDate(s.startedAt, { weekday: "short", day: "numeric", month: "short" }) : fmtWhen(s.startedAt)}</b><span className="text-muted-foreground">{s.many > 1 && `${s.many} rounds, `}{levels.length > 1 ? `${levels.slice(0, -1).join(", ")} and ${levels[levels.length - 1]}` : levels[0]}</span></p>
       <dl className="m-0 flex flex-wrap gap-x-7 gap-y-2">{cells.map(([k, v], i) => <div key={i}><dt className="flex items-center gap-1.5 text-[14.5px] text-muted-foreground">{k}</dt><dd className="m-0 text-[17px] font-semibold tabular-nums">{v}</dd></div>)}</dl>
-      <Button variant="link" className="no-print ml-auto h-auto min-h-9 px-0 text-[16px]" onClick={() => onSee(s.sessionId)}>See this search</Button>
+      <Button variant="link" className="no-print ml-auto h-auto min-h-9 px-0 text-[16px]" onClick={() => onSee(s.sessionId)}>{s.many > 1 ? "See the first search" : "See this search"}</Button>
     </div>
   );
 }
@@ -164,8 +169,8 @@ export function leftShare(attention: number[]): number {
   return Math.round(attention.slice(0, Math.floor(attention.length / 2)).reduce((a, b) => a + b, 0) * 100);
 }
 
-/** Where they faced, one row for each round: the table from its left end to its right end, stronger where they faced longer. */
-export function Facing({ sessions, side, on }: { /** Oldest first. */ sessions: SessionJson[]; side: Side; on?: string }) {
+/** Where they faced, one row for each of the latest days: the table from its left end to its right end, stronger where they faced longer. */
+export function Facing({ sessions, side, on }: { /** Oldest first, one for each day. */ sessions: SessionJson[]; side: Side; on?: string }) {
   const rows = sessions.filter((s) => s.head?.attention?.length).slice(-14), most = Math.max(...rows.flatMap((s) => s.head.attention!), 0.0001), part = (s: SessionJson) => (side === "R" ? 100 - leftShare(s.head.attention!) : leftShare(s.head.attention!));
   return (
     <section aria-labelledby="facing-h">
@@ -173,8 +178,8 @@ export function Facing({ sessions, side, on }: { /** Oldest first. */ sessions: 
       {!rows.length ? <p className="m-0 mt-1 text-[16px] text-muted-foreground">Nothing to show yet: older rounds didn’t record it.</p> : (
         <>
           <table id="attention-over-time" className="mt-2 w-full border-separate border-spacing-y-[3px] text-[15px]">
-            <caption className="sr-only">Where they faced in each round, oldest first. Time on the {WORD[side]} half went from {part(rows[0])}% to {part(rows[rows.length - 1])}%.</caption>
-            <thead><tr className="text-muted-foreground"><th scope="col" className="w-[62px] text-left font-normal">Round</th><th scope="col" className="font-normal"><span className="flex justify-between"><span>Left end</span><span>Right end</span></span></th><th scope="col" className="w-[76px] text-right font-normal">{side === "R" ? "Right" : "Left"} half</th></tr></thead>
+            <caption className="sr-only">Where they faced on each day, oldest first. Time on the {WORD[side]} half went from {part(rows[0])}% to {part(rows[rows.length - 1])}%.</caption>
+            <thead><tr className="text-muted-foreground"><th scope="col" className="w-[62px] text-left font-normal">Day</th><th scope="col" className="font-normal"><span className="flex justify-between"><span>Left end</span><span>Right end</span></span></th><th scope="col" className="w-[76px] text-right font-normal">{side === "R" ? "Right" : "Left"} half</th></tr></thead>
             <tbody>
               {rows.map((s) => (
                 <tr key={s.sessionId} className={s.sessionId === on ? "font-semibold" : undefined}>
@@ -192,11 +197,11 @@ export function Facing({ sessions, side, on }: { /** Oldest first. */ sessions: 
   );
 }
 
-/** Seconds to find one, by thirds of the table: the first rounds and the latest. */
+/** Seconds to find one, by thirds of the table: the first days and the latest. */
 export function Pace({ sessions }: { /** Newest first. */ sessions: SessionJson[] }) {
-  const st = lookStats(sessions);
+  const st = lookStats(dayRounds(sessions));
   if (!st) return null;
-  const many = (w: string) => (st.k === 1 ? `${w} round` : `${w} ${st.k} rounds`), rows = [...(st.earlier ? [{ name: many("First"), cols: st.earlier.cols, now: false }] : []), { name: many("Latest"), cols: st.recent.cols, now: true }];
+  const many = (w: string) => (st.k === 1 ? `${w} day` : `${w} ${st.k} days`), rows = [...(st.earlier ? [{ name: many("First"), cols: st.earlier.cols, now: false }] : []), { name: many("Latest"), cols: st.recent.cols, now: true }];
   const most = Math.max(1, ...rows.flatMap((r) => r.cols.map((v) => v ?? 0))), words = (v: number | null) => (v === null ? "none found" : `${v.toFixed(1)} s`), THIRDS = ["Left third", "Middle", "Right third"];
   return (
     <figure id="look" className="m-0" role="group" aria-labelledby="pace-h">

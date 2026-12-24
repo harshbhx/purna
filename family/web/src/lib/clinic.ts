@@ -1,10 +1,11 @@
 // The therapist's own list of people. It lives in this browser and nowhere else: the link a family sent, the name they
 // gave, and the name the therapist gave. Never a round, never a result: those are fetched each time someone is opened.
-import { lowerLately, stoppedAtOnce, taskOf } from "./change";
+import { lowerLately, stoppedAtOnce, wayOf } from "./change";
 import { formOf, practiceOf } from "./checks";
+import { inDays } from "./days";
 import { fmtDate } from "./format";
 import { sessionSide, toCard } from "./session";
-import type { DoctorData, Note, NoticedDay, Plan, SessionJson } from "./types";
+import type { DoctorData, Note, NoticedDay, Plan, SessionCard, SessionJson } from "./types";
 
 export interface Person {
   /** Only for this list, so it can stand in the address. The link's key never does. */
@@ -93,15 +94,13 @@ export interface Signal { kind: "stopped" | "other" | "dizzy" | "less" | "aside"
 /** Days without a round before the list says so, and days before a link stops. */
 export const QUIET_DAYS = 5, ENDING_DAYS = 2;
 
-const share = (s: SessionJson, side: "L" | "R") => { const n = s.near, [h, t] = side === "R" ? [n.rightHits, n.rightTotal] : [n.leftHits, n.leftTotal]; return t ? h / t : null; };
-
 /** Have they suddenly begun to miss more on that side? The last three days of practice against the twelve before, played the same
  *  way (lib/change.ts). It's for a step back over a few days; a slow one is for the first sentence of their page. */
 export function missingMore(all: SessionJson[]): boolean {
-  const rounds = practiceOf(all);
-  if (!rounds.length) return false;
-  const side = sessionSide(rounds[0]), of = rounds.map((s) => ({ s, card: toCard(s) })).filter(({ s, card }) => sessionSide(s) === side && share(s, side) !== null && !stoppedAtOnce(card));
-  return lowerLately(of.map(({ s, card }) => ({ at: s.startedAt, kind: taskOf(card), value: share(s, side)! })));
+  const rounds = practiceOf(all).map(toCard), newest = rounds[0];
+  if (!newest) return false;
+  const of = (c: SessionCard) => (c.side === "R" ? [c.rightHits, c.rightTotal] : [c.leftHits, c.leftTotal]);
+  return lowerLately(rounds.filter((c) => wayOf(c) === wayOf(newest) && of(c)[1] > 0 && !stoppedAtOnce(c)).map((c) => ({ at: c.startedAt, value: of(c)[0] / of(c)[1], size: of(c)[1] })));
 }
 /** The same question about their other side, the one they usually notice. Missing things there as well is new, and it can be a new
  *  stroke. Each round is asked as if it had been set for that side. */
@@ -138,7 +137,9 @@ export function reasonsOf(sessions: SessionJson[], p: Whom, now = Date.now(), d?
     if (d?.standing?.aside && !out.some((r) => r.kind === "dizzy" && r.look)) add("aside", "Your choice for every round stepped aside");
     if (p.theirs) add("theirs", "Their family hasn’t got the page yet");
     if (quiet >= QUIET_DAYS) add("quiet", `No round for ${quiet} days`, done);
-    if (s.comfort === "tired" && sessions[1]?.comfort === "tired") add("tired", "Felt tired the last two times", done);
+    // "Tired" ends a sitting, so it's asked of days: the last two of them, whatever came before that answer.
+    const lately = inDays(sessions).slice(-2);
+    if (lately.length === 2 && lately.every((d) => d.rounds.some((x) => x.comfort === "tired"))) add("tired", "Felt tired on the last two days", done);
   }
   const ends = p.expiresAt ? daysBetween(now, p.expiresAt) : 99;
   if (ends <= ENDING_DAYS) add("ending", ends <= 0 ? "Link stops today" : ends === 1 ? "Link stops tomorrow" : `Link stops in ${ends} days`);

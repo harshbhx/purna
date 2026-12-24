@@ -6,10 +6,10 @@ import { isOldPairCode, newId, newPairCode, newSecret, normalizePairCode, sha256
 import { judge, ready } from "../web/src/lib/xr-report";
 import { GOES, leaves } from "./lib/gone";
 import { readHeadset } from "./lib/headset";
-import { bearer, errorResponse, HttpError, json, readJson } from "./lib/http";
+import { bearer, errorResponse, HttpError, json, jsonWith, readJson } from "./lib/http";
 import { callerIp, enforce, LOCAL, RETRY_AFTER_S, type RateLimiter } from "./lib/limits";
 import { petalsOf } from "./lib/petals";
-import { foundAlone, LISTED, playedWith } from "./lib/round";
+import { foundAlone, lineOf, LISTED, playedWith } from "./lib/round";
 import { BELLS, cleanAmount, cleanPlan, CUES, type Choice } from "./lib/plan";
 import { cleanEmail, cleanName, cleanNote, cleanNoticed, NOTICED, validateSession, validDeviceId } from "./lib/validate";
 import { newRoom, type WatchRoom } from "./room";
@@ -293,31 +293,35 @@ async function family(req: Request, env: Env): Promise<PatientRow> {
   return p;
 }
 
-/** The family's page: the newest of everything (LISTED) and how many rounds there are. `all`: nothing left out, for a file of it. */
+/** The rounds of a page as a list has them (`card`), newest first: `most` of them, after the first `skip`. A limit below zero is none. */
+const listed = (env: Env, patientId: string, most: number, skip = 0) => env.DB.prepare(
+  `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
+     json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
+     json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
+     json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
+     json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive, json_extract(json, '$.settings.cueMode') AS cue_mode, json_extract(json, '$.durationS') AS duration_s,
+     json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
+   FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ? OFFSET ?`,
+).bind(patientId, most, skip);
+
+/** The family's page: the newest of everything (LISTED), a line for each round before those, and how many there are. `all`: nothing left
+ *  out, for a file of it. */
 async function getMe(p: PatientRow, env: Env, all = false): Promise<Response> {
   const now = Date.now(), most = (n: number) => (all ? -1 : n);     // to SQLite a limit below zero is none
-  const [sessions, notes, shares, noticed, count] = await env.DB.batch([
-    env.DB.prepare(
-      `SELECT id, started_at, preset, summary, left_hits, left_total, right_hits, right_total, coc, hints, max_left_deg, ended_by, petals,
-         json_extract(json, '$.settings.side') AS side, json_extract(json, '$.head.maxRightDeg') AS max_right_deg,
-         json_extract(json, '$.comfort') AS comfort, json_extract(json, '$.settings.hintDelayS') AS hint_delay_s,
-         json_extract(json, '$.settings.check') AS check_form, json_extract(json, '$.lensVersion') AS version,
-         json_extract(json, '$.settings.large') AS large, json_extract(json, '$.settings.adaptiveDelay') AS adaptive, json_extract(json, '$.settings.cueMode') AS cue_mode, json_extract(json, '$.durationS') AS duration_s,
-         json_extract(json, '$.near.cuedFinds.left') AS cued_left, json_extract(json, '$.near.cuedFinds.right') AS cued_right
-       FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?`,
-    ).bind(p.id, most(LISTED.rounds)),
+  const [sessions, notes, shares, noticed] = await env.DB.batch([
+    listed(env, p.id, most(LISTED.rounds + LISTED.lines)),
     env.DB.prepare("SELECT id, text, created_at FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(p.id, most(LISTED.notes)),
     env.DB.prepare("SELECT id, expires_at, created_at FROM shares WHERE patient_id = ? AND revoked = 0 ORDER BY created_at DESC").bind(p.id),
     noticedLately(env, p.id, now, all),
-    howMany(env, p.id),
   ]);
-  const { plan, standing } = await chosen(env, p);
+  const { plan, standing } = await chosen(env, p), rounds = sessions.results as unknown as SessionRow[];
   const links = (shares.results as { id: string; expires_at: number; created_at: number }[]).map((s) => ({ id: s.id, expiresAt: new Date(s.expires_at).toISOString(), createdAt: new Date(s.created_at).toISOString() }));
   return json(200, {
     patient: { name: p.name, createdAt: new Date(p.created_at).toISOString() },
     plan, standing, amount: amountOf(p),
-    sessions: (sessions.results as unknown as SessionRow[]).map(card),
-    total: (count.results[0] as { n: number }).n,
+    sessions: (all ? rounds : rounds.slice(0, LISTED.rounds)).map(card),
+    ...(!all && { before: rounds.slice(LISTED.rounds).map((r) => lineOf(card(r))) }),
+    total: rounds.length,
     notes: (notes.results as { id: string; text: string; created_at: number }[]).map((n) => ({
       id: n.id,
       text: n.text,
@@ -331,9 +335,6 @@ async function getMe(p: PatientRow, env: Env, all = false): Promise<Response> {
 }
 
 interface NoticedRow { day: string; kind: string }
-
-/** How many rounds there are in all, listed or not. */
-const howMany = (env: Env, patientId: string) => env.DB.prepare("SELECT COUNT(*) AS n FROM sessions WHERE patient_id = ?").bind(patientId);
 
 /** What the family noticed in the last 90 days, for the family and for the therapist's link; or, for the download, ever. */
 function noticedLately(env: Env, patientId: string, now: number, ever = false) {
@@ -463,19 +464,21 @@ async function doctor(req: Request, env: Env): Promise<{ share: { id: string; ex
 
 async function getDoctor(req: Request, env: Env): Promise<Response> {
   const { share, patient } = await doctor(req, env);
-  const [sessions, notes, noticed, count] = await env.DB.batch([
+  const [sessions, older, notes, noticed] = await env.DB.batch([
     env.DB.prepare("SELECT json FROM sessions WHERE patient_id = ? ORDER BY started_at DESC LIMIT ?").bind(patient.id, LISTED.rounds),
+    listed(env, patient.id, LISTED.lines, LISTED.rounds),
     env.DB.prepare("SELECT id, text, created_at, share_id = ? AS mine FROM notes WHERE patient_id = ? ORDER BY created_at DESC LIMIT ?").bind(share.id, patient.id, LISTED.notes),
     noticedLately(env, patient.id, Date.now()),
-    howMany(env, patient.id),
   ]);
   const { plan, standing } = await chosen(env, patient);
-  return json(200, {
+  // The rounds are JSON already, as they were checked when they came. Reading two hundred of them only to write them out again would take
+  // most of what a request may use.
+  return jsonWith(200, "sessions", (sessions.results as { json: string }[]).map((r) => r.json), {
     patient: { name: patient.name },
     plan, standing, amount: amountOf(patient),
     expiresAt: new Date(share.expires_at).toISOString(),
-    sessions: (sessions.results as { json: string }[]).map((r) => JSON.parse(r.json)),
-    total: (count.results[0] as { n: number }).n,
+    before: (older.results as unknown as SessionRow[]).map((r) => lineOf(card(r))),
+    total: sessions.results.length + older.results.length,
     notes: (notes.results as { id: string; text: string; created_at: number; mine: number | null }[]).map((n) => ({
       id: n.id,
       text: n.text,

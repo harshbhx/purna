@@ -3,7 +3,7 @@
 // bench's (tools/test/bench.ts), on the engine everybody uses, and what's said about them comes from the same rules as on the
 // family's page and the therapist's. Simulated players, not people.
 //
-// Run: npm run results (about five minutes). The same code always writes the same bytes: every bit of luck here has a fixed seed.
+// Run: npm run results (about ten minutes). The same code always writes the same bytes: every bit of luck here has a fixed seed.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runPerson, type Habits, type Player } from "../../tools/test/bench";
@@ -13,7 +13,7 @@ import { CHECK_FORMS, NEAR_FIELD, type CheckForm, type Preset } from "../../Asse
 import { foundBeforeHint, type SessionJson } from "../../Assets/Scripts/Core/Report";
 import { rng, type Rand } from "../../Assets/Scripts/Core/Rng";
 import { COLUMNS } from "../web/src/components/results/columns";
-import { DROPS, DROPS_AFTER, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, MARKS, PLAYERS, ROUNDS, SAID_AFTER, TABLES, TIED, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
+import { DAYS, DAYS_OFF, DROPS, DROPS_AFTER, FAMILIES, GROWS_OVER, GROWTHS, LIMITS, MARKS, ONCE, PLAYERS, ROUNDS, SAID_AFTER, SITTERS, SITTING, TABLES, TIED, TIRES, WOBBLE, WOBBLES, type Range } from "../web/src/components/results/limits";
 import type { MeasureId, PairId, Results, Seen } from "../web/src/components/results/data";
 import { changeOf, ENOUGH } from "../web/src/lib/change";
 import { missingMore } from "../web/src/lib/clinic";
@@ -21,6 +21,7 @@ import { findings } from "../web/src/lib/findings";
 import { nextRound } from "../web/src/lib/play-settings";
 import { toCard } from "../web/src/lib/session";
 import type { SessionCard } from "../web/src/lib/types";
+import { secondRule } from "./second-rule";
 
 const to = (d: number) => (v: number) => { const x = Math.round(v * 10 ** d) / 10 ** d; return x === 0 ? 0 : x; };
 const r0 = to(0), r1 = to(1), r2 = to(2), r3 = to(3);
@@ -148,7 +149,7 @@ export function family(f: number, { grow, drop = 0, wobble, tie, level }: How, r
   for (let i = 0; i < rounds; i++) {
     const luck = bell(r);
     day = i ? tie * day + Math.sqrt(1 - tie * tie) * luck : luck;      // as wide a spread, however much is left over
-    const by = day * wobble + (grow * Math.min(i, GROWS_OVER - 1)) / (GROWS_OVER - 1) - (i >= DROPS_AFTER ? drop : 0), set = level === "home" ? nextRound("auto", out.slice(0, 3)) : { preset: "standard" as const, hintDelayS: 6 };
+    const by = day * wobble + (grow * Math.min(i, GROWS_OVER - 1)) / (GROWS_OVER - 1) - (i >= DROPS_AFTER ? drop : 0), set = level === "home" ? nextRound("auto", out.slice(0, 3), [], Date.UTC(2026, 0, 1 + i, 9)) : { preset: "standard" as const, hintDelayS: 6 };
     const s = round(p, 100_000 + f * 100 + i, oneSided(p) ? onDay(h, by) : h, set);
     s.startedAt = new Date(Date.UTC(2026, 0, 1 + i, 9)).toISOString();
     s.sessionId = `s_${f}_${i}`;
@@ -165,7 +166,7 @@ export type Said = "m" | "h" | "l" | "s" | "a";
 /** Newest first in, as everywhere. */
 export type Rule = (rounds: SessionCard[]) => Said;
 /** The rule Purna has now, the same one on the family's page and the therapist's (lib/change.ts). */
-export const ruleNow: Rule = (rounds) => { const c = changeOf(rounds)!; return c.is === "more" ? (c.by === "alone" ? "h" : "m") : c.is === "less" ? "l" : c.is === "all" ? "a" : "s"; };
+export const ruleNow: Rule = (rounds) => { const c = changeOf(rounds); return !c ? "s" : c.is === "more" ? (c.by === "alone" ? "h" : "m") : c.is === "less" ? "l" : c.is === "all" ? "a" : "s"; };
 /** The rule the family's page had until 23 December 2026, kept only to show what the change did. The first three rounds were held
  *  against the last three, whatever their level, and it was "more" or "less" as soon as they differed by over 5 points and by more
  *  than one round usually differs from the next. */
@@ -213,6 +214,39 @@ export function saidAbout(p: Player): { share: number[]; none: number } {
 }
 /** The findings that say something has changed, in the order components/results/wrong.tsx names them. */
 export const CHANGES = ["alone", "tidier", "turns", "start-now", "waiting"] as const;
+
+// ---------- 5. When a day is a sitting ----------
+
+export interface Sits { /** As in How, over the first half of the days. */ grow: number; /** One or two rounds a day in the first half, as it was before rounds followed each other. */ few: boolean }
+/** The rounds of one simulated person who misses the left and practises in sittings: newest first, as everywhere, and how many there were on
+ *  each day. They look less far from round to round, and begin the next day rested. Purna picks every level. */
+export function sitter(f: number, { grow, few }: Sits): { rounds: SessionJson[]; days: number[] } {
+  const h = person("leftNeglect", f + TABLES + FAMILIES), r = rng(f * 9151 + 7), between = ([a, b]: readonly number[]) => a + Math.floor(r() * (b - a + 1)), tires = TIRES[0] + (TIRES[1] - TIRES[0]) * r(), rounds: SessionJson[] = [], days: number[] = [];
+  for (let d = 0; d < DAYS; d++) {
+    const half = d < DAYS / 2, luck = bell(r) * WOBBLE, off = r() < DAYS_OFF, n = between(few && half ? ONCE : SITTING), start = Date.UTC(2026, 0, 1 + d, 9);
+    if (off && d) continue;
+    days.push(n);
+    for (let k = 0; k < n; k++) {
+      const by = luck + grow * Math.min(1, d / (DAYS / 2 - 1)) - (tires * k) / 9, at = start + k * 90_000;
+      const s = round("leftNeglect", 1_000_000 + f * 1000 + rounds.length, onDay(h, by), nextRound("auto", rounds.slice(0, 24), [], at));
+      s.startedAt = new Date(at).toISOString();
+      s.sessionId = `t_${f}_${rounds.length}`;
+      s.lensVersion += "-web";
+      rounds.unshift(s);
+    }
+  }
+  return { rounds, days };
+}
+/** What a rule says after the last day, asked at the end of every day: a capital letter as in `answers`. Before there's anything to compare
+ *  it's "no clear change". */
+export function atTheEnd({ rounds, days }: ReturnType<typeof sitter>, rule: Rule): string {
+  const cards = rounds.map(toCard);
+  let ever = false, v: Said = "s", n = 0;
+  for (const some of days) { n += some; v = rule(cards.slice(cards.length - n)); ever ||= v === "m" || v === "h" || v === "l"; }
+  return ever ? v.toUpperCase() : v;
+}
+/** "Missing more than usual", looked at at the end of every day. */
+export const upOn = ({ rounds, days }: ReturnType<typeof sitter>): number => { let n = 0; return days.filter((some) => missingMore(rounds.slice(rounds.length - (n += some)))).length; };
 
 // ---------- The rounds, one row each ----------
 
@@ -309,11 +343,19 @@ function play(): { results: Results; csv: string } {
     return { ...how, list: { before: listed(many, firstList), now: listed(many, missingMore) } };
   });
 
+  // A sitting on most days.
+  const sittings = ([[0, false], [0, true], [10, false], [20, false], [-10, false]] as const).map(([grow, few]) => {
+    const many = times(SITTERS, (i) => sitter(i + 1, { grow, few })), n = sum(many.map((x) => x.rounds.length)), up = many.map(upOn);
+    played += n;
+    say(`${few ? "few rounds, then sittings" : "sittings"}, ${grow ? `reach changes by ${grow} cm` : "nothing changes"}`);
+    return { grow, few, rounds: r0(n / SITTERS), second: many.map((x) => atTheEnd(x, secondRule)).join(""), now: many.map((x) => atTheEnd(x, ruleNow)).join(""), list: { up: sum(up), days: sum(many.map((x) => x.days.length)), ever: up.filter(Boolean).length } };
+  });
+
   const items = all.healthy[table - 1].near.items.map((i): [number, number, 0 | 1 | 2] => [i.x, i.u, i.kind === "whole" ? 0 : i.chip === "L" ? 1 : 2]);
   const csv = rows.join("\n") + "\n", results: Results = {
     source: "simulated", played, rows: rows.length - 1, bytes: Buffer.byteLength(csv),
     five: { table, items, players: PLAYERS.map((p) => seen(p, table)) },
-    spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change, drops,
+    spread, apart, mild, check: { forms, places, again, several }, said: { ids: KINDS.map(([id]) => id), players: said }, change, sittings, drops,
   };
   return { results, csv };
 }

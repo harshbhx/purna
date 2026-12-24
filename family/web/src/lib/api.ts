@@ -1,6 +1,8 @@
 // Tiny client for /api/v1. The family key lives only in localStorage and in invite-link fragments. A page that's kept on this
 // device alone (lib/own.ts) answers the same questions from here, and nothing about it is ever sent.
+import { cardOf } from "../../../src/lib/round";
 import { HERE } from "./own";
+import type { SessionCard } from "./types";
 
 const KEY = "purna.familyKey";
 
@@ -53,7 +55,15 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   // "Fine", and then a web page or nothing: a filter on the way answered, the sort a hospital's or a school's network has. Purna
   // never heard the question, so nothing was saved, and nothing was deleted.
   if (!data || typeof data !== "object") throw away();
-  return data as T;
+  return unfold(data) as T;
+}
+
+/** The rounds before the newest 200 come as short lines (LISTED in family/src/lib/round.ts). A family's list has them all, one like the other;
+ *  a therapist's page has the newest in full, and these beside them. */
+function unfold(d: { before?: unknown; expiresAt?: string; sessions?: SessionCard[] }) {
+  if (!Array.isArray(d.before) || !d.sessions) return d;
+  const { before, ...rest } = d, older = (before as unknown[][]).map((line) => cardOf<SessionCard>(line));
+  return "expiresAt" in d ? { ...rest, before: older } : { ...rest, sessions: [...d.sessions, ...older] };
 }
 
 /** Reads `#k=...` or `#t=...` from the URL fragment, then removes it from the address bar. */

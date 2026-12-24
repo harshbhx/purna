@@ -21,6 +21,9 @@ export function fmtWhen(iso: string, lang?: L): string {
   return d.toLocaleDateString(lc, { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
 }
 
+/** The time of day alone, for rounds of one day. */
+export const fmtTime = (iso: string): string => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
 export const daysSince = (iso: string) => (Date.now() - new Date(iso).getTime()) / DAY;
 export const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : Math.round(x * 100) + "%");
 /** A number to `d` places, with a real minus, and never "−0.00". */

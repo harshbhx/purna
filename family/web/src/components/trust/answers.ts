@@ -40,7 +40,7 @@ export const ANSWERS: { h: string; list: Answer[] }[] = [
       { q: "Is it encrypted?", a: `**On its way, and where it rests.** Data travels over HTTPS only: without it the API doesn’t answer, and a page moves itself to it. Cloudflare [encrypts the database](${CLOUDFLARE.atRest}) with AES-256 and holds the keys. We add no encryption of our own, so Harsh and Cloudflare could read what’s stored.` },
       { q: "How long do you keep it?", a: "**Until the family deletes it.** Rounds from glasses that nobody linked to a page go after 30 days." },
       { q: "How is it deleted?", a: `**By the family, with one button.** Every round, note, link and name leaves the database at once. Cloudflare’s [history of the database](${CLOUDFLARE.history}) still holds them until it runs out, after 30 days at most.` },
-      { q: "Can we get it out?", a: "**Yes.** The family can download everything as a spreadsheet or as JSON. The therapist’s page has every number of the newest 200 rounds as CSV, and one page to print." },
+      { q: "Can we get it out?", a: "**Yes.** The family can download everything as a spreadsheet or as JSON. The therapist’s page has every round as CSV, with every number for the newest 200, and one page to print." },
       { q: "What’s in the logs?", a: `**Errors, never rounds.** Purna writes a line when something fails on our side, when too many wrong codes come in, and when the nightly clean-up has run: what, when, and at which address of the site. There’s no IP address in it, no name, no key and no round. [Cloudflare keeps it](${CLOUDFLARE.logs}) for 7 days at most, and its log of every request is switched off.` },
     ],
   },

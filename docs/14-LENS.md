@@ -94,7 +94,7 @@ The same `Core` runs in Node for the tests and in the browser at [/play](https:/
 
 **Nothing has to be imported by hand.** The things on the table are modelled in Blender and packed into `Data/Models.ts` as numbers, about 1,500 triangles each; a thing without a model uses the shape made in code. The words are drawn as triangles from Gabarito and Atkinson Hyperlegible Next (both SIL Open Font License 1.1), so they look right on the first run.
 
-**What the glasses keep,** on the glasses only: the last choice, the side, whether the rule has been shown, the last five rounds' numbers, and a random id. No name, and nothing about the person. No camera, no microphone, no location.
+**What the glasses keep,** on the glasses only: the last choice, the side, whether the rule has been shown, the last twelve rounds' numbers and when they were, and a random id. No name, and nothing about the person. No camera, no microphone, no location.
 
 ## What's next on the glasses
 

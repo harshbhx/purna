@@ -139,7 +139,7 @@ If you can't get to the page any more, we can delete it for you. [What we ask, a
 
 You have them wherever you live. In the EU and the UK they come from the GDPR. In India they come from the Digital Personal Data Protection Act. That part of it starts in May 2027, and we don't wait for it.
 
-- **See it, and take it with you.** Your family's page shows the newest 200 rounds, 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
+- **See it, and take it with you.** Your family's page shows every round, the newest 100 notes and 90 days of what you noticed. The download there, under **Family**, has everything from the first day in one file.
 - **Correct it.** Ask us, or delete it and start again.
 - **Delete it.** At once: one round with **Delete this round**, at the foot of its own page, or all of it with **Delete everything**.
 - **Take back your yes.** Stop any link, leave **Send to family** alone on the glasses, or delete everything. To leave the email list, press **Undo** after joining, or write to us.

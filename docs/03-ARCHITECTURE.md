@@ -384,7 +384,7 @@ Auth: `Authorization: Bearer <familyKey>` for `/me/*`; `Bearer <shareToken>` for
 |---|---|---|---|
 | `POST /sessions` | none (from the Lens) | `{ deviceId, session }` | `201 { sessionId, linked, pairCode? , pairExpiresAt? }` |
 | `POST /pair` | none | `{ code, name }` | `200 { familyKey, patient: { name } }` · `404` bad/expired code · `409` already paired · `429 many_wrong` while typed codes have to wait (below) |
-| `GET /me` | family | – | `{ patient, sessions: [SessionCard], total, notes: [Note], shares: [Share], ended: [Share], noticed: [{ day, kinds }], plan, standing, amount }` (the last three: what a therapist set, below): the newest 200 rounds, 100 notes and 90 days (`LISTED` in `src/lib/round.ts`), and `total`, how many rounds there are in all. `ended` are the links that ran out in the last 30 days and weren't stopped |
+| `GET /me` | family | – | `{ patient, sessions: [SessionCard], total, notes: [Note], shares: [Share], ended: [Share], noticed: [{ day, kinds }], plan, standing, amount }` (the last three: what a therapist set, below): the newest 200 rounds, 100 notes and 90 days (`LISTED` in `src/lib/round.ts`), `before`, a short line for every round older than those (`lineOf`; `web/src/lib/api.ts` makes cards of them again), and `total`, how many rounds there are in all. `ended` are the links that ran out in the last 30 days and weren't stopped |
 | `GET /me/all` | family | – | The same with nothing left out, for a file of the whole page; 10/min per family |
 | `GET /me/sessions/:id` | family | – | `{ session }` (full JSON) |
 | `DELETE /me/sessions/:id` | family | – | `204`: that one round is gone, for the family and for the therapist's link · `404` when it isn't on this page |

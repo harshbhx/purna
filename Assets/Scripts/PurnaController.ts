@@ -530,7 +530,7 @@ export class PurnaController extends BaseScriptComponent {
   /** The round the loop comes to: as hard as the last few say, or as the therapist chose. */
   private begin() {
     const rounds = keptRounds(), p = this.chosen(), fixed = PRESETS[this.level as Preset] !== undefined;
-    const next: Pick<NextStep, "preset" | "hintDelayS"> = p || rounds.length ? chooseNext(rounds, p) : { preset: "easy", hintDelayS: 6 }; // the first round of all is an easy one
+    const next: Pick<NextStep, "preset" | "hintDelayS"> = p || rounds.length ? chooseNext(rounds, p, Date.now()) : { preset: "easy", hintDelayS: 6 }; // the first round of all is an easy one
     const s: Partial<Settings> = {
       seed: Math.floor(Math.random() * 1e6), theme: this.choice.theme, side: p ? (p.side === "R" ? "R" : "L") : this.choice.side, input: this.byLook ? "dwell" : "pinch", priorActiveS: this.practisedS,
       preset: fixed && !p ? (this.level as Preset) : next.preset, hintDelayS: next.hintDelayS,

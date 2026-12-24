@@ -26,6 +26,11 @@ export function json(status: number, body: unknown, extra: Record<string, string
   });
 }
 
+/** The same with one more list, `key`, whose entries are JSON already: they go in as they are. */
+export function jsonWith(status: number, key: string, entries: string[], body: Record<string, unknown>): Response {
+  return new Response(`{${JSON.stringify(key)}:[${entries.join(",")}],${JSON.stringify(body).slice(1)}`, { status, headers: BASE_HEADERS });
+}
+
 export function errorResponse(e: HttpError, extra: Record<string, string> = {}): Response {
   return json(e.status, { error: { code: e.code, message: e.message } }, extra);
 }

@@ -7,13 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toCsv } from "@/lib/csv";
 import { progressNote } from "@/lib/progress-note";
-import type { Amount, NoticedDay, Plan, SessionJson, Standing } from "@/lib/types";
+import type { Amount, NoticedDay, Plan, SessionCard, SessionJson, Standing } from "@/lib/types";
 import { CopyButton } from "./parts";
 
 /** Saves someone's rounds as a CSV file. */
-export function downloadCsv(name: string, sessions: SessionJson[]): void {
+export function downloadCsv(name: string, sessions: SessionJson[], before: SessionCard[] = []): void {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([toCsv(sessions)], { type: "text/csv;charset=utf-8" }));
+  a.href = URL.createObjectURL(new Blob([toCsv(sessions, before)], { type: "text/csv;charset=utf-8" }));
   a.download = `purna-${name.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "rounds"}.csv`;
   document.body.append(a);
   a.click();
@@ -21,8 +21,8 @@ export function downloadCsv(name: string, sessions: SessionJson[]): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export function TakeAway({ name, sessions, plan, standing, amount, noticed, copiedAt, words, onWords, onPrint }: { name: string; sessions: SessionJson[]; plan: Plan | null; standing: Standing | null; amount: Amount | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; /** Their own, for the top of the printed page. */ words: string; onWords: (words: string) => void; onPrint: () => void }) {
-  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, plan, standing, amount, noticed, headings, copiedAt }), [name, sessions, plan, standing, amount, noticed, headings, copiedAt]);
+export function TakeAway({ name, sessions, before, plan, standing, amount, noticed, copiedAt, words, onWords, onPrint }: { name: string; sessions: SessionJson[]; before?: SessionCard[]; plan: Plan | null; standing: Standing | null; amount: Amount | null; noticed: NoticedDay[]; /** When the page was opened from a file. */ copiedAt?: string; /** Their own, for the top of the printed page. */ words: string; onWords: (words: string) => void; onPrint: () => void }) {
+  const [headings, setHeadings] = useState(true), written = useMemo(() => progressNote({ name, sessions, before, plan, standing, amount, noticed, headings, copiedAt }), [name, sessions, before, plan, standing, amount, noticed, headings, copiedAt]);
   const [text, setText] = useState(written), changed = text !== written;
   useEffect(() => setText(written), [written]);
   return (
@@ -45,7 +45,7 @@ export function TakeAway({ name, sessions, plan, standing, amount, noticed, copi
           <Textarea id="sheet-words" value={words} maxLength={220} onChange={(e) => onWords(e.target.value)} aria-describedby="sheet-words-help" className="mt-2 min-h-24 bg-background text-[16px]" />
           <p id="sheet-words-help" className="m-0 mt-1.5 mb-3.5 max-w-[46ch] text-[15.5px] text-muted-foreground">What you’d tell their doctor in one breath. Left empty, two lines are printed to write on. It’s kept nowhere.</p>
           <Button variant="outline" size="lg" onClick={onPrint}><Printer />Print the report</Button></div>
-        <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">Every number, as a file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">One row for each round, for a spreadsheet or your own analysis.</p><Button variant="outline" size="lg" onClick={() => downloadCsv(name, sessions)}><Download />Download CSV</Button></div>
+        <div><h3 className="m-0 font-sans text-[18px] font-semibold tracking-normal">Every number, as a file</h3><p className="m-0 mt-1 mb-3.5 max-w-[46ch] text-[16px] text-muted-foreground">One row for each round, for a spreadsheet or your own analysis.</p><Button variant="outline" size="lg" onClick={() => downloadCsv(name, sessions, before)}><Download />Download CSV</Button></div>
       </div>
     </div>
   );

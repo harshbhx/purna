@@ -4,8 +4,9 @@ import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from "lucide-reac
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { inDays, type Day } from "@/lib/days";
 import { flowerOf } from "@/lib/flower";
-import { fmtDate, fmtWhen } from "@/lib/format";
+import { fmtDate, fmtTime, fmtWhen } from "@/lib/format";
 import { momentWords, searchTime, type SearchTime } from "@/lib/search-time";
 import { COMFORT_WORDS, levelWords, therapistRows } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
@@ -128,24 +129,43 @@ function TableCard({ session: s, time, shown, over, now, main, alone, sessions, 
   );
 }
 
-/** Every round as its flower, oldest first: the quickest way to see the weeks, and to open one. */
+/** Every day as a flower, oldest first: the quickest way to see the weeks. A day of several rounds opens them in a second row, in the order
+ *  they were played. */
 export function RoundStrip({ sessions, show, compare, onShow, onCompare }: { sessions: SessionJson[]; show: string; compare: string | null; onShow: (id: string) => void; onCompare: (id: string | null) => void }) {
-  const row = useRef<HTMLDivElement>(null), list = useMemo(() => sessions.slice().reverse(), [sessions]);
+  const row = useRef<HTMLDivElement>(null), days = useMemo(() => inDays(sessions), [sessions]), has = (d: Day<SessionJson>, id: string | null) => d.rounds.some((s) => s.sessionId === id), day = days.find((d) => has(d, show));
   useEffect(() => { const el = row.current; if (el) el.scrollLeft = el.scrollWidth; }, [sessions]);
+  const found = ({ near: n }: SessionJson) => `${n.leftHits} of ${n.leftTotal} on the left, ${n.rightHits} of ${n.rightTotal} on the right`;
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-      <div ref={row} role="group" aria-label="Every round, oldest first. Press one to show its search." className="relative -mx-1 flex max-w-full gap-1 overflow-x-auto px-1 py-1.5">
-        {list.map((s) => {
-          const on = s.sessionId === show, also = s.sessionId === compare && !on, n = s.near;
-          return (
-            <button key={s.sessionId} type="button" aria-pressed={on} onClick={() => onShow(s.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}>
-              <span aria-hidden="true" className="size-11 sm:size-12"><Flower petals={flowerOf(s)} ground="page" /></span>
-              <span className="text-[14px] leading-none whitespace-nowrap tabular-nums">{fmtDate(s.startedAt)}</span>
-              {s.settings.check && <span className="-mt-0.5 text-[13px] leading-none">check</span>}
-              <span className="sr-only">, {n.leftHits} of {n.leftTotal} on the left, {n.rightHits} of {n.rightTotal} on the right{also ? ", shown beside it" : ""}</span>
-            </button>
-          );
-        })}
+      <div className="flex max-w-full min-w-0 flex-col gap-1.5">
+        <div ref={row} id="strip-days" role="group" aria-label="Every day, oldest first. Press one to show its first search." className="relative -mx-1 flex max-w-full gap-1 overflow-x-auto px-1 py-1.5">
+          {days.map((d) => {
+            const on = d === day, also = has(d, compare) && !on, [first] = d.rounds, many = d.rounds.length > 1;
+            return (
+              <button key={d.key} type="button" aria-pressed={on} onClick={() => onShow(first.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}>
+                <span aria-hidden="true" className="size-11 sm:size-12"><Flower petals={flowerOf(first)} ground="page" /></span>
+                <span className="text-[14px] leading-none whitespace-nowrap tabular-nums">{fmtDate(first.startedAt)}</span>
+                {many ? <span className="-mt-0.5 text-[13px] leading-none whitespace-nowrap">{d.rounds.length} rounds</span> : first.settings.check && <span className="-mt-0.5 text-[13px] leading-none">check</span>}
+                <span className="sr-only">, {many ? "the first: " : ""}{found(first)}{also ? ", shown beside it" : ""}</span>
+              </button>
+            );
+          })}
+        </div>
+        {day && day.rounds.length > 1 && (
+          <div id="strip-rounds" role="group" aria-label={`The rounds on ${fmtDate(day.rounds[0].startedAt, { day: "numeric", month: "long" })}, in the order they were played. Press one to show its search.`} className="relative -mx-1 flex max-w-full gap-1 overflow-x-auto px-1 py-1.5">
+            {day.rounds.map((s) => {
+              const on = s.sessionId === show, also = s.sessionId === compare && !on;
+              return (
+                <button key={s.sessionId} type="button" aria-pressed={on} onClick={() => onShow(s.sessionId)} className={cn("cr-round", on && "cr-on", also && "cr-also")}>
+                  <span aria-hidden="true" className="size-11 sm:size-12"><Flower petals={flowerOf(s)} ground="page" /></span>
+                  <span className="text-[14px] leading-none whitespace-nowrap tabular-nums">{fmtTime(s.startedAt)}</span>
+                  {s.settings.check && <span className="-mt-0.5 text-[13px] leading-none">check</span>}
+                  <span className="sr-only">, {found(s)}{also ? ", shown beside it" : ""}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       {sessions.length > 1 && (
         <label className="flex min-h-11 items-center gap-3 pb-1 text-[16px]">

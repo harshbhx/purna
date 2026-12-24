@@ -143,13 +143,13 @@ function said<T>(run: () => T): T {
     throw e;
   }
 }
-/** The newest rounds and notes, as many as the server lists, and how many rounds there are; or, for a file of the whole page
- *  ("/me/all"), nothing left out. */
+/** Every round, the newest notes, as many as the server lists, and how many rounds there are; or, for a file of the whole page ("/me/all"),
+ *  nothing left out. A therapist's page has the newest rounds in full and the ones before them as lines of a list. */
 function listed(all: boolean, r: Me | DoctorData): Me | DoctorData {
   const total = r.sessions.length, { noticed } = own();
   if (all) return { ...(r as Me), total, noticed: Object.keys(noticed).sort().reverse().map((day) => ({ day, kinds: noticed[day] })) };
   const notes = r.notes.slice(0, LISTED.notes);
-  return { ...r, sessions: r.sessions.slice(0, LISTED.rounds), total, notes: "expiresAt" in r ? notes.map((n) => (here(n) ? { ...n, mine: true } : n)) : notes } as Me | DoctorData;
+  return { ...r, ...("expiresAt" in r && { sessions: r.sessions.slice(0, LISTED.rounds), before: r.sessions.slice(LISTED.rounds).map(toCard) }), total, notes: "expiresAt" in r ? notes.map((n) => (here(n) ? { ...n, mine: true } : n)) : notes } as Me | DoctorData;
 }
 export const answer = (method: string, path: string, body: unknown): unknown => said(() => {
   const all = path === "/me/all", r = routes(method, all ? "/me" : path, (body ?? {}) as Obj);

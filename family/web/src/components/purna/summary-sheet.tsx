@@ -9,42 +9,42 @@ import { places } from "@/components/clinic/course";
 import { Minutes } from "@/components/clinic/minutes";
 import { Flower, Logo } from "@/components/brand/flower";
 import { Replay } from "@/components/purna/replay";
-import { compared } from "@/lib/change";
+import { comparedDays } from "@/lib/change";
 import { COMPARE, ends, findings, headline } from "@/lib/findings";
 import { Dots } from "@/components/purna/check-strips";
 import { checksOf, countWords, practiceOf, reachOf } from "@/lib/checks";
 import { reasonsOf } from "@/lib/clinic";
+import { dayRounds, inDays, levelsOf } from "@/lib/days";
 import { fix, fmtDate, signed, titleCase } from "@/lib/format";
 import { SEEN, SEEN_KINDS, twoWeeks } from "@/lib/noticed-weeks";
 import { amountWords, practiceLine, practised } from "@/lib/practice";
 import { planLine } from "@/lib/progress-note";
 import { COMFORT_WORDS, dayToDay, levelWords, patientSide, playedOn, sessionSide, toCard, type PlayedOn } from "@/lib/session";
 import { amountFor } from "@/lib/ten-minutes";
-import type { Amount, Note, NoticedDay, Plan, SessionJson, Standing } from "@/lib/types";
+import type { Amount, Note, NoticedDay, Plan, SessionCard, SessionJson, Standing } from "@/lib/types";
 import { briefOf, suggestNext } from "../../../../../Assets/Scripts/Core/Next";
-import { foundBeforeHint } from "../../../../../Assets/Scripts/Core/Report";
 import "./summary-sheet.css";
 
 const long = (iso: string) => fmtDate(iso, { day: "numeric", month: "long", year: "numeric" }), short = (iso: string) => fmtDate(iso, { day: "numeric", month: "short", year: "numeric" });
 const mean = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x !== null && !Number.isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const DEVICE: Record<PlayedOn, string> = { browser: "a screen, in a browser", headset: "a headset, in its browser", glasses: "glasses" };
-/** Rounds the page has room for. */
+/** Days the page has room for. */
 const ROWS = 8, FEWER = 6;           // fewer when the checks need the room, so it all stays on one page
 
-export function SummarySheet({ name, sessions, plan, standing = null, amount = null, notes, noticed = [], words = "", note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; notes: Note[]; noticed?: NoticedDay[]; /** The therapist's own, for this page only. */ words?: string; note?: string; source?: string }) {
-  const practice = practiceOf(sessions), checks = checksOf(sessions), latest = practice[0] ?? sessions[0], first = sessions[sessions.length - 1], last = sessions[0], listed = practice.slice(0, checks.length ? FEWER : ROWS);
+export function SummarySheet({ name, sessions, before = [], plan, standing = null, amount = null, notes, noticed = [], words = "", note, source }: { name: string; /** Newest first. */ sessions: SessionJson[]; /** The lines of older rounds. */ before?: SessionCard[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; notes: Note[]; noticed?: NoticedDay[]; /** The therapist's own, for this page only. */ words?: string; note?: string; source?: string }) {
+  const practice = practiceOf(sessions), checks = checksOf(sessions), latest = practice[0] ?? sessions[0], first = sessions[sessions.length - 1], last = sessions[0], days = dayRounds(practice), listed = days.slice(0, checks.length ? FEWER : ROWS), of = new Map(inDays(practice).map((d) => [d.rounds[0].sessionId, d.rounds])), many = days.some((d) => d.many > 1);
   if (!latest) return null;
-  const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions), k = pair?.k ?? 0, said = headline(sessions), all = findings(sessions);
-  const share = (s: SessionJson, r: boolean) => { const [h, t] = r ? [s.near.rightHits, s.near.rightTotal] : [s.near.leftHits, s.near.leftTotal]; return t ? (h / t) * 100 : null; };
-  const lines = (s: SessionJson) => s.bisection?.meanDevPct ?? null, before = (s: SessionJson) => { const b = foundBeforeHint(s); return b && b.total ? (b.found / b.total) * 100 : null; };
-  const row = (measure: string, get: (s: SessionJson) => number | null, d: number, unit: string) => {
-    const a = pair ? mean(pair.first.map(get)) : null, b = pair ? mean(pair.now.map(get)) : null, f = (x: number | null) => (x === null ? "–" : fix(x, d) + unit);
-    return { measure, latest: f(get(latest)), a: f(a), b: f(b), change: a === null || b === null ? "–" : signed(b - a, d) + unit };
+  const right = patientSide(sessions) === "R", [side, other] = right ? ["Right", "Left"] : ["Left", "Right"], pair = ends(sessions, before), k = pair?.k ?? 0, said = headline(sessions, before), all = findings(sessions, before);
+  const share = (h: number, t: number) => (t ? (h / t) * 100 : null), side100 = (c: SessionCard, r: boolean) => (r ? share(c.rightHits, c.rightTotal) : share(c.leftHits, c.leftTotal));
+  const lines = (s: SessionJson) => s.bisection?.meanDevPct ?? null, full = new Map(practice.map((s) => [s.sessionId, s])), today = days.length ? of.get(days[0].sessionId)!.map(toCard) : [];
+  const row = (measure: string, get: (c: SessionCard) => number | null, d: number, unit: string) => {
+    const [a, b, z] = [pair?.first, pair?.now, today].map((cs) => (cs ? mean(cs.map(get)) : null)), f = (x: number | null) => (x === null ? "–" : fix(x, d) + unit);
+    return { measure, latest: f(z), a: f(a), b: f(b), change: a === null || b === null ? "–" : signed(b - a, d) + unit };
   };
   const rows = [
-    row(`${side} side found`, (s) => share(s, right), 0, "%"), row(`${side} found before any hint`, before, 0, "%"), row(`${other} side found`, (s) => share(s, !right), 0, "%"),
-    row("Centre of Cancellation", (s) => s.near.coc, 2, ""), row("Hints a round", (s) => s.cues.hint1 + s.cues.hint2, 1, ""),
-    ...(sessions.some((s) => lines(s) !== null) ? [row("Line halving, + is right", lines, 0, "%")] : []),
+    row(`${side} side found`, (c) => side100(c, right), 0, "%"), row(`${side} found without a hint`, (c) => (typeof c.alone === "number" ? share(c.alone, right ? c.rightTotal : c.leftTotal) : null), 0, "%"), row(`${other} side found`, (c) => side100(c, !right), 0, "%"),
+    row("Centre of Cancellation", (c) => c.coc, 2, ""), row("Hints a round", (c) => c.hints, 1, ""),
+    ...(sessions.some((s) => lines(s) !== null) ? [row("Line halving, + is right", (c) => { const s = full.get(c.id); return s ? lines(s) : null; }, 0, "%")] : []),
   ];
   const sides = new Set(sessions.map(sessionSide)).size > 1, felt = { fine: 0, tired: 0, dizzy: 0, none: 0 };
   for (const s of sessions) felt[s.comfort ?? "none"]++;
@@ -76,8 +76,8 @@ export function SummarySheet({ name, sessions, plan, standing = null, amount = n
           </dl>
         </div>
         <div className="ss-side">
-          <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["Latest", [latest]]] as const).map(([w, ss]) => <figure key={w}><Flower petals={flowerOfAll([...ss])} ground="light" /><figcaption>{ss.length > 1 ? `${w} ${ss.length} rounds` : "Latest round"}</figcaption></figure>)}</div>
-          <p className="ss-cap">A petal for each whole one. Filled: found.</p>
+          <div className="ss-flowers">{(pair ? [["First", pair.first], ["Latest", pair.now]] as const : [["", [toCard(latest)]]] as const).map(([w, cs]) => <figure key={w}><Flower petals={flowerOfAll([...cs])} ground="light" /><figcaption>{w ? `${w} ${k} days` : "Latest round"}</figcaption></figure>)}</div>
+          <p className="ss-cap">{pair && pair.first[0] && Math.max(...[pair.first, pair.now].map((cs) => cs.reduce((a, c) => a + Math.max(c.leftTotal, c.rightTotal), 0))) > 18 ? "As big a share is filled as was found, where it was found." : "A petal for each whole one. Filled: found."}</p>
           <Minutes practice={done} line={amountFor({ amount }).minutes} now={now} className="ss-minutes" />
           <p className="ss-cap">Minutes each day. The line: {amount ? `the amount set for them, ${amountWords(amountFor({ amount }))}` : "what Purna suggests on most days"}. No study has compared amounts.</p>
           {stand.length > 0 && <section className="ss-sec"><h2>What stands out</h2><ul className="ss-find">{stand.map((f) => <li key={f.id}><b>{f.title}.</b> {f.numbers}</li>)}</ul></section>}
@@ -86,13 +86,13 @@ export function SummarySheet({ name, sessions, plan, standing = null, amount = n
 
       <div className="ss-two">
         <section className="ss-sec">
-          <h2>Results<em>{pair ? `mean of the first ${k} rounds, and of the last ${k}${pair.at}${chance ? "; a difference may be chance" : ""}` : `compared from 4 rounds${compared(practice.map(toCard)).length < COMPARE ? "" : " like the latest one"} on`}</em></h2>
+          <h2>Results<em>{pair ? `mean of the first ${k} days, and of the last ${k}${pair.at}${pair.change.each > 1 || many ? `, ${pair.change.each === 1 ? "the first round" : `the first ${pair.change.each} rounds`} of each` : ""}${chance ? "; a difference may be chance" : ""}` : `compared from ${COMPARE} days${comparedDays([...practice.map(toCard), ...before]) < COMPARE ? "" : " like the latest one"} on`}</em></h2>
           <table className="ss-results">
-            <thead><tr><th>Measure</th><th>Latest</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
+            <thead><tr><th>Measure</th><th>{many ? "Latest day" : "Latest"}</th><th>First {k || ""}</th><th>Last {k || ""}</th><th>Change</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.measure}><th scope="row">{r.measure}</th><td className="ss-strong">{r.latest}</td><td>{r.a}</td><td>{r.b}</td><td className={chance ? undefined : "ss-strong"}>{r.change}</td></tr>)}</tbody>
           </table>
         </section>
-        <section className="ss-sec"><h2>Found on each side<em>one point a round</em></h2><Course sessions={practice} right={right} /><p className="ss-cap">Solid: left. Dashed: right.{practice.length >= 4 ? " Shaded: their usual change from one round to the next." : ""}</p></section>
+        <section className="ss-sec"><h2>Found on each side<em>one point a day</em></h2><Course sessions={days} right={right} /><p className="ss-cap">Solid: left. Dashed: right.{days.length >= 4 ? " Shaded: their usual change from one day to the next." : ""}</p></section>
       </div>
 
       {checks.length > 0 && (
@@ -104,13 +104,13 @@ export function SummarySheet({ name, sessions, plan, standing = null, amount = n
 
       <div className="ss-two ss-wide">
         <section className="ss-sec">
-          <h2>Rounds<em>{listed.length < practice.length ? `the latest ${listed.length} of ${practice.length}` : "latest first"}</em></h2>
+          <h2>{many ? "Days" : "Rounds"}<em>{listed.length < days.length ? `the latest ${listed.length} of ${days.length}` : "latest first"}{many && ". What was found is added up; CoC and hints are the average round’s"}</em></h2>
           <table className="ss-table">
-            <thead><tr><th>Date</th><th>Level</th>{sides && <th>Side</th>}<th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Turned</th><th>Broken, gap L/R</th><th>Lines</th><th>Felt</th></tr></thead>
+            <thead><tr><th>Date</th>{many && <th>Rounds</th>}<th>Level</th>{sides && <th>Side</th>}<th>Left</th><th>Right</th><th>CoC</th><th>Hints</th><th>Turned</th><th>Broken, gap L/R</th><th>Lines</th><th>Felt</th></tr></thead>
             <tbody>
               {listed.map((s) => (
                 <tr key={s.sessionId}>
-                  <td>{fmtDate(s.startedAt)}</td><td>{titleCase(s.settings.preset)}</td>{sides && <td>{sessionSide(s) === "R" ? "Right" : "Left"}</td>}<td>{s.near.leftHits}/{s.near.leftTotal}</td><td>{s.near.rightHits}/{s.near.rightTotal}</td><td>{fix(s.near.coc)}</td><td>{s.cues.hint1 + s.cues.hint2}</td>
+                  <td>{fmtDate(s.startedAt)}</td>{many && <td>{s.many}</td>}<td>{levelsOf(of.get(s.sessionId)!).map(titleCase).join(", ")}</td>{sides && <td>{sessionSide(s) === "R" ? "Right" : "Left"}</td>}<td>{s.near.leftHits}/{s.near.leftTotal}</td><td>{s.near.rightHits}/{s.near.rightTotal}</td><td>{fix(s.near.coc)}</td><td>{fix(s.cues.hint1 + s.cues.hint2, s.many > 1 ? 1 : 0)}</td>
                   <td>{Math.round(sessionSide(s) === "R" ? s.head.maxRightDeg : s.head.maxLeftDeg)}°</td><td>{s.near.fpChipLeft}/{s.near.fpChipRight}</td><td>{lines(s) === null ? "–" : `${signed(lines(s), 0)}%`}</td><td>{s.comfort ? COMFORT_WORDS[s.comfort] : "–"}</td>
                 </tr>
               ))}

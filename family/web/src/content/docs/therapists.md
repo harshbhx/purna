@@ -47,6 +47,8 @@ Nothing is sent before that button. The code is the only key to the family's pag
 
 Purna suggests one by a simple rule. Two rounds in a row with everything found and no hints go up a step. Under half of the missed side found, with two or more hints, goes down one. After a Dense round that was too much, it goes back to the level from before. A tired round stays where it was, and a dizzy one goes back to Easy.
 
+**A new sitting begins where the last one went well:** at the hardest level that wasn't hard work, once they've had four hours of rest. The end of a sitting is tired, so it may take the level down for that evening, and not for the next day. After Tired or Dizzy it stays as easy as it was.
+
 You can choose instead: the level, the wait before a hint (4, 6 or 10 seconds) and whether it follows their pace, how the hint arrives, how loud the bell is, what they see at the end, and the side. The family can still play the usual one.
 
 **For their next round, or for every round.** You may see them once a week, and they practise most days. So a choice can be for one round, or for **every round, until I change it**.
@@ -100,7 +102,7 @@ Everyone you start with, and every family's link you open, joins **Your people**
 | The list says | It means |
 |---|---|
 | Suddenly missing more on the *other* side too | The last three days of practice came out lower than the twelve before, on the side they usually notice. Call the family today: a sudden change can be a new stroke |
-| Felt dizzy last time, or tired the last two times | How the round ended |
+| Felt dizzy last time, or tired on the last two days | How practice ended |
 | Missing more than usual | The same rule, on the side they miss |
 | Your choice for every round stepped aside | A round made them dizzy, and nobody has set it again |
 | No round for so many days | From five days on |

@@ -1,7 +1,9 @@
 // Every number of every round, a few columns at a time so nothing runs off the page. A dotted word explains itself.
 import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { Term } from "@/components/purna/term";
-import { fix, fmtDate, fmtWhen, signed } from "@/lib/format";
+import { inDays } from "@/lib/days";
+import { fix, fmtDate, fmtTime, fmtWhen, signed } from "@/lib/format";
 import { bisectWords, COMFORT_WORDS, CUE_WORDS, levelWords, playedOn, sessionSide, startWords } from "@/lib/session";
 import type { SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -37,8 +39,13 @@ const GROUPS: { id: string; name: string; cols: Col[] }[] = [
   ] },
 ];
 
+/** Rounds the table begins with: the latest few sittings. */
+const FIRST = 24;
+
 export function Numbers({ sessions, show, onSee }: { /** Newest first. */ sessions: SessionJson[]; show: string; onSee: (round: string) => void }) {
-  const [group, setGroup] = useState("found"), g = GROUPS.find((x) => x.id === group)!;
+  const [group, setGroup] = useState("found"), g = GROUPS.find((x) => x.id === group)!, [all, setAll] = useState(false);
+  // Several on one day are told apart by the time.
+  const several = new Set(inDays(sessions).filter((d) => d.rounds.length > 1).flatMap((d) => d.rounds)), shown = all ? sessions : sessions.slice(0, FIRST);
   return (
     <div>
       <Choice name="numbers" legend="Which numbers" quiet value={group} options={GROUPS.map((x) => [x.id, x.name])} onChange={setGroup} className="mb-4" />
@@ -47,15 +54,16 @@ export function Numbers({ sessions, show, onSee }: { /** Newest first. */ sessio
           <caption className="sr-only">{g.name}, newest round first. A date opens that search.</caption>
           <thead><tr><th scope="col">Round</th>{g.cols.map((c, i) => <th key={i} scope="col" title={c.means} className={cn(c.words && "cn-words")}>{c.h}{c.means && <span className="sr-only">. {c.means}</span>}</th>)}</tr></thead>
           <tbody>
-            {sessions.map((s) => (
+            {shown.map((s) => (
               <tr key={s.sessionId} aria-current={s.sessionId === show || undefined}>
-                <th scope="row"><button type="button" className="open-session" title={fmtWhen(s.startedAt)} onClick={() => onSee(s.sessionId)}>{fmtDate(s.startedAt)}</button></th>
+                <th scope="row"><button type="button" className="open-session" title={fmtWhen(s.startedAt)} onClick={() => onSee(s.sessionId)}>{fmtDate(s.startedAt)}{several.has(s) && <span className="ml-1.5 text-muted-foreground">{fmtTime(s.startedAt)}</span>}</button></th>
                 {g.cols.map((c, i) => <td key={i} className={cn(c.words && "cn-words")}>{c.v(s)}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {shown.length < sessions.length && <Button id="numbers-all" variant="outline" className="mt-4" onClick={() => setAll(true)}>Show all {sessions.length} rounds</Button>}
       <dl className="m-0 mt-4 grid gap-x-10 gap-y-1.5 text-[15px] text-muted-foreground md:grid-cols-2 2xl:grid-cols-3">
         {g.cols.filter((c) => c.means).map((c, i) => <div key={i} className="flex gap-2"><dt className="font-semibold whitespace-nowrap text-foreground">{c.h}</dt><dd className="m-0">{c.means}</dd></div>)}
       </dl>

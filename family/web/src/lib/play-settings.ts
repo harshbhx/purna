@@ -59,33 +59,36 @@ export function withPlan(s: PlaySettings, p: Plan | null): PlaySettings {
  *  each time, so everyone starts from the same place. */
 export const forCheck = (s: PlaySettings): PlaySettings => ({ ...s, theme: "lamps", practice: true, bisect: false, follow: "off", adaptive: false, alertTone: false, neglect: "off" });
 
+/** Rounds enough for a whole sitting, twice over: the next one begins where the last one went well (Core/Next). */
+const RECENT = 24;
 /** The last few rounds, newest first: the ones played in this tab and the ones on the family's page. */
 export function recent(played: SessionJson[], saved: SessionCard[]): SessionBrief[] {
   const here = new Set(played.map((s) => s.sessionId));
   const all = played.map((s) => ({ at: s.startedAt, brief: briefOf(s) }));
   for (const c of saved) {
-    if (!here.has(c.id)) all.push({ at: c.startedAt, brief: { preset: c.preset as Preset, hintDelayS: c.hintDelayS ?? 6, leftHits: c.leftHits, leftTotal: c.leftTotal, rightHits: c.rightHits, rightTotal: c.rightTotal, hints: c.hints, side: c.side, comfort: c.comfort ?? undefined, ...(c.check ? { check: c.check } : {}) } });
+    if (!here.has(c.id)) all.push({ at: c.startedAt, brief: { preset: c.preset as Preset, hintDelayS: c.hintDelayS ?? 6, leftHits: c.leftHits, leftTotal: c.leftTotal, rightHits: c.rightHits, rightTotal: c.rightTotal, hints: c.hints, side: c.side, comfort: c.comfort ?? undefined, at: Date.parse(c.startedAt), ...(c.check ? { check: c.check } : {}) } });
   }
   // A check doesn't move the level (Core/Next), but how the last one felt still counts.
-  return all.sort((a, b) => b.at.localeCompare(a.at)).map((x) => x.brief).filter((b, i) => i === 0 || !b.check).slice(0, 4);
+  return all.sort((a, b) => b.at.localeCompare(a.at)).map((x) => x.brief).filter((b, i) => i === 0 || !b.check).slice(0, RECENT);
 }
 
 /**
  * The level and the wait before a hint for the next round. Automatic starts at Easy, then follows the same rules as the
  * glasses (Core/Next): two clean rounds go a step up, a hard one a step down, and dizziness goes back to Easy. With a
- * family page on this device it goes on from the rounds saved there, so nobody starts over each day.
+ * family page on this device it goes on from the rounds saved there, so nobody starts over each day: a new sitting begins where
+ * the last one went well, and not where its tired end left them.
  */
-export function nextRound(level: Level, played: SessionJson[], saved: SessionCard[] = []): { preset: Preset; hintDelayS: number } {
+export function nextRound(level: Level, played: SessionJson[], saved: SessionCard[] = [], now = Date.now()): { preset: Preset; hintDelayS: number } {
   if (level !== "auto") return { preset: level, hintDelayS: 6 };
   const last = recent(played, saved);
   if (last.every((b) => b.check)) return { preset: "easy", hintDelayS: 6 };
-  const n = suggestNext(last);
+  const n = suggestNext(last, now);
   return { preset: n.preset, hintDelayS: n.hintDelayS };
 }
 
 /** Whether the next automatic round has more or fewer to find than the one just played. */
 export function stepAfter(level: Level, played: SessionJson[], saved: SessionCard[] = []): "more" | "fewer" | null {
   if (level !== "auto" || !played.length || played[0].settings.check) return null;
-  const d = PRESETS[nextRound(level, played, saved).preset].near - PRESETS[played[0].settings.preset].near;
+  const d = PRESETS[nextRound(level, played, saved, Date.parse(played[0].startedAt)).preset].near - PRESETS[played[0].settings.preset].near;
   return d > 0 ? "more" : d < 0 ? "fewer" : null;
 }

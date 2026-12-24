@@ -27,7 +27,7 @@ export const LIMITS = {
 
 /** Rounds in the first part: this many tables, each searched by all five. */
 export const TABLES = 1000;
-/** Families in every part that looks at rounds over time. Each plays one round a day, and is asked about after each of MARKS. */
+/** Families in the parts that look at one round a day over time. Each is asked about after each of MARKS. */
 export const FAMILIES = 500, ROUNDS = 24, MARKS = [12, ROUNDS] as const;
 /** The day the rule for "more" and "less" changed (lib/change.ts), because of what the first one did on this page. */
 export const CHANGED_ON = "23 December 2026";
@@ -45,5 +45,10 @@ export const GROWTHS = [5, 10, 20] as const, GROWS_OVER = 12;
 /** Or how much less far, all at once and for good (cm), from the round after this one on. The lamps span 62 cm, so 10 cm is half of
  *  the third furthest to the left. */
 export const DROPS = [10, 20] as const, DROPS_AFTER = 12;
+/** Since 24 December 2026 rounds follow each other, so a day is a sitting. This many families of each kind practise so, for this many
+ *  days; a sitting has from this many rounds to this many, or on a small day from one to two; this share of the days has none. */
+export const SITTERS = 200, DAYS = 40, SITTING = [5, 10], ONCE = [1, 2], DAYS_OFF = 0.25;
+/** How much less far each looks in the tenth round of a sitting than in the first (cm). What changes, changes over the first half. */
+export const TIRES = [0, 12] as const;
 /** Rounds before the therapist's findings are read for each of the five. */
 export const SAID_AFTER = 5;

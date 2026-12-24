@@ -8,7 +8,7 @@ import { SEEN, SEEN_KINDS, twoWeeks } from "./noticed-weeks";
 import { amountWords, practiceLine, practised } from "./practice";
 import { bisectWords, BELL_WORDS, CUE_WORDS, playedOn, sessionSide, toCard } from "./session";
 import { amountFor } from "./ten-minutes";
-import type { Amount, NoticedDay, Plan, SessionJson, Standing } from "./types";
+import type { Amount, NoticedDay, Plan, SessionCard, SessionJson, Standing } from "./types";
 import { briefOf, suggestNext } from "../../../../Assets/Scripts/Core/Next";
 import { PRESETS } from "../../../../Assets/Scripts/Core/PurnaTypes";
 import { foundBeforeHint } from "../../../../Assets/Scripts/Core/Report";
@@ -45,16 +45,16 @@ function checkLines(checks: SessionJson[]): string[] {
 }
 
 /** The note. `headings`: under S, O, A and P, spelled out; without them, the same four paragraphs. */
-export function progressNote({ name, sessions: every, plan, standing, amount, noticed = [], headings, copiedAt, now = new Date() }: {
-  name: string; /** Newest first. */ sessions: SessionJson[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; noticed?: NoticedDay[]; headings: boolean; /** When the page was opened from a file, which anyone can change. */ copiedAt?: string; now?: Date;
+export function progressNote({ name, sessions: every, before: older = [], plan, standing, amount, noticed = [], headings, copiedAt, now = new Date() }: {
+  name: string; /** Newest first. */ sessions: SessionJson[]; /** Rounds before those, as lines. */ before?: SessionCard[]; /** What comes next. */ plan: Plan | null; standing?: Standing | null; amount?: Amount | null; noticed?: NoticedDay[]; headings: boolean; /** When the page was opened from a file, which anyone can change. */ copiedAt?: string; now?: Date;
 }): string {
   const came = copiedAt ? ` Opened from a file on ${long(copiedAt)}.` : "";
   // Everything about how practice is going comes from the rounds of practice; the checks have a line of their own.
   const checks = checksOf(every), sessions = practiceOf(every), newest = sessions[0];
   if (!newest) return checks.length ? `Purna home practice, ${name}. No rounds of practice yet.${came}\n\n${checkLines(checks).join("\n")}` : `${name}: no rounds with Purna yet.`;
-  const oldest = sessions[sessions.length - 1], right = sessionSide(newest) === "R", [side, other] = right ? ["right", "left"] : ["left", "right"], pair = ends(sessions), found = findings(every);
-  const hits = (ss: SessionJson[], r: boolean) => { const h = sum(ss.map((s) => (r ? s.near.rightHits : s.near.leftHits))), t = sum(ss.map((s) => (r ? s.near.rightTotal : s.near.leftTotal))); return `${h} of ${t}${t ? ` (${Math.round((h / t) * 100)}%)` : ""}`; };
-  const mean = (ss: SessionJson[], f: (s: SessionJson) => number | null) => { const v = ss.map(f).filter((x): x is number => x !== null); return v.length ? sum(v) / v.length : null; };
+  const oldest = sessions[sessions.length - 1], right = sessionSide(newest) === "R", [side, other] = right ? ["right", "left"] : ["left", "right"], pair = ends(sessions, older), found = findings(every, older);
+  const hits = (cs: SessionCard[], r: boolean) => { const h = sum(cs.map((c) => (r ? c.rightHits : c.leftHits))), t = sum(cs.map((c) => (r ? c.rightTotal : c.leftTotal))); return `${h} of ${t}${t ? ` (${Math.round((h / t) * 100)}%)` : ""}`; };
+  const mean = <T,>(ss: T[], f: (s: T) => number | null) => { const v = ss.map(f).filter((x): x is number => x !== null); return v.length ? sum(v) / v.length : null; };
   const hints = (s: SessionJson) => s.cues.hint1 + s.cues.hint2, levels = [...new Set(sessions.map((s) => s.settings.preset))].reverse(), felt = { fine: 0, tired: 0, dizzy: 0 };
   every.forEach((s) => { if (s.comfort) felt[s.comfort]++; });
 
@@ -69,10 +69,10 @@ export function progressNote({ name, sessions: every, plan, standing, amount, no
   const measured = [`Table search (cancellation) ${list([...new Set(sessions.map(playedOn))].map((d) => PLAYED[d]))}. Practising for the ${side} side. Level: ${list(levels.map((l) => `${titleCase(l)} (${PRESETS[l].near} targets, ${PRESETS[l].near} distractors)`))}.`];
   measured.push(practiceLine(practised(every, now.getTime())!));
   if (pair) {
-    const { k, first, now: last, at } = pair, before = [first, last].map((ss) => { const b = ss.map(foundBeforeHint); return b.every((x) => x !== null) ? `${sum(b.map((x) => x!.found))} of ${sum(b.map((x) => x!.total))}` : null; });
-    measured.push(`Found on the ${side}${at}: ${hits(first, right)} in the first ${k} rounds, ${hits(last, right)} in the last ${k}. On the ${other}: ${hits(first, !right)}, then ${hits(last, !right)}.`);
-    if (before[0] && before[1]) measured.push(`Found on the ${side} before any hint: ${before[0]}, then ${before[1]}. Hints a round: ${mean(first, hints)!.toFixed(1)}, then ${mean(last, hints)!.toFixed(1)}.`);
-    measured.push(`Centre of Cancellation, on average: ${fix(mean(first, (s) => s.near.coc))}, then ${fix(mean(last, (s) => s.near.coc))} (−1 left, 0 even, +1 right).`);
+    const { k, first, now: last, at, change } = pair, alone = [first, last].map((cs) => (cs.every((c) => typeof c.alone === "number") ? `${sum(cs.map((c) => c.alone!))} of ${sum(cs.map((c) => (right ? c.rightTotal : c.leftTotal)))}` : null));
+    measured.push(`Found on the ${side}${at}: ${hits(first, right)} on the first ${k} days, ${hits(last, right)} on the last ${k} (${change.each === 1 ? "the first round" : `the first ${change.each} rounds`} of each day). On the ${other}: ${hits(first, !right)}, then ${hits(last, !right)}.`);
+    if (alone[0] && alone[1]) measured.push(`Found on the ${side} without a hint: ${alone[0]}, then ${alone[1]}. Hints a round: ${mean(first, (c) => c.hints)!.toFixed(1)}, then ${mean(last, (c) => c.hints)!.toFixed(1)}.`);
+    measured.push(`Centre of Cancellation, on average: ${fix(mean(first, (c) => c.coc))}, then ${fix(mean(last, (c) => c.coc))} (−1 left, 0 even, +1 right).`);
   }
   const n = newest.near;
   measured.push(`Latest round, ${long(newest.startedAt)}: left ${n.leftHits} of ${n.leftTotal}, right ${n.rightHits} of ${n.rightTotal}, ${hints(newest)} hint${hints(newest) === 1 ? "" : "s"}, Centre of Cancellation ${fix(n.coc)}${newest.bisection ? `, line middles ${bisectWords(newest.bisection.meanDevPct).toLowerCase()}` : ""}.`);
@@ -81,8 +81,8 @@ export function progressNote({ name, sessions: every, plan, standing, amount, no
   if (also.length) measured.push(`Also seen: ${also.map((f) => `${low(f.title)} (${low(f.numbers.split(". ")[0].replace(/\.$/, ""))})`).join("; ")}.`);
 
   // What that adds up to, and what it can't say.
-  const h = headline(sessions), care = found.filter((f) => ["few", "level", "tired", "dizzy", "hand", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
-  const reads = [...(changeOf(sessions.map(toCard)) ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
+  const h = headline(sessions, older), care = found.filter((f) => ["few", "level", "tired", "dizzy", "hand", "bell", "screens"].includes(f.id)).map((f) => `${f.title}: ${f.numbers.replace(/\.$/, "")}.`);
+  const reads = [...(changeOf([...sessions.map(toCard), ...older]) ? [`${h.line} ${h.why}`] : care.length ? [] : [h.why]), ...(found.some((f) => f.id === "objects" && f.read?.startsWith("Possible")) ? ["The broken ones touched raise the question of object-centred neglect."] : []), ...care,
     "Home practice results on a task that isn’t validated, with no norms and no cut-offs. They can’t tell neglect from a visual field cut and don’t replace standard assessment."];
 
   // What happens next.

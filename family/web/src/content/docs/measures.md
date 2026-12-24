@@ -47,27 +47,28 @@ On the therapist's page, warm light on the table shows where they faced during t
 ## Reading them sensibly
 
 - **One round is a snapshot.** Tiredness, mood and the day all play a part. Look at weeks.
-- **The shaded band** on the chart is the person's usual change from one round to the next. A change inside it may be chance.
+- **A day is one point** on the chart, with all its rounds added up. **The shaded band** is the person's usual change from one day to the next. A change inside it may be chance.
 - **Fewer to find, bigger jumps.** On Standard there are 6 whole ones a side, so missing one changes that side's score by about 17 points.
 - **Finding everything doesn't mean it's gone.** A road or a busy kitchen asks much more than a quiet table. Driving and being alone are still for the doctor to decide.
 - **Ask the therapist** what the numbers mean for this person.
 
 ## When Purna says more, or less
 
-Everybody's rounds go up and down: how they slept, where the lamps happened to stand. So "finding more than at the start" has to clear a bar before either page says it.
+Everybody's rounds go up and down: how they slept, where the lamps happened to stand. And the last rounds of a sitting are tired ones. So "finding more than at the start" has to clear a bar before either page says it.
 
-- Every day is compared with every later day that was played the same way, and only one thing counts: which of the two came out higher. The same way means the same level, side, kind of screen or headset, size of things and kind of hint. Two rounds on one day count as one.
+- Every day is held against every later day, and only one thing counts: which of the two came out higher. A day is one witness, however many rounds it had.
+- **As many rounds of one day as of the other, from the first on.** A day of two rounds is held against the first two of a day of eight. So a tired round only meets a tired one, and a longer sitting doesn't look like finding less.
+- **A harder table can count for more, and never for less.** Purna moves the level by itself. When a later day found a bigger share on a table with as many on it or more, that's more. When it found a smaller share of a harder table, that says nothing. An easier table is the other way round.
 - Purna says *more* or *less* when chance alone would do that less than 1 time in 20, and only once a second day in a row says the same. That takes at least six days of practice.
-- A harder table never counts as finding less, because one level is never compared with another.
-- The latest round has to be one of those compared. When something about it changes, such as a headset instead of a phone, the page starts again: it shows the first rounds and the last ones, and calls them neither more nor less until there are enough of the new kind.
-- The level is different, because Purna moves it. What showed at one level stands after a step up, as long as the latest rounds find at least as big a share as the first ones did. For *less* it's the other way round: after a step down, no bigger a share. The page then says which level it counted.
+- Only rounds played like the latest one are compared: the same side, kind of screen or headset, size of things and kind of hint. When one of those changes, such as a headset instead of a phone, the page starts again, and says neither more nor less until there are enough days of the new kind.
+- The numbers beside it are from the first three days and the last three, as many rounds of each. When the tables have got harder since, or easier, the page says that too.
 - A round that was stopped at once doesn't count: Finish within 15 seconds, with fewer than two found. If they looked for longer and gave up, it does.
 - "Finding everything, from the first round to the last" is only said when every round was complete.
 - When as much is found as before, but more of it without a hint, the page says that instead.
 
 Until then it says "No clear change yet", even when the last few rounds went well. We tried the rule on [simulated families](/results) in whom nothing changed at all, and that page says how often it was still wrong.
 
-**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before, played the same way, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50.
+**A sudden drop** has a line of its own, in the therapist's list: *Missing more on the left than usual*. It holds the last three days of practice against the twelve before in the same way, and wants them lower by a sixth of that side or more, so often that chance alone would do it less than 1 time in 50.
 
 The side they usually notice is watched the same way, because missing things there would be new, and a sudden change can be a new stroke. Then the list says *Suddenly missing more on the right too*, before anything else, and their page says to call the family that day. It can still be chance: among the [simulated families](/results) in whom nothing changed, 12 in 100 had that line at least once in 24 rounds.
 
@@ -106,7 +107,7 @@ All positions are in centimetres on the table, with x negative to the left. An i
 | Revisits | Touches on an item already found. Pressing the same broken one again isn't one of them: it never lit, so whoever takes it for whole may simply be trying again. That is told apart, in the steps of the search and under "Broken ones touched" |
 | Search started | Normalised x of the first whole item found, 2·(x − xmin)/(xmax − xmin) − 1, named by third (left < −⅓ < middle < ⅓ < right). Typical searchers usually start on the left; a start on the far side from the neglected one was the most sensitive sign on paper among 206 people soon after a stroke on the right (Azouvi et al., 2002). Worked out from the session's own events, so older sessions have it too |
 | Time by third | Mean seconds to find an item in the left, centre and right thirds (time since the previous find or the start) |
-| More, less, no clear change | A Mann–Kendall test over days of practice, one level at a time (the seasonal Kendall test of Hirsch and colleagues, 1982, with levels for seasons), corrected for ties. The value is the share found on the neglected side, averaged over the rounds of a day; only rounds with the same side, screen, size and kind of hint as the latest one are looked at, and each is only compared with rounds at its own level. *More* or *less* needs \|z\| ≥ 1.96 on two days running. If that is flat, the share found there without a hint is tested the same way, at the same wait. The numbers beside it are the first and the last three rounds at the level of the latest one, if they show it. If not, they come from the level where most of it happened, but only when the table has got harder since (easier, for *less*) and the latest three rounds find at least the share of the first three (at most, for *less*). A clear fall at the present level counts by itself |
+| More, less, no clear change | A Mann–Kendall count over days of practice. Two days are compared by the mean share found on the neglected side in their first *m* rounds, *m* being what the shorter of the two had. For *more*, only pairs whose later day had on average as many whole ones on that side or more; for *less*, as many or fewer. The spread is that of the same count over every order of the same days (Daniels, 1944): (Σ r² + pairs that differ) / 3, r being what one day adds up to against all the others. With one round a day at one level that is the usual variance, corrected for ties. *More* or *less* needs \|z\| ≥ 1.96 on two days running, less first, and the last three days have to be higher (lower) than the first three. If that is flat, the share found there without a hint is tested the same way, at the same wait. Only rounds with the same side, screen, size and kind of hint as the latest one are looked at |
 | Check | A round with fixed settings: 20 whole and 20 broken lamps of 4.5 cm, no hints, 300 s at most. Its four tables have ten whole and ten broken ones on each side, at the same ten distances from the middle give or take 1.3 cm, half of each near and half far, with the gaps split evenly between left and right. So wherever a search stops, the count is the same on any table, give or take one. For someone practising the right side each table is its own mirror image |
 | Hints | How many first hints (bell and light) and second hints (the sweep of light) |
 | Found before the first hint | Whole items on the neglected side found before any hint came. With the wait and the level kept the same, a rise means more searching there without help |

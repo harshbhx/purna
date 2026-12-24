@@ -70,6 +70,11 @@ export interface Results {
   /** What the findings say about each of the five after a few rounds: the share of people shown each, and shown none of them. */
   said: { ids: string[]; players: Five<{ share: number[]; none: number }> };
   change: Change[];
+  /** Families who practise in sittings, and what they'd have been told after the last day by the rule of 23 December 2026 and by the one Purna
+   *  has now: letters as in Change. `few`: for the first half one or two rounds a day, and sittings only then. `rounds`: how many each
+   *  played, on average. `list`: "missing more than usual", by the rule it has now: days it was up, of all days with a round, and families that
+   *  had it at least once. */
+  sittings: { grow: number; few: boolean; rounds: number; second: string; now: string; list: { up: number; days: number; ever: number } }[];
   /** Families whose reach was suddenly shorter by so much (cm) after twelve rounds, and stayed so. */
   drops: { drop: number; level: "home" | "standard"; list: Lists }[];
 }

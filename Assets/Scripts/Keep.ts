@@ -20,7 +20,8 @@ export function themeOf(name: string): Theme {
 }
 export const keptSide = (): Side => (kept("side") === "R" ? "R" : "L");
 
-const ROUNDS = 5;
+/** A whole sitting, because the next one begins where this one went well. */
+const ROUNDS = 12;
 /** The last few rounds, newest first (Core/Next.ts decides the next one from them). */
 export function keptRounds(): SessionBrief[] {
   try {

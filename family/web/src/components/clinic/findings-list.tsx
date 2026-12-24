@@ -6,7 +6,7 @@ import { Term } from "@/components/purna/term";
 import { Button } from "@/components/ui/button";
 import { termBySlug } from "@/data/glossary";
 import { findings, type Finding, type Picture } from "@/lib/findings";
-import type { SessionJson } from "@/lib/types";
+import type { SessionCard, SessionJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const side = (s: "L" | "R") => (s === "L" ? "var(--left)" : "var(--right)");
@@ -62,8 +62,8 @@ function Row({ f, onSee }: { f: Finding; onSee: (round: string) => void }) {
   );
 }
 
-export function FindingsList({ sessions, onSee }: { sessions: SessionJson[]; onSee: (round: string) => void }) {
-  const all = findings(sessions), search = all.filter((f) => f.group === "search"), care = all.filter((f) => f.group === "care");
+export function FindingsList({ sessions, before, onSee }: { sessions: SessionJson[]; before?: SessionCard[]; onSee: (round: string) => void }) {
+  const all = findings(sessions, before), search = all.filter((f) => f.group === "search"), care = all.filter((f) => f.group === "care");
   return (
     <div className="@container flex flex-col gap-7">
       {search.length > 0 && <ul id="findings-list" className="m-0 grid list-none gap-x-12 p-0 @min-[900px]:grid-cols-2">{search.map((f) => <Row key={f.id} f={f} onSee={onSee} />)}</ul>}

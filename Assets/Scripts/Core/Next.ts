@@ -1,7 +1,8 @@
 // What to try next time, from the last few sessions. The setup panel preselects it; the carer can always change it.
 // Rules are deliberately simple and explainable: two clean sessions in a row → a step harder; a hard session
 // (under half the neglected side found and 2+ hints) → a step easier; otherwise stay. "Harder" means a bigger table, then
-// less help (a longer wait before the hint). Pure: no Lens globals, ES2019.
+// less help (a longer wait before the hint). Rounds follow each other, and the end of a sitting is tired: it may take the level down for that
+// evening, but the next sitting begins where the last one went well. Pure: no Lens globals, ES2019.
 import { nextForm } from "./Check";
 import { CheckForm, Comfort, Preset, Side } from "./PurnaTypes";
 import { SessionJson } from "./Report";
@@ -21,6 +22,8 @@ export interface SessionBrief {
   comfort?: Comfort;
   /** Only on a check: the table it used (Check.ts). It says nothing about the next level of practice. */
   check?: CheckForm;
+  /** When it began (ms); absent on rounds kept before Dec 2026. */
+  at?: number;
 }
 
 export interface NextStep {
@@ -55,6 +58,8 @@ export function briefOf(s: SessionJson): SessionBrief {
     comfort: s.comfort,
   };
   if (s.settings.check) b.check = s.settings.check;
+  const at = Date.parse(s.startedAt);
+  if (isFinite(at)) b.at = at;
   return b;
 }
 
@@ -77,16 +82,47 @@ function delayIndex(d: number): number {
   return best;
 }
 
+/** After this long without a round they've had a rest, and the next round begins another sitting (ms). Nobody here knows when their day
+ *  begins, so it goes by the hours in between. */
+export const RESTED_MS = 4 * 3600 * 1000;
+
+/** How far up the ladder a level is, the wait for a hint included; below zero when it isn't on it. */
+function rung(b: { preset: Preset; hintDelayS: number }): number {
+  const p = b.preset === "challenge" ? PRESET_ORDER.length : PRESET_ORDER.indexOf(b.preset);
+  return p < 0 ? -1 : p * HINT_DELAYS.length + delayIndex(b.hintDelayS);
+}
+
+/** Where the last sitting went well: the hardest of its rounds that wasn't hard work. Null when that isn't known. Newest first in. */
+function wentWell(rounds: SessionBrief[]): SessionBrief | null {
+  let best: SessionBrief | null = null;
+  for (let i = 0; i < rounds.length; i++) {
+    const b = rounds[i], after = rounds[i - 1];
+    if (after && (after.at === undefined || b.at === undefined || after.at - b.at >= RESTED_MS)) break;
+    if (!hard(b) && rung(b) > (best ? rung(best) : -1)) best = b;
+  }
+  return best;
+}
+
 const NAME: { [k in Preset]: string } = { easy: "Easy", standard: "Standard", hard: "Hard", dense: "Dense", challenge: "Challenge" };
 
 const DIZZY = "Felt dizzy last time. Rest first, then try Easy.";
 const TIRED = "Felt tired last time. Same level; stop whenever you need.";
 
-/** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty. Checks in it don't move the level. */
-export function suggestNext(recentNewestFirst: SessionBrief[]): NextStep {
+/** Suggests the next session's level and hint delay. `recentNewestFirst` may be empty, and has the whole of the last sitting. Checks in it
+ *  don't move the level. `now` (ms): when the next one is about to be played. Without it, it's taken to follow straight on. */
+export function suggestNext(recentNewestFirst: SessionBrief[], now?: number): NextStep {
   const last = recentNewestFirst[0];
   const rounds = recentNewestFirst.filter((b) => !b.check);
   let out = suggestLevel(rounds);
+  // They've rested. How the last sitting ended was tiredness as much as anything, so it goes on from where it went well. Not after
+  // "Tired" or "Dizzy": then it stays as easy as it was.
+  if (now !== undefined && last && last.at !== undefined && now - last.at >= RESTED_MS && (!last.comfort || last.comfort === "fine") && rounds[0] && (!rounds[0].comfort || rounds[0].comfort === "fine") && rung(rounds[0]) >= 0) {
+    const well = wentWell(rounds);
+    if (well && rung(well) > rung(out)) {
+      const hintDelayS = HINT_DELAYS[delayIndex(well.hintDelayS)];
+      out = { preset: well.preset, hintDelayS, change: rung(well) > rung(rounds[0]) ? "harder" : "same", reason: `Rested since. Back to where it went well: ${NAME[well.preset]}, hint after ${hintDelayS} s.` };
+    }
+  }
   // Feeling dizzy or tired after a check counts all the same.
   if (last && last.check && last.comfort === "dizzy") out = { preset: "easy", hintDelayS: 6, change: rounds[0] && rounds[0].preset === "easy" ? "same" : "easier", reason: DIZZY };
   else if (last && last.check && last.comfort === "tired" && out.change === "harder") out = { preset: rounds[0].preset, hintDelayS: rounds[0].hintDelayS, change: "same", reason: TIRED };
@@ -203,8 +239,8 @@ function validPlan(p: TherapistPlan | null | undefined): p is TherapistPlan {
  * What the setup panel preselects: the therapist's plan when there is one, otherwise suggestNext().
  * The carer can still change either. The server only returns a plan until the next session arrives.
  */
-export function chooseNext(recentNewestFirst: SessionBrief[], plan?: TherapistPlan | null): NextStep {
-  if (!validPlan(plan)) return suggestNext(recentNewestFirst);
+export function chooseNext(recentNewestFirst: SessionBrief[], plan?: TherapistPlan | null, now?: number): NextStep {
+  if (!validPlan(plan)) return suggestNext(recentNewestFirst, now);
   const delay = HINT_DELAYS[delayIndex(plan.hintDelayS)];
   const d = new Date(plan.setAt);
   const when = isNaN(d.getTime()) ? "" : " on " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];

@@ -1,15 +1,20 @@
-// Every round on one line: how much was found on the side they miss, with the other side kept quiet behind it. Drawn at the
-// real width of its box, so the words in it stay readable. The dates and counts of one round are always written out above;
-// pointing, touching or the arrow keys choose which. It always stands on night.
+// Every day of practice on one line: how much was found on the side they miss, with the other side kept quiet behind it. A day is all its
+// rounds together. Drawn at the real width of its box, so the words in it stay readable. The date and counts of one day are always
+// written out above; pointing, touching or the arrow keys choose which. It always stands on night.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { inDays } from "@/lib/days";
 import { dayToDay } from "@/lib/session";
 import { fmtDate } from "@/lib/format";
 import { useLang, useT } from "@/lib/i18n";
 import type { SessionCard } from "@/lib/types";
 
-/** `cards`: oldest first. `href`: the address of a round. */
-export function SideChart({ cards, side, name, href }: { cards: SessionCard[]; side: "L" | "R"; name: string; href: (id: string) => string }) {
-  const t = useT(), lang = useLang(), r = t.rounds, n = cards.length;
+/** A day's rounds, added up. */
+interface Sum { id: string; startedAt: string; n: number; leftHits: number; leftTotal: number; rightHits: number; rightTotal: number }
+const sums = (cards: SessionCard[]): Sum[] => inDays(cards).map(({ rounds: [first, ...more] }) => more.reduce<Sum>((a, c) => ({ ...a, n: a.n + 1, leftHits: a.leftHits + c.leftHits, leftTotal: a.leftTotal + c.leftTotal, rightHits: a.rightHits + c.rightHits, rightTotal: a.rightTotal + c.rightTotal }), { ...first, n: 1 }));
+
+/** `cards`: in any order. `href`: the address of a round. */
+export function SideChart({ cards: rounds, side, name, href }: { cards: SessionCard[]; side: "L" | "R"; name: string; href: (id: string) => string }) {
+  const t = useT(), lang = useLang(), r = t.rounds, cards = useMemo(() => sums(rounds), [rounds]), n = cards.length;
   const box = useRef<HTMLDivElement>(null), [width, setWidth] = useState(640), [at, setAt] = useState(n - 1), [numbers, setNumbers] = useState(false);
   useEffect(() => {
     const el = box.current;
@@ -33,7 +38,8 @@ export function SideChart({ cards, side, name, href }: { cards: SessionCard[]; s
   const line = (key: "missed" | "other") => shares.map((s, i) => (s[key] === null ? "" : `${x(i).toFixed(1)},${y(s[key]!).toFixed(1)}`)).filter(Boolean).join(" ");
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const soft = band && [...band.centre.map((c, i) => [i, c, 1] as const), ...band.centre.map((c, i) => [i, c, -1] as const).reverse()].filter(([, c]) => c !== null).map(([i, c, up]) => `${x(i).toFixed(1)},${y(clamp(c! + up * band.spread)).toFixed(1)}`).join(" ");
-  const day = (c: SessionCard) => fmtDate(c.startedAt, { weekday: "short", day: "numeric", month: "short" }, lang);
+  const dot = Math.max(1.8, Math.min(5.5, step * 0.4));
+  const day = (c: Sum) => fmtDate(c.startedAt, { weekday: "short", day: "numeric", month: "short" }, lang);
   // Dates along the bottom: the first and the last always, and as many between as fit.
   const every = Math.max(1, Math.ceil(96 / Math.max(1, step))), dated = (i: number) => i === n - 1 || (i % every === 0 && (n - 1 - i) * step >= 84);
 
@@ -52,10 +58,10 @@ export function SideChart({ cards, side, name, href }: { cards: SessionCard[]; s
   return (
     <div id="trend" className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-        <p className="m-0 text-[18px] leading-snug"><span className="font-semibold">{day(c)}.</span> {words}</p>
-        <a href={href(c.id)} className="inline-flex min-h-12 items-center text-[17px] font-semibold">{t.see}</a>
+        <p className="m-0 text-[18px] leading-snug"><span className="mr-2 font-semibold">{day(c)}</span>{c.n > 1 && <span className="mr-2 text-night-muted">{r.inDay(c.n)}</span>} {words}</p>
+        {c.n === 1 && <a href={href(c.id)} className="inline-flex min-h-12 items-center text-[17px] font-semibold">{t.see}</a>}
       </div>
-      <div ref={box} role="slider" tabIndex={0} aria-label={r.chart} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1} aria-valuetext={`${day(c)}. ${words}`} onKeyDown={keys}
+      <div ref={box} role="slider" tabIndex={0} aria-label={r.chart} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1} aria-valuetext={`${day(c)}. ${c.n > 1 ? `${r.inDay(c.n)}. ` : ""}${words}`} onKeyDown={keys}
         className="w-full rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-6 focus-visible:outline-ring">
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="block h-auto w-full cursor-pointer touch-pan-y select-none" onPointerMove={(e) => { if (e.pointerType === "mouse" || e.buttons) nearest(e); }} onPointerDown={nearest}>
           {([[1, r.all], [0.5, r.half], [0, r.none]] as const).map(([v, label]) => (
@@ -66,7 +72,7 @@ export function SideChart({ cards, side, name, href }: { cards: SessionCard[]; s
           <line x1={x(at)} x2={x(at)} y1={T - 8} y2={H - B} stroke="#ffffff" strokeOpacity=".5" strokeWidth="1.5" />
           <polyline data-line="other" points={line("other")} fill="none" className="stroke-lilac" strokeOpacity=".62" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
           <polyline data-line="missed" points={line("missed")} fill="none" className="thread draws" style={{ stroke: "var(--marigold)", strokeWidth: 3.5, animationDuration: "1.1s" }} pathLength={1} strokeLinejoin="round" strokeLinecap="round" />
-          {shares.map((q, i) => q.missed !== null && <circle key={cards[i].id} cx={x(i)} cy={y(q.missed)} r={i === at ? 8.5 : 5.5} className="fill-marigold stroke-night" strokeWidth="2.5" />)}
+          {shares.map((q, i) => q.missed !== null && <circle key={cards[i].id} cx={x(i)} cy={y(q.missed)} r={i === at ? dot + 3 : dot} className="fill-marigold stroke-night" strokeWidth={dot < 4 ? 1 : 2.5} />)}
           {s.other !== null && s.other !== s.missed && <circle cx={x(at)} cy={y(s.other)} r="5" className="fill-lilac stroke-night" strokeWidth="2" />}
           {s.missed !== null && <circle cx={x(at)} cy={y(s.missed)} r="11" fill="none" stroke="#ffffff" strokeWidth="2" />}
         </svg>
@@ -80,9 +86,9 @@ export function SideChart({ cards, side, name, href }: { cards: SessionCard[]; s
         <button type="button" aria-expanded={numbers} onClick={() => setNumbers((v) => !v)} className="inline-flex min-h-12 cursor-pointer items-center text-[17px] font-semibold text-link underline decoration-[1.5px] underline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-ring">{numbers ? r.noTable : r.table}</button>
         {numbers && (
           <table id="numbers" className="mt-2 w-full border-collapse text-left text-[17px] tabular-nums">
-            <thead><tr className="text-night-muted">{[r.day, t.left, t.right].map((h) => <th key={h} scope="col" className="border-b border-border py-2.5 pr-3 font-semibold">{h}</th>)}</tr></thead>
+            <thead><tr className="text-night-muted">{[r.day, ...(cards.some((q) => q.n > 1) ? [r.h] : []), t.left, t.right].map((h) => <th key={h} scope="col" className="border-b border-border py-2.5 pr-3 font-semibold">{h}</th>)}</tr></thead>
             <tbody>{cards.slice().reverse().map((q) => (
-              <tr key={q.id}><th scope="row" className="border-b border-border py-2.5 pr-3 font-normal"><a href={href(q.id)} className="inline-block py-1.5">{day(q)}</a></th><td className="border-b border-border pr-3">{t.ofN(q.leftHits, q.leftTotal)}</td><td className="border-b border-border">{t.ofN(q.rightHits, q.rightTotal)}</td></tr>
+              <tr key={q.id}><th scope="row" className="border-b border-border py-2.5 pr-3 font-normal">{q.n === 1 ? <a href={href(q.id)} className="inline-block py-1.5">{day(q)}</a> : <span className="inline-block py-1.5">{day(q)}</span>}</th>{cards.some((x) => x.n > 1) && <td className="border-b border-border pr-3">{q.n}</td>}<td className="border-b border-border pr-3">{t.ofN(q.leftHits, q.leftTotal)}</td><td className="border-b border-border">{t.ofN(q.rightHits, q.rightTotal)}</td></tr>
             ))}</tbody>
           </table>
         )}

@@ -10,6 +10,48 @@ const b = (over: Partial<SessionBrief> = {}): SessionBrief => ({
 });
 const struggle = (over: Partial<SessionBrief> = {}) => b({ leftHits: 2, hints: 3, ...over });
 
+describe("a sitting, and the next one", () => {
+  const MIN = 60_000, HOUR = 60 * MIN, evening = Date.parse("2026-12-20T19:00:00Z");
+  /** One sitting, in the order it was played, a minute and a half apart; newest first out. */
+  const sitting = (from: number, ...some: Partial<SessionBrief>[]) => some.map((over, i) => b({ ...over, at: from + i * 1.5 * MIN })).reverse();
+  const well = { leftHits: 5, hints: 1 };                                    // most of it, with some help: the level stays
+  // Easy, up to Standard after two clean ones, and then a tired end takes it down again.
+  const tiring = [{ preset: "easy" as const }, { preset: "easy" as const }, well, well, struggle(), struggle({ preset: "easy" })], end = evening + 5 * 1.5 * MIN;
+
+  it("goes on from the last round while the sitting lasts, and from where it went well once they've rested", () => {
+    const rounds = sitting(evening, ...tiring);
+    expect(suggestNext(rounds, end + MIN)).toMatchObject({ preset: "easy", hintDelayS: 4, change: "easier" });
+    expect(suggestNext(rounds)).toEqual(suggestNext(rounds, end + MIN));                                    // nobody said when: straight on
+    expect(suggestNext(rounds, end + 14 * HOUR)).toMatchObject({ preset: "standard", hintDelayS: 6, change: "harder", reason: "Rested since. Back to where it went well: Standard, hint after 6 s." });
+  });
+  it("looks at the last sitting alone, not at better ones before it", () => {
+    const hardOnce = sitting(evening + 24 * HOUR, struggle(), struggle({ preset: "easy" })), rounds = [...hardOnce, ...sitting(evening, { preset: "hard" }, { preset: "hard" })];
+    expect(suggestNext(rounds, evening + 40 * HOUR)).toMatchObject({ preset: "easy", hintDelayS: 4 });
+  });
+  it("still goes a step up after two clean ones, and never lower than it would have gone", () => {
+    const clean2 = sitting(evening, {}, {});
+    expect(suggestNext(clean2, evening + 14 * HOUR)).toEqual(suggestNext(clean2));
+    const fell = sitting(evening, { preset: "easy" }, struggle({ preset: "easy" }));
+    expect(suggestNext(fell, evening + 14 * HOUR)).toMatchObject({ preset: "easy", hintDelayS: 6 });
+  });
+  it.each(["tired", "dizzy"] as const)("stays as easy as it was after a sitting that ended with %s", (comfort) => {
+    const rounds = sitting(evening, ...tiring.slice(0, -1), struggle({ preset: "easy", comfort }));
+    expect(suggestNext(rounds, end + 14 * HOUR)).toEqual(suggestNext(rounds));
+    // The same when it was a check that felt so.
+    expect(suggestNext([b({ preset: "dense", check: "A", comfort, at: end + MIN }), ...sitting(evening, ...tiring)], end + 14 * HOUR)).toEqual(suggestNext([b({ preset: "dense", check: "A", comfort, at: end + MIN }), ...sitting(evening, ...tiring)]));
+  });
+  it("leaves Dense where it was put, and rounds from before the time was kept alone", () => {
+    expect(suggestNext(sitting(evening, {}, { preset: "dense", ...well }), evening + 14 * HOUR)).toMatchObject({ preset: "dense", change: "same" });
+    const old = tiring.map((over) => b(over)).reverse();
+    expect(suggestNext(old, evening)).toEqual(suggestNext(old));
+  });
+  it("knows when a round was, and gives a therapist's choice as it is", () => {
+    expect(briefOf(runPlayer("healthy", 4)).at).toBe(Date.parse("2026-12-03T00:00:00.000Z"));
+    expect(chooseNext(sitting(evening, ...tiring), { preset: "easy", hintDelayS: 6, setAt: "2026-12-20T10:00:00.000Z" }, end + 14 * HOUR)).toMatchObject({ preset: "easy", hintDelayS: 6, change: "therapist" });
+    expect(chooseNext(sitting(evening, ...tiring), null, end + 14 * HOUR).preset).toBe("standard");
+  });
+});
+
 describe("suggestNext", () => {
   it("starts on Standard with a 6 s hint", () => {
     expect(suggestNext([])).toMatchObject({ preset: "standard", hintDelayS: 6, change: "start" });
