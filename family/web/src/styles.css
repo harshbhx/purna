@@ -296,6 +296,8 @@
 @keyframes draw-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .order { fill: #2a1140; font-size: 2.6px; font-weight: 700; }
 .rp-text { fill: var(--muted-foreground); font-size: 2.3px; }
+/* The drawing shrinks with the screen, its words mustn't: about 15 px on a phone 390 wide. */
+@media screen and (max-width: 640px) { .rp-text { font-size: 3.9px; } .order { font-size: 3.4px; } }
 
 /* Buttons and links carry outline-none for the mouse, which in Tailwind also switches off the ring they ask for in focus. This
    gives it back to whoever goes through the page by keyboard. */
