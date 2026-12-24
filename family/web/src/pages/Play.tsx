@@ -150,7 +150,10 @@ export function Play() {
   const before = stage === "intro" || stage === "practice" || stage === "check";
   // A check when the address or their therapist asks for one, until they pick a usual round. A plan for the other kind waits.
   const checking = picked ? picked === "check" : !!family.once?.check;
-  const waiting = useMemo(() => family.next(checking), [family.turn, checking, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Feel neglect is for a daughter or a nurse, to see what it's like. That round is nobody's practice: it isn't kept or counted, no level
+   *  goes by it, and a therapist's choice goes on waiting for the person it's for. */
+  const feeling = kept.neglect !== "off" && !checking;
+  const waiting = useMemo(() => (feeling ? null : family.next(checking)), [family.turn, checking, feeling, stage, comfort]); // eslint-disable-line react-hooks/exhaustive-deps
   const own = withPlan(kept, before ? waiting : family.playing), set = checking ? forCheck(own) : own;
   const drawing = !live || set.view === "drawing", playing = stage === "practice" || stage === "task";
   // What was played stays on the result's table, whatever is picked there for the next round.
@@ -159,7 +162,7 @@ export function Play() {
   const waits = useMemo(() => (stage === "intro" ? unsaved(!!family.page) : []), [stage, family.page]);
   /** Rounds follow each other: one question between two of them. Not after a check, or with Feel neglect on: those are for looking at. */
   // Nor in a browser that keeps nothing: there each one is gone unless it's asked about right away.
-  const flows = sitting && !checking && set.neglect === "off" && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
+  const flows = sitting && !checking && !feeling && (!session || readPlayed().some((s) => s.sessionId === session.sessionId));
   // There's room for another one today. After ten minutes the page suggests a rest first, also where a therapist has set more than that.
   const goesOn = stage === "feel" && flows && stillToGo(family.page?.sessions, amountFor(family.page).minutes) && readActive() - rested.current < BREAK_AFTER_S;
   // The side is asked every time, next to Start, because a wrong one does harm. What to do if nobody knows is only for a device where
@@ -260,7 +263,7 @@ export function Play() {
   function startRound() {
     if (!checking) change({ practice: false });
     setPicked(checking ? "check" : "practice");
-    const plan = family.take(checking);
+    const plan = family.take(checking, feeling);
     const e = checking ? setTable(set, null, undefined, { check: tableNext(readPlayed(), family.page?.sessions) }) : setTable(withPlan(kept, plan), plan, family.page?.sessions);
     if (checked) e.setSoundCheck(checked);
     follow.begins();
@@ -289,9 +292,8 @@ export function Play() {
     const e = engine.current;
     if (!e || settled.current) return;
     settled.current = true;
-    const s = follow.into(recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"));
-    addActive(e.activeSeconds(now()));
-    savePlayed(s, false);
+    const it = recordOf(e, started.current, makeSessionId(Date.now(), Math.random()), byHead.current ? "web-head" : "web"), s = feeling ? it : follow.into(it);
+    if (!feeling) { addActive(e.activeSeconds(now())); savePlayed(s, false); }
     if (flows) goAlong(s, goes.current, true);                     // closed at the question, it isn't lost
     if (family.playing) asked.current = { id: s.sessionId, plan: family.playing };
     setSession(s);
@@ -537,8 +539,8 @@ export function Play() {
     const e = engine.current;
     if (!e || !session) return;
     e.setComfort(c);
-    const s = follow.into(recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web"));
-    savePlayed(s, true);
+    const it = recordOf(e, started.current, session.sessionId, byHead.current ? "web-head" : "web"), s = feeling ? it : follow.into(it);
+    if (!feeling) savePlayed(s, true);
     setSession(s);
     setComfort(c);
     if (flows) goAlong(s, goes.current, c === "dizzy");
@@ -575,7 +577,7 @@ export function Play() {
   function slipped() {
     if (!session) return;
     if (flows) slipBack(session);
-    setSession(unfelt(session));
+    if (feeling) { const { comfort: _, ...it } = session; setSession(it); } else setSession(unfelt(session));
     setComfort(null);
     aloud(...feelAloud(t));
   }
@@ -613,7 +615,7 @@ export function Play() {
   const search = useSearch(session, stage === "result" && !!place, calm || comfort === "dizzy");
   const near = session?.near, found = near ? near.leftHits + near.rightHits : 0, whole = near ? near.leftTotal + near.rightTotal : 0;
   const simple = session?.settings.feedback === "simple";
-  const step = (stage === "result" || goesOn) && !family.once && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
+  const step = (stage === "result" || goesOn) && !feeling && !family.once && !waiting ? stepAfter(kept.level, readPlayed(), family.page?.sessions) : null;
   // The check before this one, played in this tab or saved on the family's page.
   const lastCheck = checkBefore(session, [...readPlayed().map(toCard), ...(family.page?.sessions ?? [])]);
   const seenCue = set.cueMode === "sound" || cue === "centre" ? "none" : cue;
@@ -823,10 +825,10 @@ export function Play() {
 
         {stage === "result" && session && (
           <Result key={session.sessionId} session={session} comfort={comfort} step={step} lang={lang} known={family.page?.patient.name} saved={family.page?.sessions} amount={amountFor(family.page)} calm={calm} onAgain={due ? home : checking ? practise : again} went={flows && !older && session && goes.current && isKept(session.sessionId) ? goes.current.name : undefined} done={enoughToday}
-            onKept={older || checking || set.neglect !== "off" ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
+            trial={feeling && !older} onKept={older || checking || feeling ? undefined : (to) => { goes.current = to; }} checkBefore={lastCheck} older={older} due={due} onTried={tried} onSee={seeAgain}
             things={!checking && <TableDock title={t.onTable} value={kept.theme} onChange={(theme) => change({ theme })} className="items-start bg-transparent p-0 shadow-none" />}
             table={simple ? null : tablePicture} replay={drawing ? undefined : search.replay} missed={found < whole}
-            note={set.neglect !== "off" && (
+            note={feeling && !older && (
               <Alert variant="warn" id="neglect-explained" lang="en"><Eye aria-hidden="true" /><NeglectNote session={session} strong={set.neglect === "strong"} one={ob.one} /></Alert>
             )} />
         )}
@@ -843,7 +845,7 @@ function NeglectNote({ session, strong, one }: { session: SessionJson; strong: b
   return (
     <span>
       With Feel neglect on, the {sw} of what you looked at faded and your view kept sliding back to the {other}{strong ? `; the ${sw} half of each ${one} slipped away, and the bell from the ${sw} was faint` : ""}.{" "}
-      {missed > 0 ? `You left ${missed} on the ${sw}, probably without feeling that anything was missing.` : `You still found everything on the ${sw}: that took deliberate turning.`} For many people after a stroke on the {other} side of the brain, that is every day.
+      {missed > 0 ? `You left ${missed} on the ${sw}, probably without feeling that anything was missing.` : `You still found everything on the ${sw}: that took deliberate turning.`} For many people after a stroke on the {other} side of the brain, that is every day. This round isn’t kept: it was yours, not theirs.
     </span>
   );
 }

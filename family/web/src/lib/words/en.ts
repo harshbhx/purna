@@ -128,7 +128,7 @@ export const EN = {
       more: (name: string) => `That’s more than ${name}’s usual ups and downs. It doesn’t say anything yet about daily life.`,
       less: (name: string) => `That’s more than ${name}’s usual ups and downs. Tell their doctor or therapist this week, even if it looks like tiredness. If it came on suddenly, or anything else is new, call your local emergency number now: it can be a stroke.`,
     },
-    mixed: "Only rounds played the same way are compared.", mixedAt: (level: string) => `Here, that’s the ones at ${level}.`,
+    mixed: "Only rounds played the same way are compared.", mixedAt: (level: string) => `Here, that’s the ones at ${level}.`, turned: "Only rounds for this side count here.",
     chart: "Found in each round", missed: (side: "L" | "R") => `${side === "R" ? "Right" : "Left"}, the side they miss`,
     all: "All", half: "Half", none: "None",
     band: (name: string) => `${name}’s usual ups and downs`,

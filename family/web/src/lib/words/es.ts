@@ -128,7 +128,7 @@ export const family: Dict = {
       more: (name) => `Es más que los altibajos normales de ${name}. Todavía no dice nada de su vida diaria.`,
       less: (name) => `Es más que los altibajos normales de ${name}. Díselo esta semana a su médico o a su terapeuta, aunque parezca cansancio. Si empezó de repente, o hay cualquier otra cosa nueva, llama ya al número de emergencias de tu país: puede ser un ictus.`,
     },
-    mixed: "Solo se comparan rondas hechas de la misma manera.", mixedAt: (level) => `Aquí, las de nivel ${level.toLowerCase()}.`,
+    mixed: "Solo se comparan rondas hechas de la misma manera.", mixedAt: (level) => `Aquí, las de nivel ${level.toLowerCase()}.`, turned: "Aquí solo cuentan las rondas de este lado.",
     chart: "Lo que encontró en cada ronda", missed: (s) => `${side(s, "Izquierda", "Derecha")}, el lado que se le escapa`,
     all: "Todo", half: "Mitad", none: "Nada",
     band: (name) => `Los altibajos normales de ${name}`,
