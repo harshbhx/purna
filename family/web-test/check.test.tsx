@@ -16,7 +16,7 @@ import { Play } from "@/pages/Play";
 import type { CheckForm } from "../../Assets/Scripts/Core/PurnaTypes";
 import checksJson from "../web/public/demo/checks.json";
 import clinicJson from "../web/public/demo/clinic.json";
-import { fakeServer, KEY, meOf, opened, roundsUntil } from "./fake-family";
+import { fakeServer, KEY, meOf, noon, opened, roundsUntil } from "./fake-family";
 import { setReducedMotion } from "./setup";
 
 const checks = checksJson as unknown as SessionJson[], [papa, rosa, , jean] = exampleToday(clinicJson as unknown as ExampleClinic).people;
@@ -26,7 +26,7 @@ const stage = () => document.querySelector("[data-stage]")!.getAttribute("data-s
 const kept = () => JSON.parse(sessionStorage.getItem("purna.played") ?? "[]") as SessionJson[];
 
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); setReducedMotion(true); history.replaceState(null, "", "/"); });
-afterEach(() => { vi.unstubAllGlobals(); clearKey(); setReducedMotion(false); history.replaceState(null, "", "/"); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); clearKey(); setReducedMotion(false); history.replaceState(null, "", "/"); });
 
 describe("which table, and when", () => {
   it("goes round the four tables, after the newest check wherever it was played", () => {
@@ -163,6 +163,7 @@ describe("on the family's page", () => {
     expect(document.getElementById("start-check")!.getAttribute("href")).toBe("/play?check");
   });
   it("offers one on Today when it's due, and puts it first when the therapist asked", async () => {
+    vi.setSystemTime(noon());
     await visit("today");
     await opened();
     expect(document.getElementById("check-due")!.textContent).toContain("It’s a good time for a check, too.");

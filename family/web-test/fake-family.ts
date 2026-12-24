@@ -26,6 +26,8 @@ export function roundsUntil(ago: number, n = demo.length): SessionJson[] {
   last.setHours(0, 5, 0, 0);
   return oldest.map((s) => { const at = new Date(last); at.setDate(at.getDate() - Math.round((newest - Date.parse(s.startedAt)) / 86400000)); return { ...s, startedAt: at.toISOString() }; }).reverse();
 }
+/** The middle of today. Just after midnight the example's last round is yesterday's, and `roundsUntil(0)` is still to come. */
+export const noon = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
 export const meOf = (rounds: SessionJson[], over: Partial<Me> = {}): Me => ({ patient: { name: "Nani", createdAt: rounds[rounds.length - 1]?.startedAt }, sessions: rounds.map(toCard), notes: [], shares: [], plan: null, noticed: [], ...over });
 
 export function fakeServer(me: () => Me, rounds: SessionJson[] = [], over: Partial<Record<string, (c: Call) => Response | Promise<Response>>> = {}): Call[] {
