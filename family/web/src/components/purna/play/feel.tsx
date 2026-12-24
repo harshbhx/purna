@@ -21,7 +21,8 @@ export function Feel({ t, comfort, onFelt, onSee, onSlip, over, next, onEnough }
   next?: string; onEnough?: () => void;
 }) {
   const was = useRef(comfort);
-  useEffect(() => { if (was.current && !comfort) document.getElementById("feel-h")?.focus({ preventScroll: true }); was.current = comfort; }, [comfort]);
+  // The answer that was pressed has gone by then: the focus goes to what to do now, and after a slip back to the question.
+  useEffect(() => { if (comfort === "dizzy" || (was.current && !comfort)) document.getElementById(comfort ? "dizzy-advice" : "feel-h")?.focus({ preventScroll: true }); was.current = comfort; }, [comfort]);
   if (comfort === "dizzy") {
     return (
       <Over key="advice">
