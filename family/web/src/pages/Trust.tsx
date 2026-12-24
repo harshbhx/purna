@@ -18,9 +18,9 @@ import { CONTACT, mailto, REPO } from "@/lib/facts";
 const PDF = "/print/it-answers.pdf";
 const COUNT = ["", "", "", "", "", "", "", "", "", "", "", "", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two"][ALL.length] ?? ALL.length;
 
-/** The straight answers, one word each. */
+/** The straight answers, a word or three each. */
 const SHORT: { q: string; to: string; say: string; b: string }[] = [
-  { q: "Is it a medical device?", to: "#what", say: "No.", b: "It’s a practice tool. It doesn’t diagnose or treat anything, and no regulator has assessed it." },
+  { q: "Is it a medical device?", to: "#what", say: "We say no.", b: "That’s how we read the rules: it’s a practice tool, and it doesn’t diagnose or treat anything. No regulator has ruled on it." },
   { q: "Has there been a pilot?", to: "/pilot", say: "Not yet.", b: "Tested so far with simulated players. The first pilot with people who have neglect is in preparation." },
   { q: "Could something go wrong?", to: "#risks", say: "Yes.", b: `We’ve written down ${COUNT} ways it could, what Purna does about each one, and who has to watch for it.` },
   { q: "Does a round leave the device by itself?", to: "#data", say: "No.", b: "Only when somebody presses Save. Then the family sees it, and a therapist they send a link to. If you let someone watch along, they see it live, and it isn’t kept." },
@@ -83,7 +83,7 @@ export function Trust() {
             <H2 id="what-h">What Purna is, and what it isn’t</H2>
             <div className="mt-7 flex max-w-[54ch] flex-col gap-5 text-[20px]">
               <p className="m-0"><b className="font-semibold">It’s practice.</b> Someone looks for the whole things on a table and leaves the broken ones. A bell rings when they’re stuck, and the search is kept for their family and their therapist.</p>
-              <p className="m-0"><b className="font-semibold">It isn’t a medical device, and it makes no medical claim.</b> It doesn’t diagnose, treat or rule out anything, and nobody knows yet whether it helps in daily life. No regulator anywhere has assessed or cleared it.</p>
+              <p className="m-0"><b className="font-semibold">As we read the rules, it isn’t a medical device, and it makes no medical claim.</b> It doesn’t diagnose, treat or rule out anything, and nobody knows yet whether it helps in daily life. No regulator anywhere has assessed or cleared it.</p>
             </div>
           </div>
           <div className="self-start rounded-3xl bg-card p-6 text-foreground md:rounded-[36px] md:p-9">
