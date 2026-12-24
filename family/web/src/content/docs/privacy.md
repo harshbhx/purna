@@ -76,7 +76,7 @@ The site uses no cookies. Your browser keeps a few things so the page works:
 | The key to your family's page, links you made here, the steps and questions you ticked, and things you tapped that haven't been sent yet | You press **Sign out on this device** |
 | A page that's only on this device, with every round on it | You press **Delete everything**, or clear this site's data in your browser |
 | Your language, light or dark, and the settings for a round | You clear this site's data in your browser |
-| The rounds you've just played | The tab is closed |
+| The rounds you've just played | The tab is closed, or you sign out or delete everything in it |
 | Rounds you pressed **Save** on without the internet | They've been sent, or you press **Sign out on this device**. After 60 days they're let go |
 | What a round needs to work without the internet: Purna's own pages, pictures and voice. Nothing about you | You clear this site's data in your browser |
 | For a therapist: the links families sent, the name each family chose, and the name the therapist gave. Never a round or a result | They press **Forget everyone on this device**, or take someone off the list |

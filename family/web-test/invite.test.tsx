@@ -8,6 +8,7 @@ import { answer, startOwn } from "@/lib/on-device";
 import { HERE } from "@/lib/own";
 import type { Me } from "@/lib/types";
 import { keepUnsent, readUnsent } from "@/lib/unsent";
+import { Doctor } from "@/pages/Doctor";
 import { Family } from "@/pages/Family";
 import { Join } from "@/pages/Join";
 import { fakeServer, json, meOf, opened, press, refusal, roundsUntil, tabLink, type Call } from "./fake-family";
@@ -229,15 +230,16 @@ describe("a link on a device with a page of its own", () => {
   });
 });
 
+/** Where a page sends the browser. jsdom can't go anywhere. */
+const went = vi.fn();
+function watchLocation() {
+  const real = window.location;
+  went.mockReset();
+  vi.stubGlobal("location", { get hash() { return real.hash; }, get pathname() { return real.pathname; }, get search() { return real.search; }, get origin() { return real.origin; }, replace: went, reload: () => went("again") });
+}
+
 describe("the page an invite comes through (/join)", () => {
-  const went = vi.fn();
-  beforeEach(() => { went.mockReset(); });
-  const join = (hash: string) => {
-    history.replaceState(null, "", "/join" + hash);
-    const real = window.location;
-    vi.stubGlobal("location", { get hash() { return real.hash; }, get pathname() { return real.pathname; }, get search() { return real.search; }, replace: went });
-    render(<Join />);
-  };
+  const join = (hash: string) => { history.replaceState(null, "", "/join" + hash); watchLocation(); render(<Join />); };
   it("hands the key on without writing over the one that's here", () => {
     setKey(PAPA);
     join("#k=" + NANI);
@@ -250,7 +252,6 @@ describe("the page an invite comes through (/join)", () => {
     expect(went.mock.calls).toEqual([["/family#k=" + NANI]]);
     blocked.mockRestore();
     vi.unstubAllGlobals();
-    went.mockReset();
     join("");
     expect(went).not.toHaveBeenCalled();
     await waitFor(() => expect(document.querySelectorAll("#out")[1].textContent).toMatch(/missing its key/));
@@ -299,6 +300,90 @@ describe("a key the server says it doesn't know", () => {
     await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
     await asked("Your page didn’t open");
     expect(all()).toEqual([PAPA, true, 0]);
+  });
+});
+
+describe("a page that was signed out of, or deleted, somewhere else", () => {
+  const elsewhere = (key: string) => act(async () => { window.dispatchEvent(new StorageEvent("storage", { key })); }), back = () => act(async () => { window.dispatchEvent(new Event("pageshow")); });
+  const played = () => sessionStorage.getItem("purna.played");
+
+  it("starts again in another tab, and when Back brings it out of the browser's memory", async () => {
+    setKey(PAPA);
+    sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
+    serve();
+    render(<Family />);
+    await opened("Papa");
+    watchLocation();
+    await elsewhere("purna.lang");
+    await back();
+    expect([went.mock.calls, played() === null]).toEqual([[], false]);
+    localStorage.removeItem("purna.familyKey");
+    await elsewhere("purna.familyKey");
+    expect([went.mock.calls, played()]).toEqual([[["again"]], null]);
+    await back();
+    expect(went).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts again when another page took its place, but not when this browser never kept its key", async () => {
+    setKey(PAPA);
+    serve();
+    const first = render(<Family />);
+    await opened("Papa");
+    watchLocation();
+    setKey(NANI);
+    await elsewhere("purna.familyKey");
+    expect(went.mock.calls).toEqual([["again"]]);
+    first.unmount();
+    vi.unstubAllGlobals();
+
+    localStorage.clear();
+    serve();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    go("#k=" + NANI);
+    render(<Family />);
+    await opened();
+    watchLocation();
+    await elsewhere("purna.lang");
+    await back();
+    expect(went).not.toHaveBeenCalled();
+  });
+
+  it("takes the rounds played in this tab with it", async () => {
+    setKey(PAPA);
+    sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
+    serve();
+    go("#family");
+    render(<Family />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out on this device" }));
+    expect(await screen.findByText(/^Signed out on this device/)).toBeTruthy();
+    expect(played()).toBeNull();
+  });
+
+  it("isn't left on the therapist's page of this device either, nor are the rounds of this tab", async () => {
+    startOwn("Dada");
+    history.replaceState(null, "", "/doctor#here");
+    const first = render(<Doctor />);
+    await screen.findByRole("heading", { level: 1, name: "Dada: Purna practice" });
+    watchLocation();
+    await back();
+    expect(went).not.toHaveBeenCalled();
+    answer("DELETE", "/me", { confirm: "Dada" });
+    await elsewhere("purna.own");
+    startOwn("Nani");                                                            // the next person on a clinic's tablet
+    await back();
+    expect(went.mock.calls).toEqual([["again"], ["again"]]);
+    first.unmount();
+    vi.unstubAllGlobals();
+
+    sessionStorage.setItem("purna.played", JSON.stringify([rounds[0]]));
+    history.replaceState(null, "", "/doctor#played");
+    render(<Doctor />);
+    await screen.findByRole("heading", { level: 1, name: "You: Purna practice" });
+    watchLocation();
+    await back();
+    sessionStorage.removeItem("purna.played");
+    await back();
+    expect(went.mock.calls).toEqual([["again"]]);
   });
 });
 

@@ -19,6 +19,7 @@ import { dropInvite, takeInvite } from "@/lib/invite";
 import { keepWorking } from "@/lib/offline";
 import { HERE, ownName } from "@/lib/own";
 import { part } from "@/lib/part";
+import { forgetPlayed } from "@/lib/session";
 import type { Me, SessionJson } from "@/lib/types";
 import { askAgain, forgetUnsent, sendUnsent, useUnsent } from "@/lib/unsent";
 import type { FamilyApp as App } from "@/pages/FamilyApp";
@@ -67,6 +68,7 @@ export function Family() {
     clearKey();
     forgetHere();
     forgetUnsent();
+    forgetPlayed();
     full.current.clear();
     setKept(true);
     setFamilyKey(null);
@@ -115,6 +117,14 @@ export function Family() {
   // A round that waited here for the internet has just gone out: show it. It may have made this device's first page.
   const waiting = useUnsent(), had = useRef(waiting);
   useEffect(() => { if (waiting < had.current && !place.demo) { if (key) void reload(); else setFamilyKey(getKey()); } had.current = waiting; }, [waiting, place.demo, key, reload]);
+  // Somebody signed out, deleted the page or opened another one since this was drawn: in another tab, or before Back brought
+  // it out of the browser's memory. It starts again with what's here now, so nobody reads what somebody thought was closed.
+  useEffect(() => {
+    const on = () => { if (!kept || getKey() === now.current.key) return; if (!getKey()) forgetPlayed(); location.reload(); };
+    window.addEventListener("storage", on);
+    window.addEventListener("pageshow", on);
+    return () => { window.removeEventListener("storage", on); window.removeEventListener("pageshow", on); };
+  }, [kept]);
   // A link pasted over this page's own address.
   useEffect(() => {
     const on = () => { const k = takeInvite(); if (k) setInvite(k); };
