@@ -71,6 +71,8 @@ const NONE: ReadonlySet<number> = new Set();
 const ENDED_MS = 2600;
 /** A frame that comes this much later than the last one (s): nobody was here. As in a headset; a slow device isn't that slow. */
 const AWAY_S = 4;
+/** How long after the last hint there is, with nothing touched since, the round says how it ends (s). */
+const QUIET_S = 8;
 
 export function Play() {
   const { t: site, lang } = useSite();
@@ -92,6 +94,8 @@ export function Play() {
   const [says, setSays] = useState("");                          // the one line of words over the table
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);                       // the round has ended; the last flame is still catching
+  const [enough, setEnough] = useState(false);                   // there's no more help to come, so Done stands between the arrows
+  const [called, setCalled] = useState(false), [turned, setTurned] = useState(false);   // a hint has come in this round, and they've looked along the table
   const [sel, setSel] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false), [told, setTold] = useState("");   // somebody plays with the keyboard; what a screen reader says of the one that's picked
   const [held, setHeld] = useState<{ id: number; p: number } | null>(null);
@@ -114,6 +118,7 @@ export function Play() {
   const settled = useRef(false);
   const hover = useRef<{ id: number; since: number } | null>(null);
   const seen = useRef(0), away = useRef(false);                  // when somebody could last search, and whether the page is hidden in the middle of a round
+  const foundAt = useRef(0), helpedAt = useRef<number | null>(null);   // the last one found, and the second hint since then
   const table = useRef<HTMLDivElement>(null), linesKeys = useRef<LinesKeys | null>(null), lampAt = useRef<((x: number, y: number) => Item | undefined) | null>(null);
   const { unlock, play, context } = useSounds(), { voice, talking } = useVoice(context, lang);
   const now = () => (performance.now() - t0.current) / 1000;
@@ -163,11 +168,11 @@ export function Play() {
   const head = useHead(!drawing && (playing || (stage === "intro" && !sheet)), calm, cxRef, (x, moving) => {
     if (paused || (stage === "task" && settled.current)) return;
     if (moving) touchedAt.current = now();
-    if (stage === "task") byHead.current = true;
+    if (stage === "task") { byHead.current = true; if (moving) setTurned(true); }
     if (Math.abs(x - cxRef.current) > 0.02) turnTo(x);
   });
   const slide = (dx: number) => turnTo(head.shift(dx) ?? cxRef.current + dx);
-  const turn = (dx: number) => { touchedAt.current = now(); slide(dx); };
+  const turn = (dx: number) => { touchedAt.current = now(); setTurned(true); slide(dx); };
 
   const firstWords = checking ? t.check.first : head.on && head.state !== "lost" ? (lamps ? t.head.first : t.head.firstOther) : lamps ? t.first : t.firstOther;
   // If the camera loses them during a round, the words say so, and stop saying it once they're back.
@@ -190,8 +195,13 @@ export function Play() {
     setCue("none");
     setPaused(false);
     setOver(false);
+    setEnough(false);
+    setCalled(false);
+    setTurned(false);
     setPlace(null);
     hover.current = null;
+    foundAt.current = 0;
+    helpedAt.current = null;
     byHead.current = false;
     turnTo(head.straighten() ?? 0);
     setStage(stage);
@@ -310,7 +320,7 @@ export function Play() {
     const kind = e.pinch(now(), it.id, yawFor(cxRef.current));
     if (kind === "lit" || kind === "chipped") along.find(it.id, kind === "lit");
     setSays((s) => (isFirst(s) ? "" : s));
-    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); }
+    if (kind === "lit") { play("light", pan); setLit(new Set(e.litIds("near"))); foundAt.current = now(); helpedAt.current = null; setEnough(false); }
     else if (kind === "chipped") { play("tick", pan); setRocked((r) => ({ id: it.id, n: (r?.n ?? 0) + 1 })); }
   }
 
@@ -338,9 +348,25 @@ export function Play() {
       if (bell) ring(centre ? null : from);
       along.hint(bell ? "bell" : "light", centre ? "C" : from);
       setCue(centre ? "centre" : f.cue);
+      setCalled(true);
+      if (f.cue === "hint2") helpedAt.current = t1;
       setSays(centre ? t.bellAhead : bell ? t.bell(from) : t.light(from));
       later(f.cue === "hint2" ? 3000 : 1400, () => setCue("none"));
       later(4200, () => setSays((s) => (s === t.bellAhead || s === t.bell(from) || s === t.light(from) ? "" : s)));
+    }
+    // The bell and the light have come and gone, or won't come, because the side they miss is done. The round would now be silent until
+    // its time is up, for a minute and more when a whole side is missed. So it says how it ends, and has the button for it. Not sooner:
+    // whoever stops before the bell misses the practice.
+    if (!checking && !enough && f.phase === "near" && !f.paused) {
+      const more = items.some((it) => it.kind === "whole" && it.side === set.side && !lit.has(it.id)), from = more ? helpedAt.current : foundAt.current;
+      if (from !== null && t1 - Math.max(from, touchedAt.current) > (more ? QUIET_S : 2 * f.cueDelayS)) {
+        const end = lamps ? t.check.first : t.firstOther;
+        foundAt.current = helpedAt.current = Infinity;               // once, until they find another
+        setEnough(true);
+        setSays(end);
+        aloud(end);
+        later(7000, () => setSays((s) => (s === end ? "" : s)));     // Done stays; the words would cover what stands at the far edge
+      }
     }
     if (e.phase === "replay" || e.phase === "report") endRound();
   };
@@ -643,7 +669,7 @@ export function Play() {
             {!paused && !over && (
               <>
                 {/* Between the two arrows; where there's no room for it there, in the words' own place while nothing else is said. */}
-                {byKeys && !halving && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
+                {byKeys && !halving && !enough && <p id="play-keys" aria-hidden="true" className={cn("pointer-events-none absolute inset-x-4 top-[78px] z-10 m-0 flex justify-center sm:inset-x-26 sm:top-auto sm:bottom-5 sm:min-h-[72px] sm:items-center sideways:inset-x-38 sideways:top-5 sideways:bottom-auto sideways:min-h-0", words && "max-sm:hidden sideways:hidden")}><span className="rounded-3xl bg-[rgb(23_10_38/0.86)] px-5 py-2.5 text-center text-[17px] leading-snug text-balance">{sentences(t.table).slice(1).join(" ")}</span></p>}
                 {/* Pause stands alone, on the side they notice. Finishing is in there: beside it, a hand that shakes ended rounds by
                     mistake, and a round ends by itself too. A check doesn't, so there Done is the outer one, and bright. */}
                 <div className={cn("absolute top-4 z-20 flex flex-wrap gap-2 sm:top-5 tiny:top-1.5 tiny:*:min-h-12 tiny:*:px-3.5", mirrored ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 flex-row-reverse sm:right-5 tiny:right-1.5", "sideways:flex-col")}>
@@ -657,11 +683,14 @@ export function Play() {
                     {lines.some((l) => l.mark !== null) && <Button id="bisect-undo" variant="night" size="lg" aria-keyshortcuts="Backspace" onClick={undoMark}><Undo2 />Undo last mark</Button>}
                     <Button id="bisect-skip" variant="night" size="lg" onClick={() => engine.current?.finish(now())}>Skip to the table</Button>
                   </div>
-                ) : stage === "task" && (["L", "R"] as Side[]).map((s) => {
-                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01;
+                ) : stage === "task" && enough && <div className="absolute inset-x-[92px] bottom-5 z-20 flex h-[72px] items-center justify-center tiny:inset-x-1.5 tiny:bottom-[68px] tiny:h-12"><Button id="play-enough" size="xl" variant="flame" className="max-w-full px-7" onClick={finish} {...secondFinger(finish)}>{t.check.done}</Button></div>}
+                {/* Whoever has been called and hasn't turned yet may not know that the table goes on, or how to get there. So both of these light up,
+                    the same on both sides, until one of them (or a drag, or the head) has been used, or Done is the thing to press. */}
+                {stage === "task" && !halving && (["L", "R"] as Side[]).map((s) => {
+                  const end = s === "L" ? cx <= -REACH + 0.01 : cx >= REACH - 0.01, bright = called && !turned && !enough;
                   return (
-                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
-                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 border-white/38 bg-[rgb(23_10_38/0.72)] text-white transition-opacity outline-none hover:border-white hover:bg-[rgb(23_10_38/0.9)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
+                    <button key={s} id={`look-${s === "L" ? "left" : "right"}`} type="button" aria-label={s === "L" ? t.lookL : t.lookR} aria-disabled={end} data-bright={bright || undefined} onClick={() => turn(s === "L" ? -7 : 7)} {...secondFinger(() => turn(s === "L" ? -7 : 7))}
+                      className={cn("absolute bottom-5 z-20 grid size-[72px] cursor-pointer place-items-center rounded-full border-2 transition-[opacity,background-color,color,border-color] duration-300 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring tiny:bottom-1.5 tiny:size-14", bright ? "border-marigold bg-marigold text-[#2a1140]" : "border-white/38 bg-[rgb(23_10_38/0.72)] text-white hover:border-white hover:bg-[rgb(23_10_38/0.9)]", s === "L" ? "left-4 sm:left-5 tiny:left-1.5" : "right-4 sm:right-5 tiny:right-1.5", end && "opacity-35")}>
                       {s === "L" ? <ChevronLeft className="size-9" aria-hidden="true" /> : <ChevronRight className="size-9" aria-hidden="true" />}
                     </button>
                   );
