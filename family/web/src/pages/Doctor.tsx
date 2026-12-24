@@ -132,6 +132,7 @@ function Workspace({ link: key, setLink: setKey, route, setRoute }: { /** A link
       const known = latest.current.find((p) => p.token === k);
       if (known && e instanceof ApiError && e.status === 410) { changeOne(known.id, { stopped: true }); setOver((x) => ({ ...x, [known.id]: true })); setAddress(`#p/${known.id}`); setRoute({ mode: "clinic", who: known.id }); } else setError(e.message);
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) tab.set(null);
+      else if (!known) setAddress(`#t=${k}`);                                      // no connection, or trouble at Purna's end: the link is nowhere else, and reloading tries it again
       setKey(null);
     });
     return () => { mine = false; };
