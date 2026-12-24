@@ -67,9 +67,10 @@ function ThisWeek({ className }: { className?: string }) {
   const label = w.aria(days.filter((d) => d.lit).map((d) => long(d.date)).join(", "), long(new Date()));
   return (
     <Block on="night" id="week" className={cn("justify-center lg:min-h-[500px]", className)}>
-      {/* On a wide screen the sentence runs across the top and the flower has the room under it; the button comes straight after the words, so it's on the first screen of a laptop. */}
+      {/* The button comes straight after the words, so that it's on the first screen of a phone and of a laptop: it's what this page is opened for every day.
+          On a wide screen the sentence runs across the top and the flower has the room under it. */}
       <div className="grid flex-1 items-center gap-x-6 gap-y-5 sm:grid-cols-[1fr_1.2fr] lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-y-3">
-        <WeekFlower days={days} name={short} label={label} className="mx-auto max-w-[min(340px,46dvh)] sm:order-2 sm:max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mr-0 lg:self-end" />
+        <WeekFlower days={days} name={short} label={label} className="order-2 mx-auto max-w-[min(340px,46dvh)] sm:max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mr-0 lg:self-end" />
         <div className="flex h-full flex-col items-start justify-between gap-6 lg:contents">
           <div className="lg:contents">
             <div className="lg:col-span-2 lg:row-start-1">
